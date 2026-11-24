@@ -1,8 +1,3 @@
-
-import AgentEvent = require("./types");
-
-
-
 class FifoQueue<T> {
 	private incoming: T[] = [];
 	private outgoing: T[] = [];
@@ -25,15 +20,10 @@ class FifoQueue<T> {
 	}
 }
 
-
-
-
-
-
 export class EventStream<T,R=T>{
    	private queue = new FifoQueue<T>();
 	private waiting = new FifoQueue<(value: IteratorResult<T>) => void>();
-private done = false;
+    private done = false;
     private finalResultPromise: Promise<R>;
 	private resolveFinalResult!: (result: R) => void;
 	private isComplete: (event: T) => boolean;

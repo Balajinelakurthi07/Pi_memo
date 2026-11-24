@@ -33,8 +33,8 @@ export async function streamAssistantResponse(
 	// Step B: Call streamFn and await the stream handle
 	const response = await streamFn(
 		config.model,
-		{ systemPrompt: context.systemPrompt, messages, tools: context.tools? },
-		{ apiKey: config.apiKey, reasoning: config.reasoning, signal },
+		{ systemPrompt: context.systemPrompt, messages, tools: context.tools },
+		{ apiKey: config.apiKey, reasoning: config.reasoning, signal},
 	);
 
 	// Step C: Track partial streaming state
@@ -92,16 +92,15 @@ export function createMockStreamFn(scriptedTurns: AssistantMessage[]): StreamFn 
 
 		const stream = new EventStream<AssistantMessageEvent, AssistantMessage>(
 			(ev) => ev.type === "done" || ev.type === "error",
-			(ev) => (ev.type === "done" ? ev.message : ev.error),
-		);
+			(ev) => (ev.type === "done" ? ev.message : (ev as Extract<AssistantMessageEvent, { type: "error" }>).error),);
 
 		stream.push({ type: "start", partial: reply });
-		if (reply.stopReason === "error" || reply.stopReason === "aborted") {
-			stream.push({ type: "error", reason: reply.stopReason, error: reply });
+		if (reply?.stopReason === "error" || reply?.stopReason === "aborted") {
+			stream.push({ type: "error", reason: reply?.stopReason, error: reply });
 		} else {
 			stream.push({
 				type: "done",
-				reason: reply.stopReason === "toolUse" ? "toolUse" : "stop",
+				reason: reply?.stopReason === "toolUse" ? "toolUse" : "stop",
 				message: reply,
 			});
 		}
