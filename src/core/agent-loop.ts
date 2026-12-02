@@ -1,9 +1,6 @@
-
 import { EventStream } from "./event-stream.js";
 import { streamAssistantResponse } from "./llm-boundary.js";
 import { executeToolCalls } from "./tool-runner.js";
-
-
 import type {
 	AgentContext,
 	AgentEvent,
@@ -23,7 +20,7 @@ function createAgentStream(): EventStream<AgentEvent, AgentMessage[]> {
 	);
 }
 
-// 1. Public entrypoint: starts a new run with prompt message(s)
+
 export function agentLoop(
 	prompts: AgentMessage[],
 	context: AgentContext,
@@ -49,7 +46,6 @@ export function agentLoop(
 	return stream;
 }
 
-// 2. Public entrypoint: continues from existing context (for retries / resumption)
 export function agentLoopContinue(
 	context: AgentContext,
 	config: AgentLoopConfig,
@@ -87,25 +83,21 @@ export async function runAgentLoop(
 	signal: AbortSignal | undefined,
 	streamFn: StreamFn,
 ): Promise<AgentMessage[]> {
-	// TODO:
-	// 1. Clone newMessages = [...prompts] and currentContext = { ...context, messages: [...context.messages, ...prompts] }
-	// 2. Emit { type: "agent_start" }, { type: "turn_start" }, and message_start/message_end for each prompt
-	// 3. Await runLoop(currentContext, newMessages, config, signal, emit, streamFn)
-	// 4. Return newMessages
-    
-	var newMeaasges=[...prompts]
-	var currentContext={...context,messages:[...context.messages,...prompts] }
+	const newMessages: AgentMessage[] = [...prompts];
+	const currentContext: AgentContext = {
+		...context,
+		messages: [...context.messages, ...prompts],
+	};
 
-	emit({type:"agent_start"})
-	emit({type:"turn_start"})
-	emit({type:"message_start",message:prompts[0]?})
-	emit({type:"message_end",message:prompts[1]?})
+	await emit({ type: "agent_start" });
+	await emit({ type: "turn_start" });
+	for (const prompt of prompts) {
+		await emit({ type: "message_start", message: prompt });
+		await emit({ type: "message_end", message: prompt });
+	}
 
-	await(runLoop(currentContext,newMeaasges,config,signal,emit,streamFn)).then((messages)=>{
-		emit({type:"agent_end",messages:messages})
-		return messages
-	})
-
+	await runLoop(currentContext, newMessages, config, signal, emit, streamFn);
+	return newMessages;
 }
 
 export async function runAgentLoopContinue(
@@ -115,21 +107,14 @@ export async function runAgentLoopContinue(
 	signal: AbortSignal | undefined,
 	streamFn: StreamFn,
 ): Promise<AgentMessage[]> {
-	// TODO:
-	// 1. Create newMessages: AgentMessage[] = [] and currentContext = { ...context }
-	// 2. Emit { type: "agent_start" } and { type: "turn_start" }
-	// 3. Await runLoop(currentContext, newMessages, config, signal, emit, streamFn)
-	// 4. Return newMessages
-	 
-	var newMeaasges:AgentMessage[] = []
-	var currentContext={...context}
+	const newMessages: AgentMessage[] = [];
+	const currentContext: AgentContext = { ...context, messages: [...context.messages] };
 
-	emit({type:"agent_start"})
-	emit({type:"turn_start"})
-	
-	await(runLoop(currentContext,newMeaasges,config,signal,emit,streamFn)).then(()=>{
-		return newMeaasges
-	})
+	await emit({ type: "agent_start" });
+	await emit({ type: "turn_start" });
+
+	await runLoop(currentContext, newMessages, config, signal, emit, streamFn);
+	return newMessages;
 }
 
 async function runLoop(
@@ -144,6 +129,7 @@ async function runLoop(
 	let config = initialConfig;
 	let lastCompletedTurn: TurnSnapshot | undefined;
 	let explicitContinuation = false;
+	let turnCount = 1;
 	let pendingMessages: AgentMessage[] = (await config.getSteeringMessages?.()) || [];
 
 	// Outer loop: checks follow-ups & explicit continuations when inner loop finishes
@@ -152,104 +138,128 @@ async function runLoop(
 
 		// Inner loop: runs turns while tool calls or steering messages exist
 		while (hasMoreToolCalls || pendingMessages.length > 0) {
-			// TODO Step 1 (Turn 2+ prep):
-			// If lastCompletedTurn exists:
-			//   - Call await config.prepareNextTurn?.(lastCompletedTurn) -> update currentContext, preparedMessages, config
-			//   - If pendingMessages.length === 0, poll await config.getSteeringMessages?.()
-			//   - Emit { type: "turn_start" }
+			let preparedMessages: AgentMessage[] = [];
 
-			if(lastCompletedTurn){
-				await config.prepareNextTurn?.(lastCompletedTurn);
+			// Step 1 (Turn 2+ prep)
+			if (lastCompletedTurn) {
+				if (config.maxTurns !== undefined && turnCount >= config.maxTurns) {
+					await emit({ type: "agent_end", messages: newMessages });
+					return;
+				}
+				turnCount++;
+
+				const next = await config.prepareNextTurn?.(lastCompletedTurn);
+				if (next?.context) currentContext = next.context;
+				if (next?.messages) preparedMessages = next.messages;
+				if (next?.model || next?.thinkingLevel) {
+					config = {
+						...config,
+						...(next.model ? { model: next.model } : {}),
+						...(next.thinkingLevel ? { reasoning: next.thinkingLevel } : {}),
+					};
+				}
+
 				explicitContinuation = false;
-				pendingMessages = (await config.getSteeringMessages?.()) || [];
-				emit({ type: "turn_start" });
+				if (pendingMessages.length === 0) {
+					pendingMessages = (await config.getSteeringMessages?.()) || [];
+				}
+				await emit({ type: "turn_start" });
 			}
 
-			// TODO Step 2 (Flush prepared + steering messages):
-			// For each msg in [...preparedMessages, ...pendingMessages]:
-			//   emit message_start + message_end, push to currentContext.messages and newMessages
-			// Reset pendingMessages = []
-
-			for (const msg in [...preparedMessages, ...pendingMessages]) {
-				emit({
-					type: "message_start",
-					message: msg,
-				});
-				emit({
-					type: "message_end",
-					message: msg,
-				});
+			// Step 2 (Flush prepared + steering messages)
+			for (const msg of [...preparedMessages, ...pendingMessages]) {
+				await emit({ type: "message_start", message: msg });
+				await emit({ type: "message_end", message: msg });
 				currentContext.messages.push(msg);
 				newMessages.push(msg);
 			}
+			pendingMessages = [];
 
-			// TODO Step 3 (Request hook & LLM call):
-			// - Call await config.prepareRequest?.({ context: currentContext, model: config.model, thinkingLevel: config.reasoning ?? "off" }, signal)
-			// - const message = await streamAssistantResponse(currentContext, config, signal, emit, streamFn)
-			// - Push message to newMessages
-			// - If message.stopReason === "error" || message.stopReason === "aborted":
-			//     call finishTurn, emit turn_end + agent_end, and return;
-			await config.prepareRequest?.({ context: currentContext, model: config.model, thinkingLevel: config.reasoning ?? "off" }, signal)			
-			const message = await streamAssistantResponse(currentContext, config, signal, emit, streamFn)		
-			newMessages.push(message)
-			if(message.stopReason === "error" || message.stopReason === "aborted"){
-				await config.finishTurn?.({ message, toolResults: [], context: currentContext, newMessages }, signal)
-				emit({ type: "turn_end", message, toolResults: [] })
-				emit({ type: "agent_end", messages: newMessages })
-				return
+			// Step 3 (Request hook & LLM call)
+			const reqOverride = await config.prepareRequest?.(
+				{ context: currentContext, model: config.model, thinkingLevel: config.reasoning ?? "off" },
+				signal,
+			);
+			const activeContext = reqOverride?.context ?? currentContext;
+			const activeConfig: AgentLoopConfig = {
+				...config,
+				...(reqOverride?.model ? { model: reqOverride.model } : {}),
+				...(reqOverride?.thinkingLevel ? { reasoning: reqOverride.thinkingLevel } : {}),
+			};
+
+			const message = await streamAssistantResponse(activeContext, activeConfig, signal, emit, streamFn);
+			newMessages.push(message);
+
+			if (message.stopReason === "error" || message.stopReason === "aborted") {
+				await config.finishTurn?.({ message, toolResults: [], context: currentContext, newMessages }, signal);
+				await emit({ type: "turn_end", message, toolResults: [] });
+				await emit({ type: "agent_end", messages: newMessages });
+				return;
 			}
 
-			// TODO Step 4 (Tool calls):
-			// - Filter toolCalls from message.content
-			// - Reset hasMoreToolCalls = false
-			// - If toolCalls.length > 0:
-			//     if message.stopReason === "length", create error ToolResultMessages for each call
-			//     else call const batch = await executeToolCalls(currentContext, message, config, signal, emit)
-			//     push toolResults to currentContext.messages and newMessages
-			//     set hasMoreToolCalls = !batch.terminate
-			const toolCalls = message.content.filter((content) => content.type === "toolCall");
+			// Step 4 (Tool calls)
+			const toolCalls = message.content.filter((c): c is ToolCall => c.type === "toolCall");
+			let toolResults: ToolResultMessage[] = [];
 			hasMoreToolCalls = false;
+
 			if (toolCalls.length > 0) {
 				if (message.stopReason === "length") {
-					const errorToolResults = toolCalls.map((toolCall) => ({ type: "toolResult", toolCallId: toolCall.toolCallId, error: "max_tokens_reached" }));
-					currentContext.messages.push(...errorToolResults);
-					newMessages.push(...errorToolResults);
+					toolResults = toolCalls.map((tc) => ({
+						role: "toolResult",
+						toolCallId: tc.id,
+						toolName: tc.name,
+						content: [{ type: "text", text: "Error: Assistant response truncated due to max tokens." }],
+						isError: true,
+						timestamp: Date.now(),
+					}));
+					for (const tr of toolResults) {
+						await emit({ type: "message_start", message: tr });
+						await emit({ type: "message_end", message: tr });
+						currentContext.messages.push(tr);
+						newMessages.push(tr);
+					}
 				} else {
 					const batch = await executeToolCalls(currentContext, message, config, signal, emit);
-					currentContext.messages.push(...batch.toolResults);
-					newMessages.push(...batch.toolResults);
+					toolResults = batch.messages;
+					currentContext.messages.push(...toolResults);
+					newMessages.push(...toolResults);
 					hasMoreToolCalls = !batch.terminate;
 				}
 			}
-			// TODO Step 5 (Finish turn & route):
-			// - Update lastCompletedTurn = { message, toolResults, context: currentContext, newMessages }
-			// - const decision = await config.finishTurn?.(lastCompletedTurn, signal)
-			// - Emit { type: "turn_end", message, toolResults }
-			// - If decision?.action === "end" -> emit agent_end and return
-			// - Set explicitContinuation = decision?.action === "continue"
-			// - Poll pendingMessages = (await config.getSteeringMessages?.()) || []
-			// - If hasMoreToolCalls || pendingMessages.length > 0 -> explicitContinuation = false
 
+			// Step 5 (Finish turn & route)
 			lastCompletedTurn = { message, toolResults, context: currentContext, newMessages };
 			const decision = await config.finishTurn?.(lastCompletedTurn, signal);
-			emit({ type: "turn_end", message, toolResults });
+			if (decision?.messages) {
+				newMessages.push(...decision.messages);
+				currentContext.messages.push(...decision.messages);
+
+				await emit({
+				type: "message_start",
+				message: decision.messages[0],
+			}
+		   )
+
+		    await emit({type:"message_end",message:decision.messages[0]})
+			}
+			
+
+		  
+			await emit({ type: "turn_end", message, toolResults });
+
 			if (decision?.action === "end") {
-				emit({ type: "agent_end", messages: newMessages });
+				await emit({ type: "agent_end", messages: newMessages });
 				return;
 			}
+
 			explicitContinuation = decision?.action === "continue";
 			pendingMessages = (await config.getSteeringMessages?.()) || [];
 			if (hasMoreToolCalls || pendingMessages.length > 0) {
 				explicitContinuation = false;
 			}
-
-			break; // remove this break once implemented!
 		}
 
-		// TODO Step 6 (Outer loop checks):
-		// - Poll followUps = (await config.getFollowUpMessages?.()) || []
-		// - If followUps.length > 0 -> set pendingMessages = followUps, explicitContinuation = false, continue
-		// - If explicitContinuation -> set explicitContinuation = false, continue
+		// Step 6 (Outer loop checks)
 		const followUps = (await config.getFollowUpMessages?.()) || [];
 		if (followUps.length > 0) {
 			pendingMessages = followUps;

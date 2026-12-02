@@ -1,8 +1,14 @@
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
 import type { AgentTool } from "../core/types.js";
+import { LocalSandbox } from "../sandbox/local-sandbox.js";
+import type { Sandbox } from "../sandbox/types.js";
 
-export function createWriteTool(rootDir: string): AgentTool {
+function toSandbox(sandboxOrRootDir: Sandbox | string): Sandbox {
+	return typeof sandboxOrRootDir === "string" ? new LocalSandbox(sandboxOrRootDir) : sandboxOrRootDir;
+}
+
+export function createWriteTool(sandboxOrRootDir: Sandbox | string): AgentTool {
+	const sandbox = toSandbox(sandboxOrRootDir);
+
 	return {
 		name: "write",
 		description: "Create or overwrite a file with the given content.",
@@ -16,22 +22,15 @@ export function createWriteTool(rootDir: string): AgentTool {
 		},
 		executionMode: "sequential",
 		async execute(_id, args) {
-			// TODO:
-			// 1. Resolve targetPath safely inside rootDir
-			// 2. await fs.mkdir(path.dirname(targetPath), { recursive: true })
-			// 3. await fs.writeFile(targetPath, String(args.content), "utf-8")
-			// 4. Return confirmation TextContent
-            const resolvedpath=fs.resolve(path.join(rootDir,String(args.path)))
-            if(!resolvedpath)
-            {
-                throw new Error("Cannot resolve the file path");
-            }
-            await fs.mkdir(path.dirname(resolvedpath),{recursive:true})
-            await fs.writeFile(resolvedpath,String(args.content),"utf-8")
-            return TextContent(`File at ${resolvedpath} has been written successfully`)
-
-
-			throw new Error("Not implemented");
+			try {
+				await sandbox.writeFile(String(args.path), String(args.content));
+				return { content: [{ type: "text", text: `Successfully wrote ${args.path}` }], isError: false };
+			} catch (err) {
+				return {
+					content: [{ type: "text", text: err instanceof Error ? err.message : String(err) }],
+					isError: true,
+				};
+			}
 		},
 	};
 }

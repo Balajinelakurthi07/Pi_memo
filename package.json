@@ -1,18 +1,40 @@
 {
   "name": "pi_memo",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "description": "Pi-Memo: A minimal coding agent harness with loop detection, verification gates, two-stage compaction, and episodic rule distillation.",
+  "main": "dist/index.js",
+  "bin": {
+    "pi-memo": "./dist/cli.js"
   },
-  "keywords": [],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build && npm test",
+    "bench:all": "npx tsx eval/run-all-benchmarks.ts",
+    "test": "npx tsc --noEmit && npx tsx eval/architecture-upgrades-test.ts && npx tsx eval/rate-limiter-test.ts && npx tsx eval/phase2-verify.ts && npx tsx eval/phase3-verify.ts && npx tsx eval/phase4-ablation.ts"
+  },
+  "keywords": [
+    "agent",
+    "harness",
+    "compaction",
+    "memory",
+    "gemini"
+  ],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.6",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@mariozechner/pi-ai": "^0.73.1",
+    "harbor": "^0.3.0",
+    "zod": "^4.6.7"
   }
 }

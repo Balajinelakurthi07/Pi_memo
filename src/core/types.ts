@@ -176,10 +176,19 @@ export interface ModelConfig {
 	id: string;
 }
 
+export interface StreamOptions {
+	apiKey?: string;
+	reasoning?: ThinkingLevel;
+	signal?: AbortSignal;
+	responseSchema?: Record<string, unknown>;
+	temperature?: number;
+	seed?: number;
+}
+
 export type StreamFn = (
 	model: ModelConfig,
 	context: { systemPrompt: string; messages: Message[]; tools?: AgentTool[] },
-	options: { apiKey?: string; reasoning?: ThinkingLevel; signal?: AbortSignal },
+	options: StreamOptions,
 ) => Promise<AsyncIterable<AssistantMessageEvent> & { result: () => Promise<AssistantMessage> }>;
 
 export interface TurnSnapshot {
@@ -189,11 +198,19 @@ export interface TurnSnapshot {
 	newMessages: AgentMessage[];
 }
 
+export interface CompactionTelemetry {
+	didCompact: boolean;
+	stage: 1 | 2 | null;
+	tokensBefore: number;
+	tokensAfter: number;
+}
+
 export interface AgentLoopConfig {
 	model: ModelConfig;
 	apiKey?: string;
 	reasoning?: ThinkingLevel;
 	toolExecution?: "parallel" | "sequential";
+	maxTurns?: number;
 
 	// Boundary converters
 	transformContext?: (messages: AgentMessage[], signal?: AbortSignal) => Promise<AgentMessage[]> | AgentMessage[];
@@ -205,16 +222,16 @@ export interface AgentLoopConfig {
 		messages?: AgentMessage[];
 		model?: ModelConfig;
 		thinkingLevel?: ThinkingLevel;
+		compaction?: CompactionTelemetry;
 	} | void>;
 	prepareRequest?: (
 		req: { context: AgentContext; model: ModelConfig; thinkingLevel: ThinkingLevel },
 		signal?: AbortSignal,
 	) => Promise<{ context?: AgentContext; model?: ModelConfig; thinkingLevel?: ThinkingLevel } | void>;
 	finishTurn?: (
-		lastTurn: TurnSnapshot,
-		signal?: AbortSignal,
-	) => Promise<{ action?: "continue" | "end" } | void>;
-
+	lastTurn: TurnSnapshot,
+	signal?: AbortSignal,
+) => Promise<{ action?: "continue" | "end"; messages?: AgentMessage[] } | void>;
 	// Tool interception hooks (Phase 2 loop-detector & Phase 3 episode logger plug in here)
 	beforeToolCall?: (
 		input: { assistantMessage: AssistantMessage; toolCall: ToolCall; args: JsonObject; context: AgentContext },
