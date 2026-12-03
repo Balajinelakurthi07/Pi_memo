@@ -72,8 +72,14 @@ function sleepWithSignal(ms, signal) {
     });
 }
 function extractErrorMessage(err) {
-    if (err instanceof Error)
+    if (err instanceof Error) {
+        const cause = err.cause;
+        if (cause) {
+            const causeMsg = cause instanceof Error ? `${cause.message} ${cause.code ?? ""}` : String(cause);
+            return `${err.message} (${causeMsg.trim()})`;
+        }
         return err.message;
+    }
     if (typeof err === "string")
         return err;
     return JSON.stringify(err ?? "");
@@ -85,9 +91,22 @@ function isNonTransientClientError(err) {
         return true;
     return /"code"\s*:\s*(?:400|401|403|404)\b|\b(?:400|401|403|404)\s+(?:BAD_REQUEST|UNAUTHORIZED|FORBIDDEN|NOT_FOUND|INVALID_ARGUMENT|PERMISSION_DENIED|UNAUTHENTICATED)\b|"(?:NOT_FOUND|PERMISSION_DENIED|UNAUTHENTICATED|INVALID_ARGUMENT)"/i.test(msg);
 }
+export function isRetryableTransportError(err) {
+    if (isNonTransientClientError(err))
+        return false;
+    const msg = extractErrorMessage(err);
+    const code = err?.code ??
+        err?.cause?.code ?? "";
+    if (code === "ECONNRESET" || code === "ETIMEDOUT" || code === "ECONNREFUSED" || code === "EPIPE") {
+        return true;
+    }
+    return /fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|UND_ERR_|socket hang up|TimeoutError/i.test(msg);
+}
 function isRetryableQuotaError(err) {
     if (isNonTransientClientError(err))
         return false;
+    if (isRetryableTransportError(err))
+        return true;
     const msg = extractErrorMessage(err);
     const status = err?.status ?? err?.code;
     if (status === 429 || status === 503)
@@ -198,8 +217,11 @@ export function createRateLimitedStreamFn(baseStreamFn, options = {}) {
                     throw err;
                 }
                 attempt++;
+                const transportDelays = [2_000, 5_000, 10_000];
                 const retryAfter = parseRetryAfterMs(err);
-                const expDelay = baseBackoffMs * 2 ** (attempt - 1);
+                const expDelay = isRetryableTransportError(err)
+                    ? (transportDelays[attempt - 1] ?? 10_000)
+                    : baseBackoffMs * 2 ** (attempt - 1);
                 const jitter = Math.floor(Math.random() * 250);
                 const waitMs = Math.max(retryAfter ?? 0, expDelay) + jitter;
                 await sleepWithSignal(waitMs, effectiveOptions.signal);

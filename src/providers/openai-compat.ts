@@ -1,4 +1,5 @@
 import { EventStream } from "../core/event-stream.js";
+import { isRetryableTransportError } from "../core/llm-boundary.js";
 import type {
 	AssistantMessage,
 	AssistantMessageEvent,
@@ -146,22 +147,66 @@ export function createOpenAICompatStreamFn(config: OpenAICompatConfig): StreamFn
 				};
 
 		const startedAt = Date.now();
-		const timeoutSignal = AbortSignal.timeout(120_000);
-		const combinedSignal = options?.signal
-			? AbortSignal.any([options.signal, timeoutSignal])
-			: timeoutSignal;
+		const backoffScheduleMs = [2_000, 5_000, 10_000];
+		let response: Response | undefined;
+		let lastErr: unknown;
 
-		const response = await fetch(url, {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-			},
-			body: JSON.stringify(body),
-			signal: combinedSignal,
-		});
+		for (let attempt = 0; attempt <= backoffScheduleMs.length; attempt++) {
+			if (options?.signal?.aborted) {
+				throw new Error("Request aborted");
+			}
+			const timeoutSignal = AbortSignal.timeout(120_000);
+			const combinedSignal = options?.signal
+				? AbortSignal.any([options.signal, timeoutSignal])
+				: timeoutSignal;
+
+			try {
+				const resp = await fetch(url, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+						...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+					},
+					body: JSON.stringify(body),
+					signal: combinedSignal,
+				});
+				response = resp;
+				if (resp.ok || (resp.status !== 502 && resp.status !== 503)) {
+					break;
+				}
+				const errText = await resp.text().catch(() => resp.statusText);
+				lastErr = new Error(`${config.name} API error (${resp.status} ${resp.statusText}): ${errText}`);
+			} catch (err) {
+				lastErr = err;
+				if (!isRetryableTransportError(err) || attempt >= backoffScheduleMs.length) {
+					throw err;
+				}
+			}
+
+			if (attempt < backoffScheduleMs.length) {
+				const delayMs = backoffScheduleMs[attempt];
+				await new Promise<void>((resolve, reject) => {
+					const timer = setTimeout(resolve, delayMs);
+					options?.signal?.addEventListener(
+						"abort",
+						() => {
+							clearTimeout(timer);
+							reject(new Error("Request aborted"));
+						},
+						{ once: true },
+					);
+				});
+			}
+		}
+
+		if (!response) {
+			throw lastErr ?? new Error(`${config.name} request failed`);
+		}
 
 		if (!response.ok) {
+			if (lastErr instanceof Error) {
+				throw lastErr;
+			}
 			const errText = await response.text().catch(() => response.statusText);
 			throw new Error(`${config.name} API error (${response.status} ${response.statusText}): ${errText}`);
 		}

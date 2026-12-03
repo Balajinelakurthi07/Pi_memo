@@ -17,6 +17,7 @@ export declare class RateLimiter {
     acquire(signal?: AbortSignal): Promise<void>;
 }
 export declare function getDefaultRateLimiter(): RateLimiter;
+export declare function isRetryableTransportError(err: unknown): boolean;
 export interface RateLimitedStreamOptions {
     rateLimiter?: RateLimiter;
     maxRetries?: number;

@@ -3,7 +3,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { createTwoStageCompactor } from "../src/compaction/compactor.js";
-import { createHarness, getDefaultContextBudget } from "../src/core/harness.js";
+import { createHarness, getDefaultContextBudget, type HarnessEvent } from "../src/core/harness.js";
 import { createMockStreamFn } from "../src/core/llm-boundary.js";
 import {
 	CompactionStateSchema,
@@ -707,6 +707,51 @@ async function testVerificationGatePrematureStopsAndCleanExit() {
 	}
 }
 
+async function testHarnessOnEventStreaming() {
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-memo-events-"));
+	try {
+		const events: HarnessEvent[] = [];
+		const harness = createHarness({
+			mode: "guards",
+			provider: "ollama",
+			model: "mock",
+			rootDir: tmpDir,
+			saveSession: false,
+			onEvent: (ev) => events.push(ev),
+			streamFn: createMockStreamFn([
+				{
+					role: "assistant",
+					content: [{ type: "toolCall", id: "b1", name: "bash", arguments: { command: "echo streamed" } }],
+					provider: "mock",
+					model: "mock",
+					usage: { input: 5, output: 5, totalTokens: 10 },
+					stopReason: "toolUse",
+					timestamp: Date.now(),
+				},
+				{
+					role: "assistant",
+					content: [{ type: "text", text: "Done streaming." }],
+					provider: "mock",
+					model: "mock",
+					usage: { input: 5, output: 5, totalTokens: 10 },
+					stopReason: "stop",
+					timestamp: Date.now(),
+				},
+			]),
+		});
+
+		const res = await harness.run("Run echo");
+		assert.equal(res.outcome, "success");
+		assert.ok(events.some((e) => e.type === "turn_start" && e.turn === 1));
+		assert.ok(events.some((e) => e.type === "tool_call" && e.toolName === "bash" && e.argsSummary.includes("echo streamed")));
+		assert.ok(events.some((e) => e.type === "tool_result" && e.toolName === "bash" && !e.isError));
+		assert.ok(events.some((e) => e.type === "assistant_text" && e.text === "Done streaming."));
+		console.log("PASS: createHarness emits real-time HarnessEvent stream via onEvent");
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+}
+
 async function main() {
 	await testLocalSandbox();
 	testProviderRegistry();
@@ -722,6 +767,7 @@ async function main() {
 	await testEditRejectsNoOp();
 	await testLoopDetectorBashReadBypass();
 	await testVerificationGatePrematureStopsAndCleanExit();
+	await testHarnessOnEventStreaming();
 	console.log("ALL ARCHITECTURE UPGRADE TESTS PASSED");
 }
 

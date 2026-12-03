@@ -722,7 +722,7 @@ async function runLocalTask(
 	},
 ): Promise<TaskRunResult> {
 	const start = Date.now();
-	const dir = await fs.mkdtemp(path.join(os.tmpdir(), `pi-bench-${task.id}-`));
+	const dir = await fs.mkdtemp(path.join(os.tmpdir(), `pi-bench-${options.mode}-${task.id}-`));
 
 	try {
 		await task.setup(dir);
@@ -785,7 +785,11 @@ async function runLocalTask(
 			}
 		}
 
-		const passed = await task.checkPassed(dir);
+		const checksOk = await task.checkPassed(dir);
+		const passed =
+			runResult.outcome !== "failure" &&
+			runResult.totalTokens > 0 &&
+			checksOk;
 
 		return {
 			taskId: task.id,

@@ -96,7 +96,14 @@ function sleepWithSignal(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 function extractErrorMessage(err: unknown): string {
-	if (err instanceof Error) return err.message;
+	if (err instanceof Error) {
+		const cause = (err as Error & { cause?: unknown }).cause;
+		if (cause) {
+			const causeMsg = cause instanceof Error ? `${cause.message} ${(cause as { code?: string }).code ?? ""}` : String(cause);
+			return `${err.message} (${causeMsg.trim()})`;
+		}
+		return err.message;
+	}
 	if (typeof err === "string") return err;
 	return JSON.stringify(err ?? "");
 }
@@ -110,8 +117,20 @@ function isNonTransientClientError(err: unknown): boolean {
 	);
 }
 
+export function isRetryableTransportError(err: unknown): boolean {
+	if (isNonTransientClientError(err)) return false;
+	const msg = extractErrorMessage(err);
+	const code = (err as { code?: string; cause?: { code?: string } })?.code ??
+		(err as { cause?: { code?: string } })?.cause?.code ?? "";
+	if (code === "ECONNRESET" || code === "ETIMEDOUT" || code === "ECONNREFUSED" || code === "EPIPE") {
+		return true;
+	}
+	return /fetch failed|ECONNRESET|ETIMEDOUT|ECONNREFUSED|UND_ERR_|socket hang up|TimeoutError/i.test(msg);
+}
+
 function isRetryableQuotaError(err: unknown): boolean {
 	if (isNonTransientClientError(err)) return false;
+	if (isRetryableTransportError(err)) return true;
 	const msg = extractErrorMessage(err);
 	const status = (err as { status?: number; code?: number })?.status ?? (err as { code?: number })?.code;
 	if (status === 429 || status === 503) return true;
@@ -245,8 +264,11 @@ export function createRateLimitedStreamFn(
 					throw err;
 				}
 				attempt++;
+				const transportDelays = [2_000, 5_000, 10_000];
 				const retryAfter = parseRetryAfterMs(err);
-				const expDelay = baseBackoffMs * 2 ** (attempt - 1);
+				const expDelay = isRetryableTransportError(err)
+					? (transportDelays[attempt - 1] ?? 10_000)
+					: baseBackoffMs * 2 ** (attempt - 1);
 				const jitter = Math.floor(Math.random() * 250);
 				const waitMs = Math.max(retryAfter ?? 0, expDelay) + jitter;
 				await sleepWithSignal(waitMs, effectiveOptions.signal);

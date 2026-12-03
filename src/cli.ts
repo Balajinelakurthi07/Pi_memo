@@ -1,7 +1,12 @@
 #!/usr/bin/env node
 import * as fsSync from "node:fs";
 import * as path from "node:path";
-import { createHarness, type HarnessMode, type HarnessSandboxKind } from "./core/harness.js";
+import {
+	createHarness,
+	type HarnessEvent,
+	type HarnessMode,
+	type HarnessSandboxKind,
+} from "./core/harness.js";
 import { getDefaultRateLimiter } from "./core/llm-boundary.js";
 import { distillRulesFromEpisodes } from "./memory/pattern-distiller.js";
 import { readMemorySummary, readSessionHistory } from "./memory/session-store.js";
@@ -22,6 +27,7 @@ interface CliArgs {
 	verifyCmd?: string;
 	rpm: number;
 	json: boolean;
+	quiet: boolean;
 }
 
 function loadDotEnv(): void {
@@ -70,6 +76,7 @@ Options:
   --verify-cmd <cmd>       Explicit verification command for VerificationGate
   --rpm <num>              Requests per minute limit for rate-limited providers (default: 13)
   --prompt "<task>"        Task prompt for 'run'
+  --quiet, -q              Suppress real-time event streaming
   --json                   Output JSON summary
   -h, --help               Show this help message`);
 }
@@ -98,6 +105,7 @@ function parseArgs(argv: string[]): CliArgs {
 	let verifyCmd: string | undefined;
 	let rpm = Number(process.env.GEMINI_RPM) || 13;
 	let json = false;
+	let quiet = false;
 	const positional: string[] = [];
 
 	for (let i = startIdx; i < argv.length; i++) {
@@ -174,6 +182,10 @@ function parseArgs(argv: string[]): CliArgs {
 			case "--json":
 				json = true;
 				break;
+			case "--quiet":
+			case "-q":
+				quiet = true;
+				break;
 			default:
 				if (!token.startsWith("--")) {
 					positional.push(token);
@@ -195,6 +207,61 @@ function parseArgs(argv: string[]): CliArgs {
 		verifyCmd,
 		rpm,
 		json,
+		quiet,
+	};
+}
+
+const ANSI = {
+	reset: "\x1b[0m",
+	dim: "\x1b[2m",
+	cyan: "\x1b[36m",
+	green: "\x1b[32m",
+	yellow: "\x1b[33m",
+	red: "\x1b[31m",
+	magenta: "\x1b[35m",
+	blue: "\x1b[34m",
+};
+
+function createLiveEventLogger(): (event: HarnessEvent) => void {
+	return (event) => {
+		switch (event.type) {
+			case "turn_start":
+				process.stdout.write(
+					`${ANSI.cyan}[Turn ${event.turn}/${event.maxTurns}]${ANSI.reset}\n`,
+				);
+				break;
+			case "tool_call":
+				process.stdout.write(
+					`  ${ANSI.blue}-> ${event.toolName}${ANSI.reset} ${ANSI.dim}${event.argsSummary}${ANSI.reset}\n`,
+				);
+				break;
+			case "tool_result": {
+				const statusColor = event.isError ? ANSI.red : ANSI.green;
+				const statusText = event.isError ? "ERR" : "OK";
+				process.stdout.write(
+					`  ${statusColor}<- ${event.toolName} [${statusText}]${ANSI.reset} ${ANSI.dim}(${event.durationMs}ms)${ANSI.reset}\n`,
+				);
+				break;
+			}
+			case "loop_block":
+				process.stdout.write(
+					`  ${ANSI.yellow}[Loop Block @ T${event.turn}]${ANSI.reset} ${event.reason}\n`,
+				);
+				break;
+			case "compaction":
+				process.stdout.write(
+					`  ${ANSI.magenta}[Compaction S${event.stage ?? "?"} @ T${event.turn}]${ANSI.reset} ${event.tokensBefore} -> ${event.tokensAfter} tokens\n`,
+				);
+				break;
+			case "rule_injected":
+				process.stdout.write(
+					`  ${ANSI.magenta}[Rules @ T${event.turn}]${ANSI.reset} ${event.ruleIds.join(", ")}\n`,
+				);
+				break;
+			case "assistant_text":
+				process.stdout.write(`${ANSI.dim}${event.text}${ANSI.reset}\n`);
+				break;
+		}
 	};
 }
 
@@ -270,6 +337,7 @@ async function main() {
 		verifyCmd: args.verifyCmd,
 		rpm: args.rpm,
 		apiKey,
+		onEvent: args.quiet || args.json ? undefined : createLiveEventLogger(),
 	});
 
 	const result = await harness.run(promptText);

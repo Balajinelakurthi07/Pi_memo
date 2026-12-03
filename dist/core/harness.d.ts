@@ -3,6 +3,39 @@ import { type Sandbox } from "../sandbox/index.js";
 export type HarnessMode = "baseline" | "guards" | "compaction" | "full";
 export type HarnessProvider = "ollama" | "openai-compat" | "google" | "anthropic" | (string & {});
 export type HarnessSandboxKind = "local" | "docker";
+export type HarnessEvent = {
+    type: "turn_start";
+    turn: number;
+    maxTurns: number;
+} | {
+    type: "tool_call";
+    turn: number;
+    toolName: string;
+    argsSummary: string;
+} | {
+    type: "tool_result";
+    turn: number;
+    toolName: string;
+    isError: boolean;
+    durationMs: number;
+} | {
+    type: "loop_block";
+    turn: number;
+    reason: string;
+} | {
+    type: "compaction";
+    turn: number;
+    stage: 1 | 2 | null;
+    tokensBefore: number;
+    tokensAfter: number;
+} | {
+    type: "rule_injected";
+    turn: number;
+    ruleIds: string[];
+} | {
+    type: "assistant_text";
+    text: string;
+};
 export interface HarnessConfig {
     mode: HarnessMode;
     provider: HarnessProvider;
@@ -23,6 +56,7 @@ export interface HarnessConfig {
     compactorStreamFn?: StreamFn;
     saveSession?: boolean;
     systemPrompt?: string;
+    onEvent?: (event: HarnessEvent) => void;
 }
 export interface HarnessRunResult {
     outcome: "success" | "failure" | "max_turns_reached";

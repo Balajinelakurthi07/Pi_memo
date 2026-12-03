@@ -8,7 +8,9 @@ import type {
 	AgentLoopConfig,
 	AgentMessage,
 	AssistantMessage,
+	JsonObject,
 	StreamFn,
+	TextContent,
 	UserMessage,
 } from "./types.js";
 import { createLoopDetector } from "../guards/loop-detector.js";
@@ -23,6 +25,15 @@ import { createBashTool, createEditTool, createReadTool, createWriteTool } from 
 export type HarnessMode = "baseline" | "guards" | "compaction" | "full";
 export type HarnessProvider = "ollama" | "openai-compat" | "google" | "anthropic" | (string & {});
 export type HarnessSandboxKind = "local" | "docker";
+
+export type HarnessEvent =
+	| { type: "turn_start"; turn: number; maxTurns: number }
+	| { type: "tool_call"; turn: number; toolName: string; argsSummary: string }
+	| { type: "tool_result"; turn: number; toolName: string; isError: boolean; durationMs: number }
+	| { type: "loop_block"; turn: number; reason: string }
+	| { type: "compaction"; turn: number; stage: 1 | 2 | null; tokensBefore: number; tokensAfter: number }
+	| { type: "rule_injected"; turn: number; ruleIds: string[] }
+	| { type: "assistant_text"; text: string };
 
 export interface HarnessConfig {
 	mode: HarnessMode;
@@ -44,6 +55,7 @@ export interface HarnessConfig {
 	compactorStreamFn?: StreamFn;
 	saveSession?: boolean;
 	systemPrompt?: string;
+	onEvent?: (event: HarnessEvent) => void;
 }
 
 export interface HarnessRunResult {
@@ -94,6 +106,29 @@ function createSandboxForConfig(config: HarnessConfig): Sandbox {
 		});
 	}
 	return new LocalSandbox(config.rootDir);
+}
+
+function summarizeToolArgs(toolName: string, args: JsonObject): string {
+	if (toolName === "read") {
+		const p = typeof args.path === "string" ? args.path : "";
+		const offset = typeof args.offset === "number" ? args.offset : undefined;
+		const limit = typeof args.limit === "number" ? args.limit : undefined;
+		if (offset !== undefined || limit !== undefined) {
+			const start = offset ?? 1;
+			const end = start + (limit ?? 200) - 1;
+			return `${p}:${start}-${end}`;
+		}
+		return p;
+	}
+	if (toolName === "edit" || toolName === "write") {
+		return typeof args.path === "string" ? args.path : "";
+	}
+	if (toolName === "bash") {
+		const cmd = typeof args.command === "string" ? args.command.replace(/\s+/g, " ").trim() : "";
+		return cmd.length > 80 ? `"${cmd.slice(0, 77)}..."` : `"${cmd}"`;
+	}
+	const raw = JSON.stringify(args);
+	return raw.length > 80 ? `${raw.slice(0, 77)}...` : raw;
 }
 
 export function getDefaultContextBudget(provider: string): number {
@@ -209,6 +244,11 @@ export function createHarness(config: HarnessConfig): {
 					const res = await loopDetector.beforeToolCall(input, toolSignal);
 					if (res?.block) {
 						metrics.loopBlocks++;
+						config.onEvent?.({
+							type: "loop_block",
+							turn: metrics.turns,
+							reason: res.reason ?? "Loop detected",
+						});
 					}
 					return res;
 				}
@@ -235,10 +275,16 @@ export function createHarness(config: HarnessConfig): {
 							if (matches.length > 0 && signature !== lastInjectedRuleIds) {
 								lastInjectedRuleIds = signature;
 								metrics.rulesInjected = matches.length;
+								const ruleIds = matches.map((m) => m.replace(/^- \[/, "").replace(/\]$/, ""));
 								extraEvents.push({
 									type: "rule_injection",
 									timestamp: Date.now(),
-									rules: matches.map((m) => m.replace(/^- \[/, "").replace(/\]$/, "")),
+									rules: ruleIds,
+								});
+								config.onEvent?.({
+									type: "rule_injected",
+									turn: metrics.turns,
+									ruleIds,
 								});
 							}
 						}
@@ -253,6 +299,13 @@ export function createHarness(config: HarnessConfig): {
 							extraEvents.push({
 								type: "compaction_event",
 								timestamp: Date.now(),
+								turn: metrics.turns,
+								stage: res.compaction.stage,
+								tokensBefore: res.compaction.tokensBefore,
+								tokensAfter: res.compaction.tokensAfter,
+							});
+							config.onEvent?.({
+								type: "compaction",
 								turn: metrics.turns,
 								stage: res.compaction.stage,
 								tokensBefore: res.compaction.tokensBefore,
@@ -291,6 +344,7 @@ export function createHarness(config: HarnessConfig): {
 			for await (const event of stream) {
 				if (event.type === "turn_start") {
 					metrics.turns++;
+					config.onEvent?.({ type: "turn_start", turn: metrics.turns, maxTurns });
 				} else if (event.type === "tool_execution_start") {
 					metrics.toolCalls++;
 					extraEvents.push({
@@ -300,11 +354,33 @@ export function createHarness(config: HarnessConfig): {
 						toolName: event.toolName,
 						args: event.args,
 					});
+					config.onEvent?.({
+						type: "tool_call",
+						turn: metrics.turns,
+						toolName: event.toolName,
+						argsSummary: summarizeToolArgs(event.toolName, event.args),
+					});
+				} else if (event.type === "tool_execution_end") {
+					config.onEvent?.({
+						type: "tool_result",
+						turn: metrics.turns,
+						toolName: event.toolName,
+						isError: event.isError,
+						durationMs: event.durationMs ?? 0,
+					});
 				} else if (event.type === "message_end" && event.message.role === "assistant") {
 					lastAssistant = event.message;
 					metrics.inputTokens += event.message.usage?.input ?? 0;
 					metrics.outputTokens += event.message.usage?.output ?? 0;
 					metrics.totalTokens += event.message.usage?.totalTokens ?? 0;
+					const text = event.message.content
+						.filter((b): b is TextContent => b.type === "text")
+						.map((b) => b.text)
+						.join("\n")
+						.trim();
+					if (text) {
+						config.onEvent?.({ type: "assistant_text", text });
+					}
 				}
 			}
 

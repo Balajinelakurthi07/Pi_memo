@@ -1,3 +1,21 @@
-node_modules
+# Dependencies & build output
+node_modules/
+dist/
 
+# Environment & secrets
+.env
+.env.*
 
+# Local Pi-Memo runtime state (keep rules.md if desired)
+.pi-memo/episodes.jsonl
+.pi-memo/sessions/
+.pi-memo/snapshot.json
+
+# Benchmark checkpoints & logs
+eval/artifacts/checkpoint.json
+*.log
+
+# OS & accidental scratch files
+.DS_Store
+....
+agents.md
