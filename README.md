@@ -92,9 +92,10 @@ Pi_memo/
 │   ├── providers/          # Unified adapters for Gemini, Ollama, OpenAI, Anthropic
 │   ├── sandbox/            # Local and Docker execution sandboxes
 │   └── tools/              # File and shell tools exposed to the agent
-├── eval/                   # Multi-mode ablation benchmark runner & fixtures
-├── docs/                   # Architecture diagram and deep-dive guide
-└── tests/                  # Unit and integration test suite
+├── adapters/
+│   └── harbor/             # Harbor benchmark agent integration (pi_memo_agent.py)
+├── eval/                   # Ablation benchmark runner, unit tests, and fixtures
+└── docs/                   # Architecture diagram and deep-dive guide
 ```
 
 ---

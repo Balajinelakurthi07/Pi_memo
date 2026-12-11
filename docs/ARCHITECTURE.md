@@ -57,7 +57,7 @@ flowchart TD
     Harness --> Memory
     Loop --> Memory
 
-    subgraph SandboxAndTools ["src/sandbox/ &amp; src/tools/"]
+    subgraph SandboxAndTools ["src/sandbox/ and src/tools/"]
         Tools["src/tools/index.ts<br/>(createReadTool, createWriteTool, createEditTool, createBashTool)"]
         LS["local-sandbox.ts<br/>(LocalSandbox)"]
         DS["docker-sandbox.ts<br/>(DockerSandbox)"]
@@ -101,25 +101,25 @@ sequenceDiagram
 
     Note over Loop,ES: Step 3: Guarded Tool Execution
     Loop->>LD: beforeToolCall({ toolCall, args })
-    alt Redundant read >= 3 or identical repeat >= maxRepeats
+    alt Redundant read at least 3 or identical repeat at least maxRepeats
         LD-->>Loop: { block: true, reason }
     else Allowed
         LD-->>Loop: undefined
         Loop->>Sandbox: readFile / writeFile / exec(cmd)
         Sandbox-->>Loop: ToolResultMessage (stdout/stderr, isError)
         Loop->>LD: afterToolCall({ toolCall, isError })
-        Note over LD: Resets readStateByPath &amp; recentCalls on successful edit/write
+        Note over LD: Resets readStateByPath and recentCalls on successful edit/write
         Loop->>ES: afterToolCall({ toolCall, args, result, isError })
-        Note over ES: Records failure -&gt; recovery transitions
+        Note over ES: Records failure to recovery transitions
     end
 
-    Note over Loop,Compactor: Step 4: Turn 2+ Compaction &amp; Reactive Retrieval
+    Note over Loop,Compactor: Step 4: Turn 2+ Compaction and Reactive Retrieval
     Loop->>Compactor: prepareNextTurn(lastTurn)
-    alt tokensBefore &lt; 60% contextBudget
+    alt tokensBefore below 60% contextBudget
         Compactor-->>Loop: { compaction: { didCompact: false } }
-    else tokensBefore &gt;= 60% contextBudget
+    else tokensBefore at least 60% contextBudget
         Compactor->>Compactor: elideStaleToolOutputs (protects last 4 turns)
-        opt Cooldown &gt;= 5 turns AND &gt; 80% budget AND Stage 1 &gt; 70%
+        opt Cooldown at least 5 turns AND over 80% budget AND Stage 1 over 70%
             Compactor->>LLM: runStructuredHandoff (CompactionStateSchema)
         end
         Compactor-->>Loop: updated context + { didCompact: true }
@@ -130,7 +130,7 @@ sequenceDiagram
         Retriever->>Retriever: selectReactiveRules(stderr, injectedRuleIds)
     end
 
-    Note over Loop,VG: Step 5: Completion &amp; Verification Gate
+    Note over Loop,VG: Step 5: Completion and Verification Gate
     Loop->>VG: finishTurn(lastTurn)
     alt stopReason === "error"
         VG-->>Loop: { action: "end" } (outcome = failure)
@@ -146,7 +146,7 @@ sequenceDiagram
     end
 
     Harness->>Sandbox: dispose() in finally block
-    Harness->>Harness: saveSessionTranscript(.pi-memo/sessions/&lt;ts&gt;-&lt;id&gt;.jsonl)
+    Harness->>Harness: saveSessionTranscript(.pi-memo/sessions/{ts}-{id}.jsonl)
 ```
 
 ---
@@ -156,10 +156,10 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     Run["Agent Run<br/>(createHarness)"] -->|"afterToolCall + finalize"| EpFile[".pi-memo/episodes.jsonl<br/>(EpisodeEntry + FailureTransition)"]
-    Run -->|"saveSessionTranscript"| SessFile[".pi-memo/sessions/&lt;ts&gt;-&lt;id&gt;.jsonl<br/>(SessionMeta + events + messages)"]
+    Run -->|"saveSessionTranscript"| SessFile[".pi-memo/sessions/{ts}-{id}.jsonl<br/>(SessionMeta + events + messages)"]
 
     EpFile -->|"pi-memo distill"| Cluster["buildClusterKey<br/>(stack, normalizedErrorClass)<br/>excludes generic 'Exit code: 1'"]
-    Cluster -->|"occurrences &gt;= minOccurrences"| LLM["fastModel + toProviderJsonSchema<br/>(DistilledRuleSchema)"]
+    Cluster -->|"occurrences at least minOccurrences"| LLM["fastModel + toProviderJsonSchema<br/>(DistilledRuleSchema)"]
     LLM -->|"DistilledRuleSchema.safeParse()"| RulesFile[".pi-memo/rules.md<br/>(renderRulesMarkdown)"]
 
     RulesFile -->|"Turn 1: parseRulesMarkdown"| Proactive["selectTopRules<br/>(repoStack + taskPrompt)"]
@@ -175,49 +175,49 @@ flowchart LR
 
 | File | Responsibility | Key Exports | Where to Start Reading |
 | --- | --- | --- | --- |
-| [src/cli.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/cli.ts) | CLI entrypoint (`run`, `distill`, `memory`, `history`), `.env` loader, live ANSI event logger | `main` (binary entrypoint) | `parseArgs`, `createLiveEventLogger`, `main` |
-| [src/index.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/index.ts) | Standalone example runner for `eval/fixtures/math-fix` | — | `main` |
-| [src/core/harness.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/harness.ts) | Composable harness factory wiring modes, sandbox lifecycle, event streaming, and session persistence | `createHarness`, `getDefaultContextBudget`, `detectRepoStack`, `HarnessConfig`, `HarnessEvent`, `HarnessRunResult` | `createHarness` and its inner `run` function |
-| [src/core/agent-loop.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/agent-loop.ts) | Turn-based execution loop, `maxTurns` enforcement, hook orchestration | `agentLoop`, `agentLoopContinue`, `runAgentLoop`, `runAgentLoopContinue` | `runLoop` |
-| [src/core/llm-boundary.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/llm-boundary.ts) | Sliding-window RPM rate limiter, retry/backoff for 429/503/transport errors, fast-fail on 4xx | `RateLimiter`, `getDefaultRateLimiter`, `createRateLimitedStreamFn`, `isRetryableTransportError`, `defaultConvertToLlm`, `streamAssistantResponse` | `RateLimiter.acquire` and `createRateLimitedStreamFn` |
-| [src/core/tool-runner.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/tool-runner.ts) | Argument validation, sequential/parallel tool execution, `beforeToolCall`/`afterToolCall` hooks | `executeToolCalls`, `ExecutedToolBatch` | `executeToolCalls` and `prepareToolCall` |
-| [src/core/event-stream.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/event-stream.ts) | Async-iterable FIFO event stream with `result()` promise | `EventStream` | `EventStream.push` and `[Symbol.asyncIterator]` |
-| [src/core/schemas.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/schemas.ts) | Zod v4 structured output schemas and JSON Schema converter | `DistilledRuleSchema`, `CompactionStateSchema`, `toProviderJsonSchema`, `isGenericTriggerKeyword` | `DistilledRuleSchema` and `toProviderJsonSchema` |
-| [src/core/types.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/core/types.ts) | Core message, tool, stream, and lifecycle hook types | `AgentLoopConfig`, `StreamFn`, `StreamOptions`, `AgentMessage`, `TurnSnapshot`, `CompactionTelemetry` | `StreamOptions` and `AgentLoopConfig` |
-| [src/providers/types.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/types.ts) | Unified provider adapter interface | `LLMProviderAdapter` | `LLMProviderAdapter` |
-| [src/providers/registry.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/registry.ts) | Provider lookup registry (`ollama`, `openai`, `openai-compat`, `groq`, `openrouter`, `google`, `anthropic`) | `getProvider`, `listProviders` | `providers` map and `getProvider` |
-| [src/providers/openai-compat.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/openai-compat.ts) | OpenAI-compatible + native Ollama `/api/chat` adapter with `json_schema` and transport retries | `createOpenAICompatAdapter`, `createOpenAICompatStreamFn` | `createOpenAICompatStreamFn` |
-| [src/providers/google.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/google.ts) | Rate-limited Gemini adapter mapping `responseSchema` to `responseMimeType` + `responseSchema` | `googleProvider` | `rawGoogleStreamFn` and `sanitizeGeminiSchema` |
-| [src/providers/anthropic.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/anthropic.ts) | Anthropic adapter reading `ANTHROPIC_API_KEY` | `anthropicProvider` | `anthropicStreamFn` |
-| [src/providers/pi-ai-adapter.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/pi-ai-adapter.ts) | Legacy `@mariozechner/pi-ai` wrapper | `piAiStreamFn` | `piAiStreamFn` |
-| [src/providers/ollama-adapter.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/providers/ollama-adapter.ts) | Legacy standalone Ollama adapter (superseded by `openai-compat.ts`) | `ollamaStreamFn` | `ollamaStreamFn` |
-| [src/guards/loop-detector.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/guards/loop-detector.ts) | Identical-call repetition guard and range-aware read-thrashing detector (`read` + `sed`/`cat`/`head`/`tail`) | `createLoopDetector`, `extractInspectedFiles`, `hasSignificantOverlap` | `createLoopDetector` and `recordReadAndCheckThrash` |
-| [src/guards/verification-gate.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/guards/verification-gate.ts) | Catches premature stops on trailing errors or unexecuted intent; runs `verifyCmd` via `Sandbox` | `createVerificationGate`, `VerificationGateOptions` | `hasTrailingToolError`, `announcesUnexecutedNextStep`, `resolveCommand` |
-| [src/compaction/compactor.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/compaction/compactor.ts) | Orchestrates Stage-1 elision (60% gate) and Stage-2 handoff (5-turn cooldown, 80%/70% hysteresis) | `createTwoStageCompactor`, `TwoStageCompactorOptions` | `createTwoStageCompactor` |
-| [src/compaction/rule-elision.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/compaction/rule-elision.ts) | Deterministic Stage-1 pruning of superseded `read`s and long `bash`/`grep` logs | `elideStaleToolOutputs`, `ElisionOptions` | `elideStaleToolOutputs` |
-| [src/compaction/handoff-summary.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/compaction/handoff-summary.ts) | Stage-2 LLM structured state compression validated with `CompactionStateSchema` | `runStructuredHandoff`, `estimateTokens`, `CompactionState` | `runStructuredHandoff` and `parseCompactionJson` |
-| [src/memory/episode-store.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/memory/episode-store.ts) | Records failure -> recovery transitions and normalizes error signatures into `.pi-memo/episodes.jsonl` | `createEpisodeRecorder`, `normalizeErrorSignature` | `createEpisodeRecorder` and `normalizeErrorSignature` |
-| [src/memory/pattern-distiller.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/memory/pattern-distiller.ts) | Clusters recurring errors by `(stack, normalizedErrorClass)` and distills Zod-validated rules | `distillRulesFromEpisodes`, `buildClusterKey`, `renderRulesMarkdown` | `buildClusterKey` and `distillRulesFromEpisodes` |
-| [src/memory/retriever.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/memory/retriever.ts) | Turn-1 proactive retrieval and Turn-2+ reactive `stderr` keyword matching without duplication | `createRuleRetriever`, `parseRulesMarkdown`, `selectTopRules`, `selectReactiveRules` | `createRuleRetriever` and `selectReactiveRules` |
-| [src/memory/session-store.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/memory/session-store.ts) | Persists and reads `.pi-memo/sessions/<timestamp>-<id>.jsonl` trajectories and memory summaries | `saveSessionTranscript`, `readMemorySummary`, `readSessionHistory` | `saveSessionTranscript` |
-| [src/memory/types.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/memory/types.ts) | Episodic memory and distilled rule interfaces | `FailureTransition`, `EpisodeEntry`, `DistilledRule` | `EpisodeEntry` and `DistilledRule` |
-| [src/sandbox/types.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/sandbox/types.ts) | Sandbox abstraction interface | `Sandbox`, `SandboxExecResult` | `Sandbox` |
-| [src/sandbox/local-sandbox.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/sandbox/local-sandbox.ts) | Local workspace sandbox with path-jail enforcement and destructive command blocking | `LocalSandbox`, `resolveContainedPath`, `assertSafeCommand` | `resolveContainedPath`, `assertSafeCommand`, `LocalSandbox.exec` |
-| [src/sandbox/docker-sandbox.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/sandbox/docker-sandbox.ts) | Detached `--network none` Docker container sandbox with `docker exec` and `dispose()` cleanup | `DockerSandbox`, `DockerSandboxOptions` | `ensureContainer`, `DockerSandbox.exec`, `dispose` |
-| [src/sandbox/index.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/sandbox/index.ts) | Barrel exports for sandbox implementations | `LocalSandbox`, `DockerSandbox`, `Sandbox` | Top of file |
-| [src/tools/read.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/tools/read.ts) | Line-numbered file reader (`offset`, `limit`) backed by `Sandbox.readFile` | `createReadTool` | `createReadTool` |
-| [src/tools/write.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/tools/write.ts) | File creator/overwriter backed by `Sandbox.writeFile` | `createWriteTool` | `createWriteTool` |
-| [src/tools/edit.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/tools/edit.ts) | Exact unique substring replacement; rejects no-op edits (`oldText === newText`) | `createEditTool` | `createEditTool` |
-| [src/tools/bash.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/tools/bash.ts) | Shell execution via `Sandbox.exec` with 20%/80% head+tail truncation at `16_000` chars | `createBashTool`, `truncateHeadTail` | `truncateHeadTail` and `createBashTool` |
-| [src/tools/index.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/tools/index.ts) | Barrel exports for agent tools | `createReadTool`, `createWriteTool`, `createEditTool`, `createBashTool` | Top of file |
-| [src/adapters/harbor-bridge.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/src/adapters/harbor-bridge.ts) | Saves/loads `.pi-memo/snapshot.json` for Harbor container runs | `saveSnapshot`, `loadSnapshot` | `saveSnapshot` |
-| [eval/benchmark-runner.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/benchmark-runner.ts) | Split `D_train` -> `D_test` + cross-stack benchmark runner wired to `createHarness` | `runBenchmarkSuite`, `formatBenchmarkTable`, `BenchmarkSuite`, `SuiteReport` | `runLocalTask` and `runBenchmarkSuite` |
-| [eval/run-all-benchmarks.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/run-all-benchmarks.ts) | Multi-suite orchestrator (`local`, `terminal-bench`, `swebench-lite`) with checkpointing & README updates | — | `main` |
-| [eval/architecture-upgrades-test.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/architecture-upgrades-test.ts) | Unit tests for Sandbox, Provider Registry, Zod schemas, clustering/retrieval, guards, compaction, and `createHarness` | — | `main` |
-| [eval/rate-limiter-test.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/rate-limiter-test.ts) | Unit tests for `RateLimiter`, 429/503 retries, 404 fast-fail, and `VerificationGate` error exit | — | `main` |
-| [eval/phase2-verify.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/phase2-verify.ts) | Milestone 2 verification (`LoopDetector`, `VerificationGate`, Stage 1 & Stage 2 compaction) | — | `testLoopDetector` through `testStage2StructuredHandoff` |
-| [eval/phase3-verify.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/phase3-verify.ts) | Milestone 3 verification (`EpisodeStore`, `PatternDistiller`, `RuleRetriever`) | — | `runPhase3Test` |
-| [eval/phase4-ablation.ts](file:///Users/balajinelakurthi/Projects/Pi_memo/eval/phase4-ablation.ts) | Deterministic 4-mode ablation (`baseline`, `guards`, `guards+compaction`, `full`) + forced compaction | — | `runScenario` |
+| [src/cli.ts](../src/cli.ts) | CLI entrypoint (`run`, `distill`, `memory`, `history`), `.env` loader, live ANSI event logger | `main` (binary entrypoint) | `parseArgs`, `createLiveEventLogger`, `main` |
+| [src/index.ts](../src/index.ts) | Standalone example runner for `eval/fixtures/math-fix` | — | `main` |
+| [src/core/harness.ts](../src/core/harness.ts) | Composable harness factory wiring modes, sandbox lifecycle, event streaming, and session persistence | `createHarness`, `getDefaultContextBudget`, `detectRepoStack`, `HarnessConfig`, `HarnessEvent`, `HarnessRunResult` | `createHarness` and its inner `run` function |
+| [src/core/agent-loop.ts](../src/core/agent-loop.ts) | Turn-based execution loop, `maxTurns` enforcement, hook orchestration | `agentLoop`, `agentLoopContinue`, `runAgentLoop`, `runAgentLoopContinue` | `runLoop` |
+| [src/core/llm-boundary.ts](../src/core/llm-boundary.ts) | Sliding-window RPM rate limiter, retry/backoff for 429/503/transport errors, fast-fail on 4xx | `RateLimiter`, `getDefaultRateLimiter`, `createRateLimitedStreamFn`, `isRetryableTransportError`, `defaultConvertToLlm`, `streamAssistantResponse` | `RateLimiter.acquire` and `createRateLimitedStreamFn` |
+| [src/core/tool-runner.ts](../src/core/tool-runner.ts) | Argument validation, sequential/parallel tool execution, `beforeToolCall`/`afterToolCall` hooks | `executeToolCalls`, `ExecutedToolBatch` | `executeToolCalls` and `prepareToolCall` |
+| [src/core/event-stream.ts](../src/core/event-stream.ts) | Async-iterable FIFO event stream with `result()` promise | `EventStream` | `EventStream.push` and `[Symbol.asyncIterator]` |
+| [src/core/schemas.ts](../src/core/schemas.ts) | Zod v4 structured output schemas and JSON Schema converter | `DistilledRuleSchema`, `CompactionStateSchema`, `toProviderJsonSchema`, `isGenericTriggerKeyword` | `DistilledRuleSchema` and `toProviderJsonSchema` |
+| [src/core/types.ts](../src/core/types.ts) | Core message, tool, stream, and lifecycle hook types | `AgentLoopConfig`, `StreamFn`, `StreamOptions`, `AgentMessage`, `TurnSnapshot`, `CompactionTelemetry` | `StreamOptions` and `AgentLoopConfig` |
+| [src/providers/types.ts](../src/providers/types.ts) | Unified provider adapter interface | `LLMProviderAdapter` | `LLMProviderAdapter` |
+| [src/providers/registry.ts](../src/providers/registry.ts) | Provider lookup registry (`ollama`, `openai`, `openai-compat`, `groq`, `openrouter`, `google`, `anthropic`) | `getProvider`, `listProviders` | `providers` map and `getProvider` |
+| [src/providers/openai-compat.ts](../src/providers/openai-compat.ts) | OpenAI-compatible + native Ollama `/api/chat` adapter with `json_schema` and transport retries | `createOpenAICompatAdapter`, `createOpenAICompatStreamFn` | `createOpenAICompatStreamFn` |
+| [src/providers/google.ts](../src/providers/google.ts) | Rate-limited Gemini adapter mapping `responseSchema` to `responseMimeType` + `responseSchema` | `googleProvider` | `rawGoogleStreamFn` and `sanitizeGeminiSchema` |
+| [src/providers/anthropic.ts](../src/providers/anthropic.ts) | Anthropic adapter reading `ANTHROPIC_API_KEY` | `anthropicProvider` | `anthropicStreamFn` |
+| [src/providers/pi-ai-adapter.ts](../src/providers/pi-ai-adapter.ts) | Legacy `@mariozechner/pi-ai` wrapper | `piAiStreamFn` | `piAiStreamFn` |
+| [src/providers/ollama-adapter.ts](../src/providers/ollama-adapter.ts) | Legacy standalone Ollama adapter (superseded by `openai-compat.ts`) | `ollamaStreamFn` | `ollamaStreamFn` |
+| [src/guards/loop-detector.ts](../src/guards/loop-detector.ts) | Identical-call repetition guard and range-aware read-thrashing detector (`read` + `sed`/`cat`/`head`/`tail`) | `createLoopDetector`, `extractInspectedFiles`, `hasSignificantOverlap` | `createLoopDetector` and `recordReadAndCheckThrash` |
+| [src/guards/verification-gate.ts](../src/guards/verification-gate.ts) | Catches premature stops on trailing errors or unexecuted intent; runs `verifyCmd` via `Sandbox` | `createVerificationGate`, `VerificationGateOptions` | `hasTrailingToolError`, `announcesUnexecutedNextStep`, `resolveCommand` |
+| [src/compaction/compactor.ts](../src/compaction/compactor.ts) | Orchestrates Stage-1 elision (60% gate) and Stage-2 handoff (5-turn cooldown, 80%/70% hysteresis) | `createTwoStageCompactor`, `TwoStageCompactorOptions` | `createTwoStageCompactor` |
+| [src/compaction/rule-elision.ts](../src/compaction/rule-elision.ts) | Deterministic Stage-1 pruning of superseded `read`s and long `bash`/`grep` logs | `elideStaleToolOutputs`, `ElisionOptions` | `elideStaleToolOutputs` |
+| [src/compaction/handoff-summary.ts](../src/compaction/handoff-summary.ts) | Stage-2 LLM structured state compression validated with `CompactionStateSchema` | `runStructuredHandoff`, `estimateTokens`, `CompactionState` | `runStructuredHandoff` and `parseCompactionJson` |
+| [src/memory/episode-store.ts](../src/memory/episode-store.ts) | Records failure -> recovery transitions and normalizes error signatures into `.pi-memo/episodes.jsonl` | `createEpisodeRecorder`, `normalizeErrorSignature` | `createEpisodeRecorder` and `normalizeErrorSignature` |
+| [src/memory/pattern-distiller.ts](../src/memory/pattern-distiller.ts) | Clusters recurring errors by `(stack, normalizedErrorClass)` and distills Zod-validated rules | `distillRulesFromEpisodes`, `buildClusterKey`, `renderRulesMarkdown` | `buildClusterKey` and `distillRulesFromEpisodes` |
+| [src/memory/retriever.ts](../src/memory/retriever.ts) | Turn-1 proactive retrieval and Turn-2+ reactive `stderr` keyword matching without duplication | `createRuleRetriever`, `parseRulesMarkdown`, `selectTopRules`, `selectReactiveRules` | `createRuleRetriever` and `selectReactiveRules` |
+| [src/memory/session-store.ts](../src/memory/session-store.ts) | Persists and reads `.pi-memo/sessions/<timestamp>-<id>.jsonl` trajectories and memory summaries | `saveSessionTranscript`, `readMemorySummary`, `readSessionHistory` | `saveSessionTranscript` |
+| [src/memory/types.ts](../src/memory/types.ts) | Episodic memory and distilled rule interfaces | `FailureTransition`, `EpisodeEntry`, `DistilledRule` | `EpisodeEntry` and `DistilledRule` |
+| [src/sandbox/types.ts](../src/sandbox/types.ts) | Sandbox abstraction interface | `Sandbox`, `SandboxExecResult` | `Sandbox` |
+| [src/sandbox/local-sandbox.ts](../src/sandbox/local-sandbox.ts) | Local workspace sandbox with path-jail enforcement and destructive command blocking | `LocalSandbox`, `resolveContainedPath`, `assertSafeCommand` | `resolveContainedPath`, `assertSafeCommand`, `LocalSandbox.exec` |
+| [src/sandbox/docker-sandbox.ts](../src/sandbox/docker-sandbox.ts) | Detached `--network none` Docker container sandbox with `docker exec` and `dispose()` cleanup | `DockerSandbox`, `DockerSandboxOptions` | `ensureContainer`, `DockerSandbox.exec`, `dispose` |
+| [src/sandbox/index.ts](../src/sandbox/index.ts) | Barrel exports for sandbox implementations | `LocalSandbox`, `DockerSandbox`, `Sandbox` | Top of file |
+| [src/tools/read.ts](../src/tools/read.ts) | Line-numbered file reader (`offset`, `limit`) backed by `Sandbox.readFile` | `createReadTool` | `createReadTool` |
+| [src/tools/write.ts](../src/tools/write.ts) | File creator/overwriter backed by `Sandbox.writeFile` | `createWriteTool` | `createWriteTool` |
+| [src/tools/edit.ts](../src/tools/edit.ts) | Exact unique substring replacement; rejects no-op edits (`oldText === newText`) | `createEditTool` | `createEditTool` |
+| [src/tools/bash.ts](../src/tools/bash.ts) | Shell execution via `Sandbox.exec` with 20%/80% head+tail truncation at `16_000` chars | `createBashTool`, `truncateHeadTail` | `truncateHeadTail` and `createBashTool` |
+| [src/tools/index.ts](../src/tools/index.ts) | Barrel exports for agent tools | `createReadTool`, `createWriteTool`, `createEditTool`, `createBashTool` | Top of file |
+| [src/adapters/harbor-bridge.ts](../src/adapters/harbor-bridge.ts) | Saves/loads `.pi-memo/snapshot.json` for Harbor container runs | `saveSnapshot`, `loadSnapshot` | `saveSnapshot` |
+| [eval/benchmark-runner.ts](../eval/benchmark-runner.ts) | Split `D_train` -> `D_test` + cross-stack benchmark runner wired to `createHarness` | `runBenchmarkSuite`, `formatBenchmarkTable`, `BenchmarkSuite`, `SuiteReport` | `runLocalTask` and `runBenchmarkSuite` |
+| [eval/run-all-benchmarks.ts](../eval/run-all-benchmarks.ts) | Multi-suite orchestrator (`local`, `terminal-bench`, `swebench-lite`) with checkpointing & README updates | — | `main` |
+| [eval/architecture-upgrades-test.ts](../eval/architecture-upgrades-test.ts) | Unit tests for Sandbox, Provider Registry, Zod schemas, clustering/retrieval, guards, compaction, and `createHarness` | — | `main` |
+| [eval/rate-limiter-test.ts](../eval/rate-limiter-test.ts) | Unit tests for `RateLimiter`, 429/503 retries, 404 fast-fail, and `VerificationGate` error exit | — | `main` |
+| [eval/phase2-verify.ts](../eval/phase2-verify.ts) | Milestone 2 verification (`LoopDetector`, `VerificationGate`, Stage 1 & Stage 2 compaction) | — | `testLoopDetector` through `testStage2StructuredHandoff` |
+| [eval/phase3-verify.ts](../eval/phase3-verify.ts) | Milestone 3 verification (`EpisodeStore`, `PatternDistiller`, `RuleRetriever`) | — | `runPhase3Test` |
+| [eval/phase4-ablation.ts](../eval/phase4-ablation.ts) | Deterministic 4-mode ablation (`baseline`, `guards`, `guards+compaction`, `full`) + forced compaction | — | `runScenario` |
 
 ---
 
