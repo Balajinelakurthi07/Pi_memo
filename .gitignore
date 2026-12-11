@@ -1,6 +1,8 @@
 # Dependencies & build output
 node_modules/
 dist/
+web/node_modules/
+web/dist/
 
 # Environment & secrets
 .env
@@ -11,6 +13,10 @@ dist/
 .pi-memo/sessions/
 .pi-memo/snapshot.json
 
+# Python bytecode & cache
+__pycache__/
+*.pyc
+
 # Benchmark checkpoints & logs
 eval/artifacts/checkpoint.json
 *.log
@@ -19,9 +25,3 @@ eval/artifacts/checkpoint.json
 .DS_Store
 ....
 agents.md
-
-node_modules/
-dist/
-.env
-.pi-memo/
-eval/artifacts/checkpoint.json

@@ -221,4 +221,16 @@ pi-memo history --dir /path/to/repo
 | --- | ---: | ---: | ---: | ---: |
 | Baseline | 100.0% | 8.88 | 6,059 | 0 |
 | Guards + Compaction | 87.5% | 8.88 | 6,366 | 0 |
-| Pi-Memo Full | 87.5% | 9.00
+| Pi-Memo Full | 87.5% | 9.00 | 6,421 | 11 |
+| Pi-Memo Cross-Stack Transfer | 100.0% | 9.25 | 7,269 | 12 |
+
+---
+
+## References
+
+Pi-Memo's architecture and evaluation protocols draw directly from two recent research papers:
+
+1. **Experience Distillation & Harness Memory (`MemoHarness`)**:  
+   Huang, Y., Wang, W., et al. (2026). *MemoHarness: Agent Harnesses That Learn from Experience*. arXiv:2607.14159. https://arxiv.org/abs/2607.14159
+2. **Working-Context Compaction (`CompAct-Bench`)**:  
+   Chen, J., et al. (2026). *CompAct-Bench: A Benchmark for Working-Context Compaction in Long-Horizon Agent Tasks*. arXiv:2611.25673. https://arxiv.org/abs/2611.25673
