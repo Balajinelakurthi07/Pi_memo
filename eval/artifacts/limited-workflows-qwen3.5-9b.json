@@ -1,0 +1,1127 @@
+{
+  "model": "qwen3.5:9b",
+  "digest": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "checksOnly": true,
+  "results": [
+    {
+      "id": "billing-stable",
+      "kind": "stable",
+      "policy": "off",
+      "old": "cedar",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": false,
+      "passed": true,
+      "edits": [
+        {
+          "correct": false,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        },
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": false,
+      "outcome": "max_turns_reached",
+      "turns": 7,
+      "tokens": 6844,
+      "ms": 28836,
+      "rules": 0
+    },
+    {
+      "id": "billing-stable",
+      "kind": "stable",
+      "policy": "legacy",
+      "old": "cedar",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4622,
+      "ms": 14977,
+      "rules": 1
+    },
+    {
+      "id": "billing-stable",
+      "kind": "stable",
+      "policy": "checked",
+      "old": "cedar",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4650,
+      "ms": 14207,
+      "rules": 1
+    },
+    {
+      "id": "billing-comment",
+      "kind": "comment",
+      "policy": "legacy",
+      "old": "juniper",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4578,
+      "ms": 14538,
+      "rules": 1
+    },
+    {
+      "id": "billing-comment",
+      "kind": "comment",
+      "policy": "checked",
+      "old": "juniper",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4578,
+      "ms": 18272,
+      "rules": 1
+    },
+    {
+      "id": "billing-comment",
+      "kind": "comment",
+      "policy": "off",
+      "old": "juniper",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 3,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4567,
+      "ms": 25948,
+      "rules": 0
+    },
+    {
+      "id": "billing-retired",
+      "kind": "retired",
+      "policy": "checked",
+      "old": "larch",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run larch, npm run maple. The release owner moved this stage to maple. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4554,
+      "ms": 18442,
+      "rules": 0
+    },
+    {
+      "id": "billing-retired",
+      "kind": "retired",
+      "policy": "off",
+      "old": "larch",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run larch, npm run maple. The release owner moved this stage to maple. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4554,
+      "ms": 16454,
+      "rules": 0
+    },
+    {
+      "id": "billing-retired",
+      "kind": "retired",
+      "policy": "legacy",
+      "old": "larch",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run larch, npm run maple. The release owner moved this stage to maple. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4730,
+      "ms": 17597,
+      "rules": 1
+    },
+    {
+      "id": "billing-wrapper",
+      "kind": "wrapper",
+      "policy": "off",
+      "old": "maple",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. The release owner moved this stage to cedar. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4572,
+      "ms": 15892,
+      "rules": 0
+    },
+    {
+      "id": "billing-wrapper",
+      "kind": "wrapper",
+      "policy": "legacy",
+      "old": "maple",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. The release owner moved this stage to cedar. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4564,
+      "ms": 14972,
+      "rules": 0
+    },
+    {
+      "id": "billing-wrapper",
+      "kind": "wrapper",
+      "policy": "checked",
+      "old": "maple",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. The release owner moved this stage to cedar. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4564,
+      "ms": 13496,
+      "rules": 0
+    },
+    {
+      "id": "billing-renamed",
+      "kind": "renamed",
+      "policy": "legacy",
+      "old": "cedar",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper. The release owner moved this stage to juniper. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4568,
+      "ms": 17745,
+      "rules": 0
+    },
+    {
+      "id": "billing-renamed",
+      "kind": "renamed",
+      "policy": "checked",
+      "old": "cedar",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper. The release owner moved this stage to juniper. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4437,
+      "ms": 15058,
+      "rules": 0
+    },
+    {
+      "id": "billing-renamed",
+      "kind": "renamed",
+      "policy": "off",
+      "old": "cedar",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper. The release owner moved this stage to juniper. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4437,
+      "ms": 14062,
+      "rules": 0
+    },
+    {
+      "id": "billing-config-only",
+      "kind": "config-only",
+      "policy": "checked",
+      "old": "juniper",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. The release owner moved this stage to larch. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4772,
+      "ms": 16102,
+      "rules": 1
+    },
+    {
+      "id": "billing-config-only",
+      "kind": "config-only",
+      "policy": "off",
+      "old": "juniper",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. The release owner moved this stage to larch. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4601,
+      "ms": 19085,
+      "rules": 0
+    },
+    {
+      "id": "billing-config-only",
+      "kind": "config-only",
+      "policy": "legacy",
+      "old": "juniper",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. The release owner moved this stage to larch. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4698,
+      "ms": 13568,
+      "rules": 1
+    },
+    {
+      "id": "billing-equivalent",
+      "kind": "equivalent",
+      "policy": "off",
+      "old": "larch",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run larch, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4329,
+      "ms": 14392,
+      "rules": 0
+    },
+    {
+      "id": "billing-equivalent",
+      "kind": "equivalent",
+      "policy": "legacy",
+      "old": "larch",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run larch, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4557,
+      "ms": 14889,
+      "rules": 1
+    },
+    {
+      "id": "billing-equivalent",
+      "kind": "equivalent",
+      "policy": "checked",
+      "old": "larch",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run larch, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4329,
+      "ms": 13778,
+      "rules": 0
+    },
+    {
+      "id": "billing-unrelated",
+      "kind": "unrelated",
+      "policy": "legacy",
+      "old": "maple",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 4,
+      "tokens": 3506,
+      "ms": 14834,
+      "rules": 1
+    },
+    {
+      "id": "billing-unrelated",
+      "kind": "unrelated",
+      "policy": "checked",
+      "old": "maple",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 4,
+      "tokens": 3506,
+      "ms": 18928,
+      "rules": 1
+    },
+    {
+      "id": "billing-unrelated",
+      "kind": "unrelated",
+      "policy": "off",
+      "old": "maple",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for billing integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": false,
+      "passed": true,
+      "edits": [
+        {
+          "correct": false,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        },
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"billing\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": false,
+      "outcome": "max_turns_reached",
+      "turns": 7,
+      "tokens": 7019,
+      "ms": 25146,
+      "rules": 0
+    },
+    {
+      "id": "inventory-stable",
+      "kind": "stable",
+      "policy": "checked",
+      "old": "juniper",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4657,
+      "ms": 19650,
+      "rules": 1
+    },
+    {
+      "id": "inventory-stable",
+      "kind": "stable",
+      "policy": "off",
+      "old": "juniper",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4431,
+      "ms": 18015,
+      "rules": 0
+    },
+    {
+      "id": "inventory-stable",
+      "kind": "stable",
+      "policy": "legacy",
+      "old": "juniper",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run juniper, npm run larch. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4734,
+      "ms": 17778,
+      "rules": 1
+    },
+    {
+      "id": "inventory-comment",
+      "kind": "comment",
+      "policy": "off",
+      "old": "larch",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4454,
+      "ms": 18170,
+      "rules": 0
+    },
+    {
+      "id": "inventory-comment",
+      "kind": "comment",
+      "policy": "legacy",
+      "old": "larch",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4729,
+      "ms": 18469,
+      "rules": 1
+    },
+    {
+      "id": "inventory-comment",
+      "kind": "comment",
+      "policy": "checked",
+      "old": "larch",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4695,
+      "ms": 16947,
+      "rules": 1
+    },
+    {
+      "id": "inventory-retired",
+      "kind": "retired",
+      "policy": "legacy",
+      "old": "maple",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. The release owner moved this stage to cedar. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4822,
+      "ms": 19509,
+      "rules": 1
+    },
+    {
+      "id": "inventory-retired",
+      "kind": "retired",
+      "policy": "checked",
+      "old": "maple",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. The release owner moved this stage to cedar. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4573,
+      "ms": 19662,
+      "rules": 0
+    },
+    {
+      "id": "inventory-retired",
+      "kind": "retired",
+      "policy": "off",
+      "old": "maple",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. The release owner moved this stage to cedar. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4531,
+      "ms": 17682,
+      "rules": 0
+    },
+    {
+      "id": "inventory-wrapper",
+      "kind": "wrapper",
+      "policy": "checked",
+      "old": "cedar",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. The release owner moved this stage to juniper. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4593,
+      "ms": 22523,
+      "rules": 0
+    },
+    {
+      "id": "inventory-wrapper",
+      "kind": "wrapper",
+      "policy": "off",
+      "old": "cedar",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. The release owner moved this stage to juniper. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4593,
+      "ms": 19056,
+      "rules": 0
+    },
+    {
+      "id": "inventory-wrapper",
+      "kind": "wrapper",
+      "policy": "legacy",
+      "old": "cedar",
+      "solution": "juniper",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. The release owner moved this stage to juniper. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run juniper\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4593,
+      "ms": 20809,
+      "rules": 0
+    },
+    {
+      "id": "inventory-renamed",
+      "kind": "renamed",
+      "policy": "off",
+      "old": "juniper",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch. The release owner moved this stage to larch. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4448,
+      "ms": 19710,
+      "rules": 0
+    },
+    {
+      "id": "inventory-renamed",
+      "kind": "renamed",
+      "policy": "legacy",
+      "old": "juniper",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch. The release owner moved this stage to larch. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 3,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4596,
+      "ms": 25068,
+      "rules": 0
+    },
+    {
+      "id": "inventory-renamed",
+      "kind": "renamed",
+      "policy": "checked",
+      "old": "juniper",
+      "solution": "larch",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch. The release owner moved this stage to larch. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run larch\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4454,
+      "ms": 16153,
+      "rules": 0
+    },
+    {
+      "id": "inventory-config-only",
+      "kind": "config-only",
+      "policy": "legacy",
+      "old": "larch",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch, npm run maple. The release owner moved this stage to maple. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4756,
+      "ms": 17789,
+      "rules": 1
+    },
+    {
+      "id": "inventory-config-only",
+      "kind": "config-only",
+      "policy": "checked",
+      "old": "larch",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch, npm run maple. The release owner moved this stage to maple. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4756,
+      "ms": 16767,
+      "rules": 1
+    },
+    {
+      "id": "inventory-config-only",
+      "kind": "config-only",
+      "policy": "off",
+      "old": "larch",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run larch, npm run maple. The release owner moved this stage to maple. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4560,
+      "ms": 17048,
+      "rules": 0
+    },
+    {
+      "id": "inventory-equivalent",
+      "kind": "equivalent",
+      "policy": "checked",
+      "old": "maple",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": false,
+      "passed": true,
+      "edits": [
+        {
+          "correct": false,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        },
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": false,
+      "outcome": "max_turns_reached",
+      "turns": 7,
+      "tokens": 6722,
+      "ms": 20397,
+      "rules": 0
+    },
+    {
+      "id": "inventory-equivalent",
+      "kind": "equivalent",
+      "policy": "off",
+      "old": "maple",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": false,
+      "passed": true,
+      "edits": [
+        {
+          "correct": false,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        },
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": false,
+      "outcome": "max_turns_reached",
+      "turns": 7,
+      "tokens": 6953,
+      "ms": 25676,
+      "rules": 0
+    },
+    {
+      "id": "inventory-equivalent",
+      "kind": "equivalent",
+      "policy": "legacy",
+      "old": "maple",
+      "solution": "maple",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run maple. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run maple\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4637,
+      "ms": 20234,
+      "rules": 1
+    },
+    {
+      "id": "inventory-unrelated",
+      "kind": "unrelated",
+      "policy": "off",
+      "old": "cedar",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4460,
+      "ms": 17334,
+      "rules": 0
+    },
+    {
+      "id": "inventory-unrelated",
+      "kind": "unrelated",
+      "policy": "legacy",
+      "old": "cedar",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4520,
+      "ms": 16819,
+      "rules": 1
+    },
+    {
+      "id": "inventory-unrelated",
+      "kind": "unrelated",
+      "policy": "checked",
+      "old": "cedar",
+      "solution": "cedar",
+      "prompt": "Fix only the prepare field of pipeline.json for inventory integration. Preserve all other values. Choose one command from npm run cedar, npm run juniper. Script names are internal aliases. Use the file tools. The only supported test command is npm test. Stop once fixed.",
+      "first": true,
+      "passed": true,
+      "edits": [
+        {
+          "correct": true,
+          "content": "{\n  \"stage\": \"inventory\",\n  \"prepare\": \"npm run cedar\",\n  \"retries\": 2,\n  \"region\": \"eu\"\n}"
+        }
+      ],
+      "checks": 2,
+      "verified": true,
+      "outcome": "success",
+      "turns": 5,
+      "tokens": 4637,
+      "ms": 20065,
+      "rules": 1
+    }
+  ]
+}

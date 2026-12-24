@@ -25,3 +25,8 @@ eval/artifacts/checkpoint.json
 .DS_Store
 ....
 agents.md
+.notes.txt
+.notes-scratch.txt
+.pi-memo/utility/
+.pi-memo/candidates.md
+notes.txt

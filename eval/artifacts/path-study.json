@@ -1,0 +1,432 @@
+[
+  {
+    "repo": "ZJU-PL/pyflow",
+    "target": "tests/ifds",
+    "replacement": "tests/analysis/ifds",
+    "base": "0128cfd98dccabf86b82d37e0ca956e1ed8852ba",
+    "doc": "AGENTS.md",
+    "items": [
+      {
+        "line": 9,
+        "path": "src/pyflow",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 26,
+        "path": "tests/api/test_query_api_regressions.py",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 26,
+        "path": "tests/api",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 27,
+        "path": "tests/cli",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 28,
+        "path": "tests/ifds",
+        "exists": false,
+        "suggestions": [
+          "tests/analysis/ifds",
+          "tests/checker/ifds",
+          "src/pyflow/analysis/ifds"
+        ]
+      },
+      {
+        "line": 28,
+        "path": "tests/cli/test_dataflow.py",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 29,
+        "path": "tests/frontend",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 29,
+        "path": "tests/modules",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 30,
+        "path": "tests/optimization",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 31,
+        "path": "tests/checker",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 34,
+        "path": "tests/integration",
+        "exists": true,
+        "suggestions": []
+      }
+    ]
+  },
+  {
+    "repo": "replicate/cog",
+    "target": "python/cog/base_predictor.py",
+    "replacement": "python/cog/predictor.py",
+    "base": "ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2",
+    "doc": "AGENTS.md",
+    "items": [
+      {
+        "line": 11,
+        "path": "cmd/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 12,
+        "path": "python/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 37,
+        "path": "docs/llms.txt",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 109,
+        "path": "pkg/errors.CodedError",
+        "exists": false,
+        "suggestions": []
+      },
+      {
+        "line": 140,
+        "path": "crates/deny.toml",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 148,
+        "path": "cmd/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 152,
+        "path": "cmd/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 160,
+        "path": "python/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 173,
+        "path": "crates/coglet",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 174,
+        "path": "crates/coglet-python",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 176,
+        "path": "crates/README.md",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 176,
+        "path": "crates/coglet/README.md",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 196,
+        "path": "python/tests/server/test_http.py",
+        "exists": false,
+        "suggestions": []
+      },
+      {
+        "line": 218,
+        "path": "docs/llms.txt",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 229,
+        "path": "pkg/cli",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 230,
+        "path": "pkg/docker",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 231,
+        "path": "pkg/dockerfile",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 232,
+        "path": "pkg/config",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 233,
+        "path": "pkg/image",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 237,
+        "path": "python/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 247,
+        "path": "crates/README.md",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 249,
+        "path": "crates/coglet",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 250,
+        "path": "crates/coglet-python",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 265,
+        "path": "pkg/cli",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 266,
+        "path": "pkg/cli/root.go",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 272,
+        "path": "python/cog",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 279,
+        "path": "tools/compatgen",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 286,
+        "path": "docs/llms.txt",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 287,
+        "path": "docs/cli.md",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 287,
+        "path": "pkg/cli",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 300,
+        "path": "crates/target",
+        "exists": false,
+        "suggestions": []
+      },
+      {
+        "line": 307,
+        "path": ".agents/skills",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 315,
+        "path": "pkg/config/config.go",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 316,
+        "path": "pkg/config/data/config_schema_v1.0.json",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 317,
+        "path": "python/cog/base_predictor.py",
+        "exists": false,
+        "suggestions": [
+          "python/cog/predictor.py"
+        ]
+      },
+      {
+        "line": 318,
+        "path": "crates/Cargo.toml",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 319,
+        "path": "crates/README.md",
+        "exists": true,
+        "suggestions": []
+      }
+    ]
+  },
+  {
+    "repo": "AkaraChen/aghub",
+    "target": "crates/core/src/agents",
+    "replacement": "crates/agents/src/agents",
+    "base": "2a846f29fb144c9e738f1c79a4a9f17c2f5d0c19",
+    "doc": "CLAUDE.md",
+    "items": [
+      {
+        "line": 7,
+        "path": "crates/core/src/models.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 40,
+        "path": "crates/core",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 41,
+        "path": "crates/cli",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 42,
+        "path": "crates/skills-sh",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 43,
+        "path": "crates/skills-ref",
+        "exists": false,
+        "suggestions": []
+      },
+      {
+        "line": 44,
+        "path": "crates/skill",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 45,
+        "path": "crates/prompt",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 46,
+        "path": "crates/api",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 50,
+        "path": "crates/core/src/adapters/mod.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 97,
+        "path": "crates/core/src/agents",
+        "exists": false,
+        "suggestions": [
+          "crates/agents/src/agents",
+          "crates/agents"
+        ]
+      },
+      {
+        "line": 98,
+        "path": "crates/core/src/agents/mod.rs",
+        "exists": false,
+        "suggestions": [
+          "crates/core/src/adapters/mod.rs",
+          "crates/core/src/manager/mod.rs",
+          "crates/core/src/registry/mod.rs"
+        ]
+      },
+      {
+        "line": 99,
+        "path": "crates/core/src/registry/mod.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 100,
+        "path": "crates/core/src/models.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 104,
+        "path": "crates/core/tests/integration_tests.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 110,
+        "path": "crates/core/tests/mcp_tests.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 111,
+        "path": "crates/core/tests/test_agent_paths.rs",
+        "exists": true,
+        "suggestions": []
+      },
+      {
+        "line": 112,
+        "path": "crates/cli/tests/cli_tests.rs",
+        "exists": true,
+        "suggestions": []
+      }
+    ]
+  }
+]

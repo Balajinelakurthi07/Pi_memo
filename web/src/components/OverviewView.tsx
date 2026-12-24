@@ -1,17 +1,13 @@
+import { Workflow } from "./Workflow";
+import { PathStudy } from "./PathStudy";
+import { FieldReport } from "./FieldReport";
+import { Study } from "./Study";
+import { Drift, HistoryGrid } from "./Drift";
+import { Recall } from "./Recall";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Copy,
-  Cpu,
-  ExternalLink,
-  Layers,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
-import { LOCAL_ABLATION_ROWS, REAL_WORLD_BENCHMARKS } from "../data/fixtures";
+import { ArrowRight, BookOpen, Check, Copy, Cpu, Layers, ShieldCheck, Terminal } from "lucide-react";
+import { LOCAL_ABLATION_ROWS } from "../data/fixtures";
 import { AnimatedArchitectureLoop } from "./AnimatedArchitectureLoop";
 
 interface OverviewViewProps {
@@ -19,31 +15,62 @@ interface OverviewViewProps {
 }
 
 const TOC_ITEMS = [
-  { id: "summary", label: "Summary" },
+  { id: "paths", label: "A false pass" },
+  { id: "benchmarks", label: "Paired experiment" },
+  { id: "workflow", label: "File repair" },
+  { id: "field", label: "Instruction audit" },
+  { id: "audit", label: "Release audit" },
+  { id: "recall", label: "Context recall" },
+  { id: "summary", label: "Fresh session" },
   { id: "architecture", label: "Architecture Loop" },
   { id: "subsystems", label: "Core Subsystems" },
-  { id: "benchmarks", label: "Benchmarks" },
+  { id: "historical", label: "Earlier results" },
   { id: "quickstart", label: "Quick Start" },
   { id: "references", label: "References" },
 ];
 
 const CLI_SNIPPETS = [
   {
-    label: "Run (Local Sandbox)",
-    cmd: 'pi-memo run --dir /path/to/repo --mode full --provider google --model gemini-flash-latest --sandbox local --prompt "Fix the failing unit test"',
+    label: "Install and run the offline demo · Node 22.13+",
+    cmd: "npm ci && npm --prefix web ci\nnpm run demo",
+  },
+  {
+    label: "Require passing tests in a trusted Node checkout",
+    cmd: 'node dist/cli.js verify --dir /path/to/repo --verify-cmd "node --test --test-reporter=tap" --require-tests',
+  },
+  {
+    label: "Inspect paths in a committed instruction file",
+    cmd: "node dist/cli.js audit --dir /path/to/repo --instructions AGENTS.md --paths --base HEAD",
+  },
+  {
+    label: "Inspect npm instructions against a Git revision",
+    cmd: "node dist/cli.js audit --dir /path/to/repo --instructions AGENTS.md --base HEAD",
+  },
+
+  {
+    label: "Private local workspace · trusted checkout only",
+    cmd: "npm run build && npm --prefix web run build\nnode dist/cli.js serve --dir /path/to/repo --provider ollama --model qwen3.5:9b --auto-distill",
+  },
+  {
+    label: "Interactive chat · add --id to resume",
+    cmd: "node dist/cli.js chat --dir /path/to/repo --provider ollama --model qwen3.5:9b",
+  },
+  {
+    label: "Run (trusted checkout only)",
+    cmd: 'node dist/cli.js run --dir /path/to/repo --mode full --provider google --model gemini-flash-latest --sandbox local --prompt "Fix the failing unit test"',
   },
   {
     label: "Run (Docker + Ollama)",
-    cmd: 'pi-memo run --dir /path/to/repo --mode full --provider ollama --model qwen3.5:9b --sandbox docker --max-turns 25 --verify-cmd "pytest -q" --prompt "Fix the regression"',
+    cmd: 'node dist/cli.js run --dir /path/to/repo --mode full --provider ollama --model qwen3.5:9b --sandbox docker --max-turns 25 --verify-cmd "pytest -q" --prompt "Fix the regression"',
   },
   {
     label: "Distill, Memory & History",
-    cmd: "pi-memo distill --dir /path/to/repo --provider ollama --model qwen3.5:9b\npi-memo memory --dir /path/to/repo\npi-memo history --dir /path/to/repo",
+    cmd: "node dist/cli.js distill --dir /path/to/repo --provider ollama --model qwen3.5:9b\nnode dist/cli.js memory --dir /path/to/repo\nnode dist/cli.js history --dir /path/to/repo",
   },
 ];
 
 export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
-  const [activeSection, setActiveSection] = useState("summary");
+  const [activeSection, setActiveSection] = useState("paths");
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
   useEffect(() => {
@@ -55,7 +82,7 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
           }
         }
       },
-      { rootMargin: "-20% 0px -65% 0px" },
+      { rootMargin: "-90px 0px -50% 0px" },
     );
 
     for (const item of TOC_ITEMS) {
@@ -75,67 +102,136 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
   return (
     <div>
       {/* Hero */}
-      <section id="hero" className="hero-sage-gradient border-b border-[#E2E5DC]/70 pb-14 pt-14 sm:pb-16 sm:pt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#5A6158]">
-            Local-First Agent Harness
-          </p>
-          <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-[#1D211D] sm:text-5xl sm:leading-[1.12]">
-            Deterministic guards, cache-aware compaction, and git-tracked rule memory.
-          </h1>
-          <p className="mt-4 font-mono text-xs text-[#5A6158]">Pi-Memo · 2026</p>
+      <section
+        id="hero"
+        className="hero-sage-gradient border-b border-[#E2E5DC]/70 pb-14 pt-14 sm:pb-16 sm:pt-20"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#5A6158]">
+              Pi-Memo / Agent memory lab
+            </p>
+            <h1 className="mt-4 max-w-3xl text-3xl font-bold tracking-tight text-[#1D211D] sm:text-5xl sm:leading-[1.12]">
+              When should a coding agent forget a fix?
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#465246]">
+              Pi-Memo remembers fixes across sessions. Before it reuses one, it checks the scripts and test
+              paths behind it. Watch what changed behind TypeScript’s build command.
+            </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => document.getElementById("benchmarks")?.scrollIntoView()}
+                className="inline-flex items-center gap-2 rounded-full bg-[#1D211D] px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#2F5E41]"
+              >
+                <span>Explore the results</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <a
+                href="#paths"
+                className="inline-flex items-center gap-2 rounded-full border border-[#1D211D]/25 bg-white/80 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#1D211D] transition-colors hover:border-[#1D211D] hover:bg-white"
+              >
+                See a false pass
+              </a>
+            </div>
             <button
-              type="button"
+              className="mt-5 inline-flex items-center gap-2 text-sm text-[#2F5E41] underline underline-offset-4"
               onClick={onLaunchPlayground}
-              className="inline-flex items-center gap-2 rounded-full bg-[#1D211D] px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#2F5E41]"
             >
-              <span>Launch Playground</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              Replay a rule change <ArrowRight size={14} />
             </button>
-            <a
-              href="https://github.com/Balajinelakurthi07/Pi_memo"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-[#1D211D]/25 bg-white/80 px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#1D211D] transition-colors hover:border-[#1D211D] hover:bg-white"
+            <button
+              className="ml-5 text-sm text-[#2F5E41] underline underline-offset-4"
+              onClick={() => {
+                const d = document.querySelector<HTMLDialogElement>("#film")!;
+                d.showModal();
+                void d.querySelector("video")?.play();
+              }}
             >
-              <span>View Source</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+              Watch demo · 49s
+            </button>
+            <dialog
+              id="film"
+              onClose={(e) => e.currentTarget.querySelector("video")?.pause()}
+              className="w-[94vw] max-w-5xl rounded-2xl bg-[#142a23] text-white backdrop:bg-black/65"
+            >
+              <div className="flex justify-between items-center px-5 py-3 text-sm">
+                <span>How Pi-Memo retires harmful advice</span>
+                <form method="dialog">
+                  <button className="rounded-full border px-4 py-1">Close</button>
+                </form>
+              </div>
+              <video className="w-full max-h-[75vh]" controls playsInline preload="none" src="/pi-memo.mp4" />
+            </dialog>
           </div>
+          <Drift />
         </div>
       </section>
 
       {/* 2-Column Body */}
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_220px]">
-          <div className="space-y-14">
-            {/* 1. Summary Card */}
+          <div className="min-w-0 space-y-14">
+            <PathStudy />
+            <Study />
+            <Workflow />
+            <FieldReport />
+            <HistoryGrid />
+            <section id="recall" className="scroll-mt-24">
+              <h2 className="mb-3 text-2xl font-bold tracking-tight">What survives a shorter context?</h2>
+              <p className="mb-5 text-sm leading-relaxed">
+                A separate Qwen experiment deliberately supplies correct or obsolete advice after trimming a
+                log. Compare the command the model chooses in each case.
+              </p>
+              <Recall />
+            </section>
             <section id="summary" className="scroll-mt-24">
-              <div className="rounded-xl border border-[#E2E5DC] border-l-4 border-l-[#2F5E41] bg-[#F4F6F0] p-6">
-                <p className="text-sm leading-relaxed text-[#1D211D] sm:text-base">
-                  <strong>Pi-Memo</strong> wraps a minimal streaming coding-agent loop with deterministic
-                  read-thrashing guards, verification-gated completion, two-stage context compaction, and
-                  closed-loop episodic rule distillation. All session transcripts, failure transitions, and
-                  learned rules live locally under <code className="rounded bg-white px-1.5 py-0.5 text-xs">.pi-memo/</code>.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {[
-                    { label: "36–53% Token Reduction", cls: "border-[#2F5E41]/30 bg-white text-[#2F5E41]" },
-                    { label: "780/780 marshmallow pytest", cls: "border-[#2F5E41]/30 bg-white text-[#2F5E41]" },
-                    { label: "0 False Loop Blocks", cls: "border-[#B45309]/30 bg-white text-[#B45309]" },
-                    { label: "4 LLM Providers", cls: "border-[#1D4ED8]/30 bg-white text-[#1D4ED8]" },
-                  ].map((badge) => (
-                    <span
-                      key={badge.label}
-                      className={`rounded-full border px-3 py-1 font-mono text-[11px] font-medium ${badge.cls}`}
-                    >
-                      {badge.label}
-                    </span>
-                  ))}
-                </div>
+              <p className="font-mono text-xs uppercase tracking-widest text-[#2F5E41]">
+                Fresh session experiment
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight">A fix that outlives the conversation</h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#5A6158]">
+                Two scripted runs failed on missing invoice snapshots. Both recovered with a real npm script
+                and passed a check. We asked Qwen 9B to distill the fix, then tested recall without the
+                original chats.
+              </p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                {[
+                  [
+                    "01 / Recover",
+                    "2 verified runs",
+                    "The invoice test failed until npm run amber prepared the snapshots.",
+                  ],
+                  [
+                    "02 / Recall",
+                    "npm run amber",
+                    "After simulated approval, Qwen selected the stored command in a fresh prompt.",
+                  ],
+                  [
+                    "03 / Recheck",
+                    "Rule withheld",
+                    "We removed amber from package.json. Qwen guessed a different missing script.",
+                  ],
+                ].map(([step, title, detail], i) => (
+                  <motion.article
+                    key={step}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.12 }}
+                    className="rounded-xl border border-[#e2e5dc] bg-[#f4f6f0] p-5"
+                  >
+                    <span className="font-mono text-xs text-[#52654d]">{step}</span>
+                    <h3 className="my-3 font-semibold">{title}</h3>
+                    <p className="text-sm leading-relaxed text-[#5a6158]">{detail}</p>
+                  </motion.article>
+                ))}
               </div>
+              <p className="mt-4 text-xs leading-relaxed text-[#5a6158]">
+                This checks one project convention. A rule can be withheld while the model still makes a
+                mistake. Reproduce with <code>node eval/fresh-session.mjs</code>.
+              </p>
             </section>
 
             {/* 2. Animated Architecture Loop */}
@@ -173,16 +269,16 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
                   {
                     icon: BookOpen,
                     accent: "#1D4ED8",
-                    title: "Closed-Loop Memory",
+                    title: "Memory and validation",
                     path: "src/memory/episode-store.ts · pattern-distiller.ts",
-                    desc: "EpisodeRecorder captures failure->recovery pairs into episodes.jsonl. PatternDistiller clusters by (stack, normalizedErrorClass) and distills Zod-validated rules into git-committable .pi-memo/rules.md.",
+                    desc: "Recoveries can carry script and JavaScript fingerprints. Before prompt injection the retriever checks direct entry files and nested scripts. Rules remain on disk while withheld.",
                   },
                   {
                     icon: Cpu,
                     accent: "#1D211D",
                     title: "Sandboxes & Providers",
                     path: "src/sandbox/ · src/providers/registry.ts",
-                    desc: "Switch cleanly between path-jailed LocalSandbox and --network none DockerSandbox. Unified registry supports Google Gemini, OpenAI-compatible APIs, Anthropic, and zero-key local Ollama.",
+                    desc: "The local shell runs with host access. Use a trusted checkout. The Docker executor can disable container networking.",
                   },
                 ].map((card, i) => {
                   const Icon = card.icon;
@@ -213,13 +309,13 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
             </section>
 
             {/* 4. Benchmarks */}
-            <section id="benchmarks" className="scroll-mt-24 space-y-6">
+            <section id="historical" className="scroll-mt-24 space-y-6">
               <div>
                 <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#5A6158]">
                   Evaluation
                 </span>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1D211D]">
-                  Real-world verification &amp; local ablation
+                  Earlier eight-task benchmark
                 </h2>
               </div>
 
@@ -227,39 +323,10 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[#E2E5DC] bg-[#F4F6F0] font-mono text-[11px] uppercase tracking-wider text-[#5A6158]">
                     <tr>
-                      <th className="px-4 py-3">Repository</th>
-                      <th className="px-4 py-3">Task</th>
-                      <th className="px-4 py-3">Model</th>
-                      <th className="px-4 py-3">Outcome</th>
-                      <th className="px-4 py-3">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E2E5DC]">
-                    {REAL_WORLD_BENCHMARKS.map((row) => (
-                      <tr key={row.repo} className="bg-white">
-                        <td className="px-4 py-3 font-mono font-medium text-[#1D211D]">{row.repo}</td>
-                        <td className="px-4 py-3 text-[#5A6158]">{row.task}</td>
-                        <td className="px-4 py-3 font-mono text-[#5A6158]">{row.provider}</td>
-                        <td className="px-4 py-3">
-                          <span className="rounded-full bg-[#2F5E41]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2F5E41]">
-                            {row.outcome}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-[#5A6158]">{row.notes}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="overflow-x-auto rounded-xl border border-[#E2E5DC]">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#E2E5DC] bg-[#F4F6F0] font-mono text-[11px] uppercase tracking-wider text-[#5A6158]">
-                    <tr>
-                      <th className="px-4 py-3">Local 16-Task Ablation (gemini-3.5-flash-lite, RPM=13)</th>
+                      <th className="px-4 py-3">8 train · 8 test (gemini-3.5-flash-lite, RPM=13)</th>
                       <th className="px-4 py-3 text-right">Pass@1</th>
                       <th className="px-4 py-3 text-right">Avg Turns</th>
-                      <th className="px-4 py-3 text-right">Avg Tokens</th>
+                      <th className="px-4 py-3 text-right">Avg Input Tokens</th>
                       <th className="px-4 py-3 text-right">Rules</th>
                     </tr>
                   </thead>
@@ -278,10 +345,10 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
               </div>
 
               <p className="rounded-lg border border-[#E2E5DC] bg-[#F4F6F0] px-4 py-3 text-xs leading-relaxed text-[#5A6158]">
-                <strong className="text-[#1D211D]">Ceiling note:</strong> Strong cloud models already saturate
-                small synthetic local fixtures at 100% Baseline, so extra scaffolding shows a ceiling effect here.
-                Our next evaluation phase targets local 9B (<code className="text-[#1D211D]">qwen3.5:9b</code>) and
-                SWE-bench Lite Docker runs where context limits and cross-episode memory have high leverage.
+                Historical results reported by the project. This run was not repeated here. Baseline solved
+                all eight tasks. Full mode missed the Python clamp task and averaged 6% more input tokens. No
+                configuration recorded a loop block or verification retry. These runs give us little evidence
+                about how much those guards help on harder tasks.
               </p>
             </section>
 
@@ -296,7 +363,10 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
 
               <div className="space-y-3">
                 {CLI_SNIPPETS.map((item, idx) => (
-                  <div key={item.label} className="overflow-hidden rounded-xl border border-[#E2E5DC] bg-[#F4F6F0]">
+                  <div
+                    key={item.label}
+                    className="overflow-hidden rounded-xl border border-[#E2E5DC] bg-[#F4F6F0]"
+                  >
                     <div className="flex items-center justify-between border-b border-[#E2E5DC] px-4 py-2">
                       <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#5A6158]">
                         <Terminal className="h-3.5 w-3.5" />
@@ -330,34 +400,30 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
 
             {/* 6. References */}
             <section id="references" className="scroll-mt-24 space-y-3 border-t border-[#E2E5DC] pt-8">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#5A6158]">
-                References
-              </span>
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#5A6158]">References</span>
               <ol className="list-decimal space-y-2 pl-5 text-xs leading-relaxed text-[#5A6158]">
-                <li>
-                  <strong className="text-[#1D211D]">Experience Distillation &amp; Harness Memory (MemoHarness)</strong>:
-                  Huang, Y., Wang, W., et al. (2026). <em>MemoHarness: Agent Harnesses That Learn from Experience</em>.{" "}
-                  <a
-                    href="https://arxiv.org/abs/2607.14159"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-mono text-[#1D4ED8] underline underline-offset-2"
-                  >
-                    arXiv:2607.14159
-                  </a>
-                </li>
-                <li>
-                  <strong className="text-[#1D211D]">Working-Context Compaction (CompAct-Bench)</strong>:
-                  Chen, J., et al. (2026). <em>CompAct-Bench: A Benchmark for Working-Context Compaction in Long-Horizon Agent Tasks</em>.{" "}
-                  <a
-                    href="https://arxiv.org/abs/2611.25673"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-mono text-[#1D4ED8] underline underline-offset-2"
-                  >
-                    arXiv:2611.25673
-                  </a>
-                </li>
+                {[
+                  ["2611.09802", "When Instruction Files Go Stale", "The hidden cost of stale test paths"],
+                  ["2607.14159", "MemoHarness", "Learning from agent experience"],
+                  ["2611.25673", "CompAct-Bench", "Evaluating working-context compaction"],
+                  ["2610.04838", "MemTrace", "Repository evidence for coding memory"],
+                  ["2610.27524", "MemDev-Bench", "When prior experience can hurt"],
+                  ["2611.03930", "Task-conditioned memory utility", "Paired measurement of help and harm"],
+                  ["2605.06527", "STALE", "Recognizing and acting on stale knowledge"],
+                  ["2602.11988", "Evaluating AGENTS.md", "Costs of repository instructions"],
+                ].map(([id, name, detail]) => (
+                  <li key={id}>
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline font-semibold"
+                      href={"https://arxiv.org/abs/" + id}
+                    >
+                      {name}
+                    </a>{" "}
+                    · {detail}
+                  </li>
+                ))}
               </ol>
             </section>
           </div>
@@ -376,9 +442,7 @@ export function OverviewView({ onLaunchPlayground }: OverviewViewProps) {
                       <a
                         href={`#${item.id}`}
                         className={`block text-xs transition-colors ${
-                          isActive
-                            ? "font-semibold text-[#2F5E41]"
-                            : "text-[#5A6158] hover:text-[#1D211D]"
+                          isActive ? "font-semibold text-[#2F5E41]" : "text-[#5A6158] hover:text-[#1D211D]"
                         }`}
                       >
                         {item.label}

@@ -1,0 +1,40 @@
+import { strict as assert } from "node:assert";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { inspectRule, pinRule } from "../dist/memory/script-check.js";
+import { renderRulesMarkdown } from "../dist/memory/pattern-distiller.js";
+import { createRuleRetriever } from "../dist/memory/retriever.js";
+
+const rootDir = await mkdtemp(join(tmpdir(), "pi-check-"));
+try {
+ const scripts = {build:"npm run compiler", compiler:"gulp local", prebuild:"npm run assets", assets:"echo yes"};
+ const rule = {id:"R-01", prescription:"Run npm run build.",triggerStack:["node"],triggerKeywords:["build"],diagnosis:"compile first",confidence:1,sourceEpisodeIds:["ep1","ep2"]};
+ assert.equal(inspectRule(rule,scripts).status,"untracked");
+ pinRule(rule,scripts);
+ assert.equal(inspectRule(rule,{...scripts,lint:"eslint ."}).status,"matched");
+ assert.deepEqual(inspectRule(rule,{...scripts,assets:"other"}).changed,["assets"]);
+ assert.deepEqual(inspectRule(rule,{...scripts,postbuild:"other"}).changed,["postbuild"]);
+ assert.deepEqual(inspectRule(rule,{build:scripts.build}).missing,["compiler"]);
+ assert.equal(inspectRule(rule,{build:"npm run build"}).status,"changed");
+ await mkdir(join(rootDir,".pi-memo"));
+ await writeFile(join(rootDir,".pi-memo","rules.md"),renderRulesMarkdown([rule]));
+ const save = s=>writeFile(join(rootDir,"package.json"),JSON.stringify({scripts:s}));
+ const audit = ()=>spawnSync(process.execPath,["dist/cli.js","audit","--dir",rootDir,"--json"],{encoding:"utf8"});
+ await save(scripts);
+ assert.equal(audit().status,0);
+ const retrieve=createRuleRetriever({rootDir,taskPrompt:"Build",repoStack:["node"]});
+ const context={systemPrompt:"Base",messages:[]};
+ const first=await retrieve({context});
+ assert.match(first.context.systemPrompt,/R-01/);
+ await save({...scripts,compiler:"hereby local"});
+ const result=audit();
+ assert.equal(result.status,1);
+ assert.deepEqual(JSON.parse(result.stdout)[0].changed,["compiler"]);
+ assert.equal((await retrieve({context:first.context})).context.systemPrompt,"Base");
+ assert.equal(await retrieve({context}),undefined);
+ await save(scripts);
+ assert.match((await retrieve({context})).context.systemPrompt,/R-01/);
+ console.log("PASS · Markdown round trip, hooks, nested changes, missing scripts, cycles, CLI exit codes, same-session withdrawal and restoration");
+} finally {await rm(rootDir,{recursive:true,force:true});}

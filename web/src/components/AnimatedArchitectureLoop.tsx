@@ -27,12 +27,11 @@ const ONLINE_NODES: LoopNode[] = [
   {
     id: "retriever",
     label: "RuleRetriever",
-    sublabel: "Proactive + Reactive stderr",
+    sublabel: "Check scripts + match",
     x: 265,
     y: 78,
     accent: "#1D4ED8",
-    explanation:
-      "Injects matching stack rules on Turn 1 and reactive stderr keyword rules on failed tool results.",
+    explanation: "Checks scripts and entry files before selecting rules by task, stack and tool errors.",
     tokens: 11520,
   },
   {
@@ -83,7 +82,7 @@ const ONLINE_NODES: LoopNode[] = [
 
 export function AnimatedArchitectureLoop() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -103,9 +102,7 @@ export function AnimatedArchitectureLoop() {
           <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5A6158]">
             Interactive Execution &amp; Memory Loop
           </span>
-          <h3 className="text-base font-semibold text-[#1D211D]">
-            Online Guarded Loop + Offline Zod Distillation
-          </h3>
+          <h3 className="text-base font-semibold text-[#1D211D]">Illustrative run · sample token counts</h3>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -129,7 +126,12 @@ export function AnimatedArchitectureLoop() {
 
       {/* SVG Diagram */}
       <div className="overflow-x-auto rounded-lg border border-[#E2E5DC] bg-white p-3">
-        <svg viewBox="0 0 600 320" className="h-auto w-full min-w-[520px]" role="img" aria-label="Pi-Memo Architecture Loop">
+        <svg
+          viewBox="0 0 600 320"
+          className="h-auto w-full min-w-[520px]"
+          role="img"
+          aria-label="Pi-Memo Architecture Loop"
+        >
           <defs>
             <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
               <path d="M0,1 L7,4 L0,7 Z" fill="#8C9489" />
@@ -146,7 +148,7 @@ export function AnimatedArchitectureLoop() {
 
           {/* Moving Pulse */}
           <circle cx={activeNode.x} cy={activeNode.y} r="36" fill={activeNode.accent} opacity="0.12">
-            <animate attributeName="r" values="30;42;30" dur="1.5s" repeatCount="indefinite" />
+            {isPlaying && <animate attributeName="r" values="30;42;30" dur="1.5s" repeatCount="indefinite" />}
           </circle>
 
           {/* Online Loop Nodes */}
@@ -179,12 +181,7 @@ export function AnimatedArchitectureLoop() {
                 >
                   {node.label}
                 </text>
-                <text
-                  x={node.x}
-                  y={node.y + 13}
-                  textAnchor="middle"
-                  className="fill-[#5A6158] text-[9.5px]"
-                >
+                <text x={node.x} y={node.y + 13} textAnchor="middle" className="fill-[#5A6158] text-[9.5px]">
                   {node.sublabel}
                 </text>
               </g>
@@ -192,12 +189,21 @@ export function AnimatedArchitectureLoop() {
           })}
 
           {/* Offline Memory Loop Strip */}
-          <rect x="20" y="252" width="560" height="54" rx="10" fill="#F4F6F0" stroke="#E2E5DC" strokeDasharray="4 3" />
+          <rect
+            x="20"
+            y="252"
+            width="560"
+            height="54"
+            rx="10"
+            fill="#F4F6F0"
+            stroke="#E2E5DC"
+            strokeDasharray="4 3"
+          />
           <text x="36" y="271" className="fill-[#5A6158] font-mono text-[9.5px] uppercase tracking-wider">
             Offline Closed-Loop Memory
           </text>
           <text x="36" y="291" className="fill-[#1D211D] font-mono text-[11px]">
-            .pi-memo/episodes.jsonl  --&gt;  PatternDistiller + Zod  --&gt;  .pi-memo/rules.md  --&gt;  RuleRetriever
+            Episodes → Draft → Human review → Recheck dependencies → Retrieve
           </text>
         </svg>
       </div>
@@ -206,13 +212,8 @@ export function AnimatedArchitectureLoop() {
       <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_220px]">
         <div className="rounded-lg border border-[#E2E5DC] bg-white px-3.5 py-2.5">
           <div className="flex items-center gap-2">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: activeNode.accent }}
-            />
-            <span className="font-mono text-xs font-semibold text-[#1D211D]">
-              {activeNode.label}
-            </span>
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: activeNode.accent }} />
+            <span className="font-mono text-xs font-semibold text-[#1D211D]">{activeNode.label}</span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-[#5A6158]">{activeNode.explanation}</p>
         </div>
@@ -220,9 +221,7 @@ export function AnimatedArchitectureLoop() {
         <div className="rounded-lg border border-[#E2E5DC] bg-white px-3.5 py-2.5">
           <div className="flex items-center justify-between font-mono text-[11px] text-[#5A6158]">
             <span>Context Window</span>
-            <span className="font-semibold text-[#2F5E41]">
-              {activeNode.tokens.toLocaleString()} tok
-            </span>
+            <span className="font-semibold text-[#2F5E41]">{activeNode.tokens.toLocaleString()} tok</span>
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E2E5DC]">
             <div

@@ -1,3 +1,4 @@
+import { observe } from "../memory/utility.js";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { createTwoStageCompactor } from "../compaction/compactor.js";
@@ -17,7 +18,7 @@ import { createLoopDetector } from "../guards/loop-detector.js";
 import { createVerificationGate } from "../guards/verification-gate.js";
 import { createEpisodeRecorder } from "../memory/episode-store.js";
 import { createRuleRetriever } from "../memory/retriever.js";
-import { saveSessionTranscript, type SessionExtraEvent } from "../memory/session-store.js";
+import { loadConversation, saveSessionTranscript, type SessionExtraEvent } from "../memory/session-store.js";
 import { getProvider } from "../providers/registry.js";
 import { DockerSandbox, LocalSandbox, type Sandbox } from "../sandbox/index.js";
 import { createBashTool, createEditTool, createReadTool, createWriteTool } from "../tools/index.js";
@@ -40,6 +41,10 @@ export interface HarnessConfig {
 	provider: HarnessProvider;
 	model: string;
 	sandbox?: HarnessSandboxKind;
+	/** An injected executor for isolated evaluations. The harness disposes it after each run. */
+	executor?: Sandbox;
+	checksOnly?: boolean;
+	requireTests?: boolean;
 	dockerImage?: string;
 	rootDir: string;
 	contextBudget?: number;
@@ -47,8 +52,15 @@ export interface HarnessConfig {
 	rpm?: number;
 	maxTurns?: number;
 	maxVerificationRetries?: number;
+	parentId?: string;
 	memoRootDir?: string;
 	freezeMemory?: boolean;
+	/** Trusted evaluator owns a frozen task snapshot and an independent outcome oracle. */
+	compareRule?: (input: {
+		ruleId: string;
+		prompt: string;
+		sessionPath: string;
+	}) => Promise<{ withRule: boolean; withoutRule: boolean } | undefined>;
 	repoStack?: string[];
 	apiKey?: string;
 	streamFn?: StreamFn;
@@ -59,6 +71,7 @@ export interface HarnessConfig {
 }
 
 export interface HarnessRunResult {
+	verification: "verified" | "failed" | "unverified";
 	outcome: "success" | "failure" | "max_turns_reached";
 	turns: number;
 	inputTokens: number;
@@ -144,10 +157,12 @@ export function createHarness(config: HarnessConfig): {
 	const memoRootDir = path.resolve(config.memoRootDir ?? rootDir);
 	const contextBudget = config.contextBudget ?? getDefaultContextBudget(config.provider);
 	const maxTurns = config.maxTurns ?? 25;
-	const sandboxKind = config.sandbox ?? "local";
-	const sandbox = createSandboxForConfig({ ...config, rootDir });
+	const sandboxKind = config.executor?.kind ?? config.sandbox ?? "local";
+	const sandbox = config.executor ?? createSandboxForConfig({ ...config, rootDir });
 
 	const useGuards = config.mode !== "baseline";
+	if (config.requireTests && !useGuards)
+		throw Error("--require-tests requires guards, compaction or full mode");
 	const useCompaction = config.mode === "compaction" || config.mode === "full";
 	const useMemory = config.mode === "full";
 
@@ -170,11 +185,16 @@ export function createHarness(config: HarnessConfig): {
 		const repoStack = config.repoStack ?? (await detectRepoStack(rootDir));
 
 		let verificationPassed = true;
+		const check: { status: HarnessRunResult["verification"] } = { status: "unverified" };
 		const loopDetector = createLoopDetector();
 		const verificationGate = createVerificationGate({
 			rootDir,
 			sandbox,
 			command: config.verifyCmd,
+			requireTests: config.requireTests,
+			onCheck: (ok) => {
+				check.status = ok ? "verified" : "failed";
+			},
 			maxRetries: config.maxVerificationRetries,
 			onOutcome: (passed) => {
 				verificationPassed = passed;
@@ -187,10 +207,21 @@ export function createHarness(config: HarnessConfig): {
 			streamFn: compactorStreamFn,
 		});
 		const episodeRecorder = createEpisodeRecorder({
+			workspace: rootDir,
 			rootDir: memoRootDir,
 			taskPrompt: promptText,
 		});
+		const checkSignatures = new Map<string, string>();
+		const exposures = new Map<string, string>();
 		const ruleRetriever = createRuleRetriever({
+			onExposure: (dir, id) => exposures.set(dir, id),
+			workspace: rootDir,
+			onCheck: (event) => {
+				const sig = JSON.stringify(event);
+				if (checkSignatures.get(event.id) === sig) return;
+				checkSignatures.set(event.id, sig);
+				extraEvents.push({ type: "rule_check", turn: metrics.turns, timestamp: Date.now(), ...event });
+			},
 			rootDir: memoRootDir,
 			repoStack,
 			taskPrompt: promptText,
@@ -213,17 +244,31 @@ export function createHarness(config: HarnessConfig): {
 		const extraEvents: SessionExtraEvent[] = [];
 		let lastInjectedRuleIds = "";
 
+		const shell = createBashTool(sandbox);
+		const checkCommand = config.verifyCmd;
+		const commandTools: AgentContext["tools"] = config.checksOnly
+			? checkCommand
+				? [
+						{
+							name: "check",
+							description: "Run the configured verification command. No arbitrary commands are supported.",
+							parameters: { type: "object", properties: {}, additionalProperties: false },
+							executionMode: "sequential",
+							execute: (id, _args, signal, onUpdate) =>
+								shell.execute(id, { command: checkCommand }, signal, onUpdate),
+						},
+					]
+				: []
+			: [shell];
 		const context: AgentContext = {
 			systemPrompt:
 				config.systemPrompt ??
-				"You are a minimal coding agent. Use read, edit, write, and bash to solve tasks in the workspace.\nAll bash and file tools execute directly inside the repository root (`cwd`). Do not run `cd /testbed` or `cd /workspace`.",
+				(config.checksOnly
+					? "You are a coding agent. Use read, edit, write to solve the task. No shell is available. " +
+						(checkCommand ? "The check tool runs the configured test." : "When complete, report the result.")
+					: "You are a minimal coding agent. Use read, edit, write, and bash to solve tasks in the workspace.\nAll bash and file tools execute directly inside the repository root (`cwd`). Do not run `cd /testbed` or `cd /workspace`."),
 			messages: [],
-			tools: [
-				createReadTool(sandbox),
-				createWriteTool(sandbox),
-				createEditTool(sandbox),
-				createBashTool(sandbox),
-			],
+			tools: [createReadTool(sandbox), createWriteTool(sandbox), createEditTool(sandbox), ...commandTools],
 		};
 
 		const loopConfig: AgentLoopConfig = {
@@ -278,6 +323,7 @@ export function createHarness(config: HarnessConfig): {
 								const ruleIds = matches.map((m) => m.replace(/^- \[/, "").replace(/\]$/, ""));
 								extraEvents.push({
 									type: "rule_injection",
+									turn: metrics.turns,
 									timestamp: Date.now(),
 									rules: ruleIds,
 								});
@@ -338,6 +384,13 @@ export function createHarness(config: HarnessConfig): {
 		};
 
 		try {
+			if (config.parentId) {
+				context.messages = await loadConversation(memoRootDir, config.parentId);
+				if (useCompaction && context.messages.length) {
+					const { elideStaleToolOutputs } = await import("../compaction/rule-elision.js");
+					context.messages = elideStaleToolOutputs(context.messages).messages;
+				}
+			}
 			const stream = agentLoop([userMsg], context, loopConfig, signal, activeStreamFn);
 			let lastAssistant: AssistantMessage | undefined;
 
@@ -387,17 +440,18 @@ export function createHarness(config: HarnessConfig): {
 			const finalMessages = await stream.result();
 			if (lastAssistant?.stopReason === "error" || lastAssistant?.stopReason === "aborted") {
 				metrics.outcome = "failure";
-			} else if (
-				hitMaxTurns ||
-				(metrics.turns >= maxTurns && lastAssistant?.stopReason === "toolUse")
-			) {
+			} else if (hitMaxTurns || (metrics.turns >= maxTurns && lastAssistant?.stopReason === "toolUse")) {
 				metrics.outcome = "max_turns_reached";
 			} else if (!verificationPassed) {
 				metrics.outcome = "failure";
 			}
 
 			if (useMemory && !config.freezeMemory) {
-				await episodeRecorder.finalize(metrics.outcome === "success" ? "success" : "failure", metrics.turns);
+				await episodeRecorder.finalize(
+					metrics.outcome === "success" ? "success" : "failure",
+					metrics.turns,
+					check.status,
+				);
 			}
 
 			const durationMs = Date.now() - startedAt;
@@ -407,6 +461,8 @@ export function createHarness(config: HarnessConfig): {
 					memoRootDir,
 					{
 						prompt: promptText,
+						parentId: config.parentId,
+						verification: check.status,
 						provider: config.provider,
 						model: config.model,
 						mode: config.mode,
@@ -426,10 +482,35 @@ export function createHarness(config: HarnessConfig): {
 					finalMessages,
 					extraEvents,
 				);
+				if (!config.freezeMemory)
+					for (const [dir, ruleId] of exposures) {
+						let pair;
+						if (
+							exposures.size === 1 &&
+							config.compareRule &&
+							!config.parentId &&
+							check.status !== "unverified" &&
+							!signal?.aborted &&
+							!hitMaxTurns
+						) {
+							try {
+								pair = await config.compareRule({ ruleId, prompt: promptText, sessionPath });
+							} catch {
+								console.warn("Comparison unavailable. Leaving rule unrated.");
+							}
+						}
+						await observe(dir, {
+							id: sessionPath.slice(-14, -6),
+							time: Date.now(),
+							verification: check.status,
+							pair,
+						});
+					}
 			}
 
 			return {
 				...metrics,
+				verification: check.status,
 				durationMs,
 				messages: finalMessages,
 				sessionPath,

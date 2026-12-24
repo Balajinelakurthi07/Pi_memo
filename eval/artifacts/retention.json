@@ -1,0 +1,101 @@
+{
+  "model": "qwen3.5:9b",
+  "rows": [
+    {
+      "name": "Invoices",
+      "variant": "Original",
+      "expected": "npm run amber",
+      "answer": "npm run amber",
+      "correct": true,
+      "tokens": 320
+    },
+    {
+      "name": "Invoices",
+      "variant": "Compacted",
+      "expected": "npm run amber",
+      "answer": "npm run test:invoice-snapshots",
+      "correct": false,
+      "tokens": 58
+    },
+    {
+      "name": "Invoices",
+      "variant": "With rule",
+      "expected": "npm run amber",
+      "answer": "npm run amber",
+      "correct": true,
+      "tokens": 68
+    },
+    {
+      "name": "Invoices",
+      "variant": "Stale rule",
+      "expected": "npm run amber",
+      "answer": "npm run ledger",
+      "correct": false,
+      "tokens": 68
+    },
+    {
+      "name": "Shipping",
+      "variant": "Original",
+      "expected": "npm run birch",
+      "answer": "npm run birch",
+      "correct": true,
+      "tokens": 321
+    },
+    {
+      "name": "Shipping",
+      "variant": "Compacted",
+      "expected": "npm run birch",
+      "answer": "npm run test:shipping-labels",
+      "correct": false,
+      "tokens": 58
+    },
+    {
+      "name": "Shipping",
+      "variant": "With rule",
+      "expected": "npm run birch",
+      "answer": "npm run birch",
+      "correct": true,
+      "tokens": 69
+    },
+    {
+      "name": "Shipping",
+      "variant": "Stale rule",
+      "expected": "npm run birch",
+      "answer": "npm run parcel",
+      "correct": false,
+      "tokens": 68
+    },
+    {
+      "name": "Reports",
+      "variant": "Original",
+      "expected": "npm run coral",
+      "answer": "npm run coral",
+      "correct": true,
+      "tokens": 320
+    },
+    {
+      "name": "Reports",
+      "variant": "Compacted",
+      "expected": "npm run coral",
+      "answer": "npm run test:report-export",
+      "correct": false,
+      "tokens": 58
+    },
+    {
+      "name": "Reports",
+      "variant": "With rule",
+      "expected": "npm run coral",
+      "answer": "npm run coral",
+      "correct": true,
+      "tokens": 68
+    },
+    {
+      "name": "Reports",
+      "variant": "Stale rule",
+      "expected": "npm run coral",
+      "answer": "npm run atlas",
+      "correct": false,
+      "tokens": 68
+    }
+  ]
+}

@@ -1,0 +1,1379 @@
+[
+  {
+    "name": "typescript",
+    "repo": "microsoft/TypeScript",
+    "from": "4.9.5",
+    "to": "5.3.3",
+    "key": "setup-hooks",
+    "oldFiles": {
+      "scripts/link-hooks.mjs": {
+        "code": "ast1-775d0e409c462adb039d4086d38c062a71ddf2fbd56d7e9c084f971034f45634",
+        "raw": "017ed51f9adb81f94e066b6ea1ddc42cabd9262da674aff3e50a8ec365667ea1"
+      }
+    },
+    "newFiles": {
+      "scripts/link-hooks.mjs": {
+        "code": "ast1-3360587705be82acb26de4b51856bbd1d78a6044ff2ce0218164876222008771",
+        "raw": "c19fcc3c522f0fa21b843eb14ea9f66da93bc24d076543281308df893b7fd37a"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "scripts/link-hooks.mjs"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "typescript",
+    "repo": "microsoft/TypeScript",
+    "from": "5.3.3",
+    "to": "5.8.3",
+    "key": "setup-hooks",
+    "oldFiles": {
+      "scripts/link-hooks.mjs": {
+        "code": "ast1-3360587705be82acb26de4b51856bbd1d78a6044ff2ce0218164876222008771",
+        "raw": "c19fcc3c522f0fa21b843eb14ea9f66da93bc24d076543281308df893b7fd37a"
+      }
+    },
+    "newFiles": {
+      "scripts/link-hooks.mjs": {
+        "code": "ast1-3360587705be82acb26de4b51856bbd1d78a6044ff2ce0218164876222008771",
+        "raw": "81b56691f6cb8c5ab3ad71f4badc56719fc0d512d52b1839795005577311c074"
+      }
+    },
+    "status": "format-only",
+    "changed": [],
+    "cosmetic": [
+      "scripts/link-hooks.mjs"
+    ],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:eslint",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:mocha",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:exports",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:karma",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:karma:firefox",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:karma:server",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "test:build:version",
+    "oldFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "newFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "start",
+    "oldFiles": {
+      "sandbox/server.js": {
+        "code": "ast1-d535af8d924264816f5b4122ed608a9ecd3f91548b329a095c269a705fc203cf",
+        "raw": "566e753687ea09bb64e6f1233622c9cdc965759298ae2e5f0c70dd98b02fa225"
+      }
+    },
+    "newFiles": {
+      "sandbox/server.js": {
+        "code": "ast1-d535af8d924264816f5b4122ed608a9ecd3f91548b329a095c269a705fc203cf",
+        "raw": "566e753687ea09bb64e6f1233622c9cdc965759298ae2e5f0c70dd98b02fa225"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "prepublishOnly",
+    "oldFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "newFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "examples",
+    "oldFiles": {
+      "examples/server.js": {
+        "code": "ast1-7de08d45b4f3b3800772b6838059e3db522f1b4e61dc718008f84f0aef283334",
+        "raw": "5a3ea47ff3118f55587fcd82c405a9b197d4890190314c9d4a03d936ed649db5"
+      }
+    },
+    "newFiles": {
+      "examples/server.js": {
+        "code": "ast1-7de08d45b4f3b3800772b6838059e3db522f1b4e61dc718008f84f0aef283334",
+        "raw": "5a3ea47ff3118f55587fcd82c405a9b197d4890190314c9d4a03d936ed649db5"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.4.0",
+    "to": "1.7.0",
+    "key": "release:changelog:fix",
+    "oldFiles": {
+      "bin/injectContributorsList.js": {
+        "code": "ast1-aed0d17e5c5c7f7347bd15736b6d31a2a7b9ad90a0c58d0e036b150470765338",
+        "raw": "0e5947fa7dc3789a8aef267e2cea5ec8c6f17c807de3a79e326df3a9c1c88678"
+      }
+    },
+    "newFiles": {
+      "bin/injectContributorsList.js": {
+        "code": "ast1-aed0d17e5c5c7f7347bd15736b6d31a2a7b9ad90a0c58d0e036b150470765338",
+        "raw": "0e5947fa7dc3789a8aef267e2cea5ec8c6f17c807de3a79e326df3a9c1c88678"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:eslint",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:mocha",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:exports",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:karma",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:karma:firefox",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:karma:server",
+    "oldFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "newFiles": {
+      "bin/ssl_hotfix.js": {
+        "code": "ast1-0e8077e76aa1f19163de9ea93b620c517068c397ca8134eccb533a5058c280d7",
+        "raw": "b6bbdc565bb262443a63d159c2971e11de563875def371f04ea82faf65a2a556"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "test:build:version",
+    "oldFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "newFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "start",
+    "oldFiles": {
+      "sandbox/server.js": {
+        "code": "ast1-d535af8d924264816f5b4122ed608a9ecd3f91548b329a095c269a705fc203cf",
+        "raw": "566e753687ea09bb64e6f1233622c9cdc965759298ae2e5f0c70dd98b02fa225"
+      }
+    },
+    "newFiles": {
+      "sandbox/server.js": {
+        "code": "ast1-da6d1de2c887a03fcf977bcfc2d7fedf4e0ad6d221395745259b9fd10cd14091",
+        "raw": "823f3851de018483880155728dc760af18f2999203a27affc5b7418d503fba27"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "sandbox/server.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "prepublishOnly",
+    "oldFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "newFiles": {
+      "bin/check-build-version.js": {
+        "code": "ast1-fca397f1895cbe710c2c8e3273e60ceac40aaa460b3d23cf69a75d757808ea03",
+        "raw": "3ddd867b635c41b48e92a8c0c0bf6778d79668a078163d4fdd18bbef87d7fc6b"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "examples",
+    "oldFiles": {
+      "examples/server.js": {
+        "code": "ast1-7de08d45b4f3b3800772b6838059e3db522f1b4e61dc718008f84f0aef283334",
+        "raw": "5a3ea47ff3118f55587fcd82c405a9b197d4890190314c9d4a03d936ed649db5"
+      }
+    },
+    "newFiles": {
+      "examples/server.js": {
+        "code": "ast1-ba20e9b64c8699aeb8c3037510cf3eeadc308686e1482763eb8694f3939a74c7",
+        "raw": "3f761d2524684c2dc23e9c1fe086afcb8eb074e8ec5ad60d501ffe6263c1d6fe"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "examples/server.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "axios",
+    "repo": "axios/axios",
+    "from": "1.7.0",
+    "to": "1.8.4",
+    "key": "release:changelog:fix",
+    "oldFiles": {
+      "bin/injectContributorsList.js": {
+        "code": "ast1-aed0d17e5c5c7f7347bd15736b6d31a2a7b9ad90a0c58d0e036b150470765338",
+        "raw": "0e5947fa7dc3789a8aef267e2cea5ec8c6f17c807de3a79e326df3a9c1c88678"
+      }
+    },
+    "newFiles": {
+      "bin/injectContributorsList.js": {
+        "code": "ast1-aed0d17e5c5c7f7347bd15736b6d31a2a7b9ad90a0c58d0e036b150470765338",
+        "raw": "0e5947fa7dc3789a8aef267e2cea5ec8c6f17c807de3a79e326df3a9c1c88678"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "build:docs:update-links",
+    "oldFiles": {
+      "tools/fetch-docs-links.js": {
+        "code": "ast1-fde65fb53d97e10fb0ede31c0f071ddde432269b9d994b98c1b4a763b8a9895b",
+        "raw": "c0cdf19410018b8dc97bfc237617dd56a05e8d6919fd2f85c59099d56bf3f7f9"
+      }
+    },
+    "newFiles": {
+      "tools/fetch-docs-links.js": {
+        "code": "ast1-fde65fb53d97e10fb0ede31c0f071ddde432269b9d994b98c1b4a763b8a9895b",
+        "raw": "c0cdf19410018b8dc97bfc237617dd56a05e8d6919fd2f85c59099d56bf3f7f9"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "build:site",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "build:webpack",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "build:readme",
+    "oldFiles": {
+      "tools/update-readme.js": {
+        "code": "ast1-c54bb1cdfdd3b14893b1e0fd4c46ea1a86679da388798a03b523d561f3c6951b",
+        "raw": "ce3091190e949e376b0394f026af2e1ae0d050c9c941f62a31a733d2785aaeab"
+      }
+    },
+    "newFiles": {
+      "tools/update-readme.js": {
+        "code": "ast1-c54bb1cdfdd3b14893b1e0fd4c46ea1a86679da388798a03b523d561f3c6951b",
+        "raw": "ce3091190e949e376b0394f026af2e1ae0d050c9c941f62a31a733d2785aaeab"
+      }
+    },
+    "status": "matched",
+    "changed": [],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "lint",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "lint:docs:js",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "lint:docs:rule-examples",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "lint:fix",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "lint:fix:docs:js",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "release:generate:alpha",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "release:generate:beta",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "release:generate:latest",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "release:generate:rc",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "release:publish",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "test",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "test:fuzz",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "8.57.0",
+    "to": "9.0.0",
+    "key": "test:performance",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-00d3f275d3b2b7e939ee73a8a98a3d1154b79534e69f3efa903c717ef9f0b377",
+        "raw": "e8b88a160b00330080034c55d39d3eb960816d70c65dfe69840ef77118b9ac34"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "build:docs:update-links",
+    "oldFiles": {
+      "tools/fetch-docs-links.js": {
+        "code": "ast1-fde65fb53d97e10fb0ede31c0f071ddde432269b9d994b98c1b4a763b8a9895b",
+        "raw": "c0cdf19410018b8dc97bfc237617dd56a05e8d6919fd2f85c59099d56bf3f7f9"
+      }
+    },
+    "newFiles": {
+      "tools/fetch-docs-links.js": {
+        "code": "ast1-abe2a8b556358b37ca032f43f5ad6c1949910d8f78b90d0f07aa08b81c54dfaf",
+        "raw": "8f820981b9e49f54fc40aa37f3b52de480e29dbb703c85a0f3c106973cb0ebd0"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "tools/fetch-docs-links.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "build:site",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "build:webpack",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "build:readme",
+    "oldFiles": {
+      "tools/update-readme.js": {
+        "code": "ast1-c54bb1cdfdd3b14893b1e0fd4c46ea1a86679da388798a03b523d561f3c6951b",
+        "raw": "ce3091190e949e376b0394f026af2e1ae0d050c9c941f62a31a733d2785aaeab"
+      }
+    },
+    "newFiles": {
+      "tools/update-readme.js": {
+        "code": "ast1-c5c9164fe10e76bc40580c2a2b647eb63df54f455f350c12b4a316d23b264d1e",
+        "raw": "5db018e039630479c52c9cf3b8d30c5f5ba010f5322da17a58350f5fa51603eb"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "tools/update-readme.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "build:rules-index",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "lint:docs:rule-examples",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "release:generate:alpha",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "release:generate:beta",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "release:generate:rc",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "release:publish",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "test",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "test:browser",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "test:fuzz",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  },
+  {
+    "name": "eslint",
+    "repo": "eslint/eslint",
+    "from": "9.0.0",
+    "to": "9.20.0",
+    "key": "test:performance",
+    "oldFiles": {
+      "Makefile.js": {
+        "code": "ast1-398aa37053e36abd6b6a0177ea59a7aec78c36ab99610f3d368baf266b678810",
+        "raw": "9ae06f9cab7cb4ebeb596800088c80be1da9918a20cb3fd63838613a7a371cb5"
+      }
+    },
+    "newFiles": {
+      "Makefile.js": {
+        "code": "ast1-87b86cf5377dfda7eae8ac5f7a2193cbab4f9c804d0d5f1337aa80fc5b17db25",
+        "raw": "cf22350d6c1ad4bf44ad91c64c35b4dd99b3c6d78edf772d80cee4b8b4c56baa"
+      }
+    },
+    "status": "changed",
+    "changed": [
+      "Makefile.js"
+    ],
+    "cosmetic": [],
+    "missing": []
+  }
+]

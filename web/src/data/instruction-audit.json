@@ -1,0 +1,315 @@
+[
+  {
+    "repo": "eslint/eslint",
+    "doc": "AGENTS.md",
+    "tag": "v10.12.0",
+    "head": "5fb4d4699113c06cd1e8b352afba3c89690fdea2",
+    "base": "a438ec39512c3381f4785a1f3058982ce9845970",
+    "items": [
+      {
+        "line": 27,
+        "command": "npm run test:cli",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 28,
+        "command": "npm run lint",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 29,
+        "command": "npm run lint:fix",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 30,
+        "command": "npm run fmt",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 31,
+        "command": "npm run test:types",
+        "documentedAtBase": true,
+        "status": "partial",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [
+          "test:types"
+        ],
+        "withheld": true
+      },
+      {
+        "line": 32,
+        "command": "npm run test:browser",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 33,
+        "command": "npm run test:performance",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 41,
+        "command": "npm run lint",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 78,
+        "command": "npm run lint:docs:rule-examples",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      }
+    ]
+  },
+  {
+    "repo": "google-gemini/gemini-cli",
+    "doc": "GEMINI.md",
+    "tag": "v0.71.1",
+    "head": "153967b395520a79fb9c1839eaa47c0fb73764c0",
+    "base": "7059de513d5987eba0f3a89932ff5cb8d66aa8f0",
+    "items": [
+      {
+        "line": 34,
+        "command": "npm run build:all",
+        "documentedAtBase": true,
+        "status": "changed",
+        "changed": [
+          "scripts/build_sandbox.js"
+        ],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": true
+      },
+      {
+        "line": 36,
+        "command": "npm run build",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 37,
+        "command": "npm run start",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 38,
+        "command": "npm run debug",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 39,
+        "command": "npm run bundle",
+        "documentedAtBase": true,
+        "status": "partial",
+        "changed": [
+          "esbuild.config.js"
+        ],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [
+          "build",
+          "bundle:browser-mcp"
+        ],
+        "withheld": true
+      },
+      {
+        "line": 40,
+        "command": "npm run clean",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 45,
+        "command": "npm run test",
+        "documentedAtBase": true,
+        "status": "partial",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [
+          "test"
+        ],
+        "withheld": true
+      },
+      {
+        "line": 46,
+        "command": "npm run test:e2e",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 50,
+        "command": "npm run test:memory",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 52,
+        "command": "npm run test:perf",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 57,
+        "command": "npm run preflight",
+        "documentedAtBase": true,
+        "status": "partial",
+        "changed": [
+          "scripts/lint.js"
+        ],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [
+          "test:ci",
+          "typecheck"
+        ],
+        "withheld": true
+      },
+      {
+        "line": 60,
+        "command": "npm run test",
+        "documentedAtBase": true,
+        "status": "partial",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [
+          "test"
+        ],
+        "withheld": true
+      },
+      {
+        "line": 61,
+        "command": "npm run lint",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 65,
+        "command": "npm run lint",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 65,
+        "command": "npm run format",
+        "documentedAtBase": true,
+        "status": "matched",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [],
+        "withheld": false
+      },
+      {
+        "line": 65,
+        "command": "npm run typecheck",
+        "documentedAtBase": true,
+        "status": "partial",
+        "changed": [],
+        "missing": [],
+        "cosmetic": [],
+        "workspace": [
+          "typecheck"
+        ],
+        "withheld": true
+      }
+    ]
+  }
+]

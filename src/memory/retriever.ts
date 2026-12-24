@@ -1,3 +1,5 @@
+import { utility, epoch } from "./utility.js";
+import { inspectEvidence, readScripts } from "./script-check.js";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { AgentLoopConfig, ToolResultMessage } from "../core/types.js";
@@ -5,8 +7,11 @@ import type { DistilledRule } from "./types.js";
 
 export interface RetrieverOptions {
 	rootDir: string;
+	workspace?: string;
 	repoStack: string[];
 	taskPrompt: string;
+	onCheck?: (event: { id: string; status: string; reasons: string[]; withheld: boolean }) => void;
+	onExposure?: (dir: string, id: string) => void;
 	topK?: number; // Default: 3
 }
 
@@ -33,13 +38,41 @@ export function parseRulesMarkdown(markdown: string): DistilledRule[] {
 		const stackRaw = current[3].trim();
 		const sourcesRaw = current[4].trim();
 
+		const encoded = body.match(/^- \*\*Script fingerprints:\*\* (.+)$/m);
+		let scriptSnapshot;
+		if (encoded) {
+			scriptSnapshot = JSON.parse(encoded[1]);
+			if (!scriptSnapshot || typeof scriptSnapshot !== "object" || Array.isArray(scriptSnapshot))
+				throw Error("Invalid script fingerprints");
+		}
+		const fileData = body.match(/^- \*\*File fingerprints:\*\* (.+)$/m);
+		const fileSnapshot = fileData ? JSON.parse(fileData[1]) : undefined;
+		if (fileData && (!fileSnapshot || typeof fileSnapshot !== "object" || Array.isArray(fileSnapshot)))
+			throw Error("Invalid file fingerprints");
 		rules.push({
+			fileSnapshot,
+			scriptSnapshot,
 			id: current[1].trim(),
 			confidence: Number.parseFloat(current[2]) || 0.5,
-			triggerStack: stackRaw === "any" ? [] : stackRaw.split(",").map((s) => s.trim()).filter(Boolean),
-			sourceEpisodeIds: sourcesRaw === "none" ? [] : sourcesRaw.split(",").map((s) => s.trim()).filter(Boolean),
+			triggerStack:
+				stackRaw === "any"
+					? []
+					: stackRaw
+							.split(",")
+							.map((s) => s.trim())
+							.filter(Boolean),
+			sourceEpisodeIds:
+				sourcesRaw === "none"
+					? []
+					: sourcesRaw
+							.split(",")
+							.map((s) => s.trim())
+							.filter(Boolean),
 			triggerKeywords: triggersMatch
-				? triggersMatch[1].split(",").map((k) => k.trim().toLowerCase()).filter(Boolean)
+				? triggersMatch[1]
+						.split(",")
+						.map((k) => k.trim().toLowerCase())
+						.filter(Boolean)
 				: [],
 			diagnosis: diagnosisMatch ? diagnosisMatch[1].trim() : "",
 			prescription: ruleMatch[1].trim(),
@@ -112,7 +145,7 @@ export function selectReactiveRules(
 	return scored.slice(0, topK).map((item) => item.rule);
 }
 
-function formatRulesBlock(rules: DistilledRule[]): string {
+export function formatRulesBlock(rules: DistilledRule[]): string {
 	const lines = rules.map((r) =>
 		r.diagnosis
 			? `- [${r.id}] ${r.prescription} (Root cause: ${r.diagnosis})`
@@ -131,59 +164,56 @@ export function createRuleRetriever(
 	options: RetrieverOptions,
 ): NonNullable<AgentLoopConfig["prepareRequest"]> {
 	const topK = options.topK ?? 3;
-	let loadedRules: DistilledRule[] | undefined;
-	let proactiveRan = false;
-	const injectedRules: DistilledRule[] = [];
-	const injectedRuleIds = new Set<string>();
-	const scannedToolCallIds = new Set<string>();
-
-	async function ensureRulesLoaded(): Promise<DistilledRule[]> {
-		if (loadedRules !== undefined) return loadedRules;
-
-		const rulesPath = path.join(options.rootDir, ".pi-memo", "rules.md");
-		try {
-			const markdown = await fs.readFile(rulesPath, "utf-8");
-			loadedRules = parseRulesMarkdown(markdown);
-		} catch {
-			loadedRules = [];
-		}
-		return loadedRules;
-	}
-
-	function addRules(candidates: DistilledRule[]): void {
-		for (const rule of candidates) {
-			if (!injectedRuleIds.has(rule.id)) {
-				injectedRuleIds.add(rule.id);
-				injectedRules.push(rule);
-			}
-		}
-	}
-
 	return async (req) => {
-		const allRules = await ensureRulesLoaded();
-		if (allRules.length === 0) {
-			return undefined;
-		}
-
-		// 1. Proactive retrieval on Turn 1 (match repoStack + taskPrompt)
-		if (!proactiveRan) {
-			proactiveRan = true;
-			addRules(selectTopRules(allRules, options.repoStack, options.taskPrompt, topK));
-		}
-
-		// 2. Reactive retrieval after any tool result with isError: true
-		for (const msg of req.context.messages) {
-			if (msg.role === "toolResult" && msg.isError && !scannedToolCallIds.has(msg.toolCallId)) {
-				scannedToolCallIds.add(msg.toolCallId);
-				const stderrText = extractToolErrorText(msg);
-				addRules(selectReactiveRules(allRules, stderrText, injectedRuleIds, topK));
+		const injectedRules: DistilledRule[] = [];
+		const injectedRuleIds = new Set<string>();
+		const scripts = await readScripts(options.workspace ?? options.rootDir);
+		const dirs = new Map<string, string>();
+		const allRules: DistilledRule[] = [];
+		try {
+			const md = await fs.readFile(path.join(options.rootDir, ".pi-memo", "rules.md"), "utf8");
+			for (const rule of parseRulesMarkdown(md)) {
+				const dir = await epoch(options.rootDir, rule);
+				const u = await utility(options.rootDir, rule);
+				const c = await inspectEvidence(options.workspace ?? options.rootDir, rule, scripts);
+				options.onCheck?.({
+					id: rule.id,
+					status: u.status === "retired" ? "retired" : c.status,
+					reasons: [...c.changed, ...c.missing, ...c.cosmetic, ...c.workspace],
+					withheld: c.withheld || u.status === "retired",
+				});
+				if (!c.withheld && u.status !== "retired") {
+					dirs.set(rule.id, dir);
+					allRules.push({ ...rule, confidence: rule.confidence * u.weight });
+				}
 			}
+		} catch {
+			/* No usable rules for this turn. */
+		}
+
+		function addRules(candidates: DistilledRule[]): void {
+			for (const rule of candidates) {
+				if (!injectedRuleIds.has(rule.id)) {
+					injectedRuleIds.add(rule.id);
+					injectedRules.push(rule);
+				}
+			}
+		}
+
+		addRules(selectTopRules(allRules, options.repoStack, options.taskPrompt, topK));
+		for (const msg of req.context.messages) {
+			if (msg.role === "toolResult" && msg.isError)
+				addRules(selectReactiveRules(allRules, extractToolErrorText(msg), injectedRuleIds, topK));
 		}
 
 		if (injectedRules.length === 0) {
+			const idx = req.context.systemPrompt.indexOf("\n\n" + RULES_HEADER);
+			if (idx !== -1)
+				return { context: { ...req.context, systemPrompt: req.context.systemPrompt.slice(0, idx) } };
 			return undefined;
 		}
 
+		for (const r of injectedRules) options.onExposure?.(dirs.get(r.id)!, r.id);
 		const block = formatRulesBlock(injectedRules);
 		const markerIdx = req.context.systemPrompt.indexOf(`\n\n${RULES_HEADER}`);
 		if (markerIdx !== -1) {

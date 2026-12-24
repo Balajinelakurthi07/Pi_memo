@@ -24,14 +24,15 @@ export interface TraceEvent {
 }
 
 export interface SessionFixture {
+ verification?:"verified"|"unverified"|"failed";
   id: string;
   title: string;
   prompt: string;
   provider: string;
   model: string;
   mode: "baseline" | "guards" | "compaction" | "full";
-  sandbox: "local" | "docker";
-  outcome: "PASS" | "FAIL" | "MAX_TURNS";
+  sandbox: "local" | "docker" | "unknown";
+  outcome: "SUCCESS" | "PASS" | "FAIL" | "MAX_TURNS";
   turns: number;
   totalTokens: number;
   compactions: number;

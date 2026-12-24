@@ -1,21 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  ChevronDown,
-  ChevronRight,
-  Menu,
-  Pause,
-  Play,
-  SkipForward,
-  Sparkles,
-  X,
-} from "lucide-react";
-import {
-  SAMPLE_RULES,
-  SESSION_FIXTURES,
-  type SessionFixture,
-  type TraceEvent,
-} from "../data/fixtures";
+import retired from "../data/retired.jsonl?raw";
+import cart from "../data/cart.jsonl?raw";
+import { parseTranscript } from "../data/transcript";
+import { useRef, useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronRight, Menu, Pause, Play, SkipForward, Sparkles, X } from "lucide-react";
+import { SAMPLE_RULES, SESSION_FIXTURES, type SessionFixture, type TraceEvent } from "../data/fixtures";
 
+const retirement = {
+  ...parseTranscript(retired),
+  id: "retirement",
+  title: "A rule changes mid-run",
+  timestamp: "Demo",
+};
+const demo = { ...parseTranscript(cart), id: "cart", title: "Cart total · $13 → $30", timestamp: "Demo" };
 const PRESET_PROMPTS = [
   { label: "marshmallow-1343", prompt: "Fix @validates regression when None is passed to Schema.load()" },
   { label: "vercel/ms sci-not", prompt: "Add scientific notation support to ms() parsing and run tests" },
@@ -23,8 +19,8 @@ const PRESET_PROMPTS = [
 ];
 
 export function PlaygroundView() {
-  const [sessions, setSessions] = useState<SessionFixture[]>(SESSION_FIXTURES);
-  const [selectedId, setSelectedId] = useState<string>(SESSION_FIXTURES[0].id);
+  const [sessions, setSessions] = useState<SessionFixture[]>([retirement, demo, ...SESSION_FIXTURES]);
+  const [selectedId, setSelectedId] = useState<string>(retirement.id);
   const [sidebarTab, setSidebarTab] = useState<"sessions" | "rules">("sessions");
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -36,6 +32,26 @@ export function PlaygroundView() {
   const [visibleCount, setVisibleCount] = useState<number>(activeSession.events.length);
   const [isPlaying, setIsPlaying] = useState(false);
   const [expandedEvents, setExpandedEvents] = useState<Record<string, boolean>>({});
+
+  const [error, setError] = useState("");
+  const stream = useRef<HTMLDivElement>(null);
+  const apiUrl = import.meta.env.VITE_API_URL;
+  useEffect(() => {
+    const el = stream.current;
+    if (el) el.scrollTop = visibleCount === activeSession.events.length && !isPlaying ? 0 : el.scrollHeight;
+  }, [selectedId, visibleCount]);
+
+  async function openFile(file: File) {
+    try {
+      const session = parseTranscript(await file.text());
+      setSessions((prev) => [session, ...prev.filter((s) => s.id !== session.id)]);
+      selectSession(session);
+      setSidebarTab("sessions");
+      setError("");
+    } catch {
+      setError("Could not read this run. Choose a Pi-Memo session JSONL file, not episodes.jsonl.");
+    }
+  }
 
   // Composer state
   const [promptInput, setPromptInput] = useState("");
@@ -59,6 +75,7 @@ export function PlaygroundView() {
   }, [isPlaying, visibleCount, activeSession.events.length]);
 
   const selectSession = (session: SessionFixture) => {
+    setExpandedEvents({});
     setSelectedId(session.id);
     setVisibleCount(session.events.length);
     setIsPlaying(false);
@@ -88,7 +105,7 @@ export function PlaygroundView() {
     const trimmed = promptInput.trim();
     if (!trimmed || isRunning) return;
 
-    const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
+    setError("");
     if (apiUrl) {
       setIsRunning(true);
       try {
@@ -100,43 +117,15 @@ export function PlaygroundView() {
         if (res.ok) {
           const liveSession = (await res.json()) as SessionFixture;
           setSessions((prev) => [liveSession, ...prev]);
-          setSelectedId(liveSession.id);
-          setVisibleCount(liveSession.events.length);
-          setIsRunning(false);
+          selectSession(liveSession);
           return;
         }
+        throw new Error();
       } catch {
-        // Fall back to deterministic replay simulation if backend is unreachable
+        setError("Run failed. Check the configured API and try again.");
+        setIsRunning(false);
       }
     }
-
-    // Static / simulated replay mode
-    const lower = trimmed.toLowerCase();
-    const template =
-      lower.includes("ms") || lower.includes("scientific")
-        ? SESSION_FIXTURES[1]
-        : lower.includes("divide") || lower.includes("loop") || lower.includes("calculator")
-          ? SESSION_FIXTURES[2]
-          : SESSION_FIXTURES[0];
-
-    const newId = Math.random().toString(16).slice(2, 10);
-    const simulated: SessionFixture = {
-      ...template,
-      id: newId,
-      title: trimmed.length > 26 ? `${trimmed.slice(0, 26)}...` : trimmed,
-      prompt: trimmed,
-      mode,
-      model,
-      sandbox,
-      timestamp: "just now",
-    };
-
-    setSessions((prev) => [simulated, ...prev]);
-    setSelectedId(newId);
-    setVisibleCount(1);
-    setIsRunning(true);
-    setIsPlaying(true);
-    setPromptInput("");
   };
 
   const renderEventRow = (ev: TraceEvent) => {
@@ -222,7 +211,33 @@ export function PlaygroundView() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <div className="relative flex min-h-[680px] overflow-hidden rounded-2xl border border-[#E2E5DC] bg-white shadow-sm">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Session explorer</h1>
+          <p className="mt-1 text-sm text-[#5A6158]">
+            Open a file from your project’s <code>.pi-memo/sessions/</code>. Files stay in this tab.
+          </p>
+        </div>
+        <label className="cursor-pointer rounded-full bg-[#1D211D] px-5 py-2.5 text-sm text-white hover:bg-[#2F5E41] focus-within:ring-2">
+          Open local .jsonl
+          <input
+            type="file"
+            className="sr-only"
+            accept=".jsonl"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void openFile(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </div>
+      {error && (
+        <p role="alert" className="mb-3 text-amber-800">
+          {error}
+        </p>
+      )}
+      <div className="relative flex min-h-[560px] overflow-hidden rounded-2xl border border-[#E2E5DC] bg-white shadow-sm">
         {/* Mobile Sidebar Toggle */}
         <button
           type="button"
@@ -240,7 +255,7 @@ export function PlaygroundView() {
           } w-72 shrink-0 flex-col border-r border-[#E2E5DC] bg-[#F4F6F0] p-4`}
         >
           {/* Tabs */}
-          <div className="grid grid-cols-2 rounded-full border border-[#E2E5DC] bg-white p-1">
+          <div className="grid grid-cols-2 rounded-full border border-[#E2E5DC] bg-white p-1 max-lg:ml-8">
             <button
               type="button"
               onClick={() => setSidebarTab("sessions")}
@@ -261,79 +276,73 @@ export function PlaygroundView() {
                   : "text-[#5A6158] hover:text-[#1D211D]"
               }`}
             >
-              Rules
+              Sample rules
             </button>
           </div>
 
           {/* Sidebar List */}
           <div className="mt-4 flex-1 space-y-2.5 overflow-y-auto pr-1">
-            {sidebarTab === "sessions" ? (
-              sessions.map((sess) => {
-                const isSelected = sess.id === activeSession.id;
-                return (
-                  <button
-                    key={sess.id}
-                    type="button"
-                    onClick={() => selectSession(sess)}
-                    className={`w-full rounded-xl border p-3 text-left transition-colors ${
-                      isSelected
-                        ? "border-[#2F5E41]/40 bg-[#E9EDE2]"
-                        : "border-transparent bg-white/70 hover:border-[#E2E5DC] hover:bg-white"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 truncate">
-                        <span
-                          className={`h-2 w-2 shrink-0 rounded-full ${
-                            sess.outcome === "PASS" ? "bg-[#2F5E41]" : "bg-[#B45309]"
-                          }`}
-                        />
-                        <span className="truncate text-xs font-semibold text-[#1D211D]">
-                          {sess.title}
+            {sidebarTab === "sessions"
+              ? sessions.map((sess) => {
+                  const isSelected = sess.id === activeSession.id;
+                  return (
+                    <button
+                      key={sess.id}
+                      type="button"
+                      onClick={() => selectSession(sess)}
+                      className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                        isSelected
+                          ? "border-[#2F5E41]/40 bg-[#E9EDE2]"
+                          : "border-transparent bg-white/70 hover:border-[#E2E5DC] hover:bg-white"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 truncate">
+                          <span
+                            className={`h-2 w-2 shrink-0 rounded-full ${
+                              ["PASS", "SUCCESS"].includes(sess.outcome) ? "bg-[#2F5E41]" : "bg-[#B45309]"
+                            }`}
+                          />
+                          <span className="truncate text-xs font-semibold text-[#1D211D]">{sess.title}</span>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] text-[#5A6158]">
+                          {sess.timestamp}
                         </span>
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] text-[#5A6158]">
-                        {sess.timestamp}
+                      <div className="mt-1.5 font-mono text-[10px] text-[#5A6158]">
+                        {sess.model} · {sess.turns} {sess.turns === 1 ? "turn" : "turns"} ·{" "}
+                        {sess.outcome === "SUCCESS" ? "Completed" : sess.outcome}
+                      </div>
+                      <div className="mt-1 font-mono text-[10px] text-[#5A6158]">
+                        {sess.totalTokens.toLocaleString()} tok · {sess.rulesApplied} rules
+                      </div>
+                    </button>
+                  );
+                })
+              : SAMPLE_RULES.map((rule) => (
+                  <div key={rule.id} className="rounded-xl border border-[#E2E5DC] bg-white p-3 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="rounded bg-[#EFF6FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1D4ED8]">
+                        {rule.id}
+                      </span>
+                      <span className="font-mono text-[10px] text-[#5A6158]">
+                        conf {rule.confidence.toFixed(2)}
                       </span>
                     </div>
-                    <div className="mt-1.5 font-mono text-[10px] text-[#5A6158]">
-                      {sess.model} · {sess.turns} turns · {sess.outcome}
+                    <p className="mt-2 font-medium text-[#1D211D]">{rule.prescription}</p>
+                    <p className="mt-1 text-[11px] text-[#5A6158]">{rule.diagnosis}</p>
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {rule.triggers.map((kw) => (
+                        <span
+                          key={kw}
+                          className="rounded border border-[#E2E5DC] bg-[#F4F6F0] px-1.5 py-0.5 font-mono text-[10px] text-[#5A6158]"
+                        >
+                          {kw}
+                        </span>
+                      ))}
                     </div>
-                    <div className="mt-1 font-mono text-[10px] text-[#5A6158]">
-                      {sess.totalTokens.toLocaleString()} tok · {sess.rulesApplied} rules
-                    </div>
-                  </button>
-                );
-              })
-            ) : (
-              SAMPLE_RULES.map((rule) => (
-                <div
-                  key={rule.id}
-                  className="rounded-xl border border-[#E2E5DC] bg-white p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded bg-[#EFF6FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1D4ED8]">
-                      {rule.id}
-                    </span>
-                    <span className="font-mono text-[10px] text-[#5A6158]">
-                      conf {rule.confidence.toFixed(2)}
-                    </span>
                   </div>
-                  <p className="mt-2 font-medium text-[#1D211D]">{rule.prescription}</p>
-                  <p className="mt-1 text-[11px] text-[#5A6158]">{rule.diagnosis}</p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {rule.triggers.map((kw) => (
-                      <span
-                        key={kw}
-                        className="rounded border border-[#E2E5DC] bg-[#F4F6F0] px-1.5 py-0.5 font-mono text-[10px] text-[#5A6158]"
-                      >
-                        {kw}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))
-            )}
+                ))}
           </div>
         </aside>
 
@@ -344,11 +353,22 @@ export function PlaygroundView() {
             <div className="flex flex-wrap items-center justify-between gap-3 pl-10 lg:pl-0">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-xs text-[#5A6158]">
-                  Session: <strong className="text-[#1D211D]">{activeSession.id}</strong> ·{" "}
-                  <strong className="text-[#1D211D]">{activeSession.title}</strong>
+                  {activeSession === retirement
+                    ? "Scripted replies · Real file edit"
+                    : activeSession === demo
+                      ? "Scripted replies · Real tests"
+                      : activeSession.id.startsWith("local-")
+                        ? "Local file · " + activeSession.id.slice(6)
+                        : SESSION_FIXTURES.includes(activeSession)
+                          ? "Sample replay"
+                          : "API run"}
                 </span>
-                <span className="rounded-full bg-[#2F5E41]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#2F5E41]">
-                  {activeSession.outcome} · {activeSession.turns} Turns
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold ${["FAIL", "MAX_TURNS"].includes(activeSession.outcome) ? "bg-amber-100 text-amber-900" : "bg-green-50 text-green-900"}`}
+                >
+                  {activeSession.outcome === "SUCCESS" ? "Completed" : activeSession.outcome}
+                  {activeSession.verification ? " · " + activeSession.verification : ""} ·{" "}
+                  {activeSession.turns} {activeSession.turns === 1 ? "turn" : "turns"}
                 </span>
                 <span className="rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-0.5 font-mono text-[10px] text-[#5A6158]">
                   {activeSession.mode} · {activeSession.sandbox}
@@ -375,6 +395,19 @@ export function PlaygroundView() {
               </div>
             </div>
 
+            <p className="mt-5 break-words text-base font-medium">{activeSession.prompt}</p>
+            {activeSession === retirement && (
+              <p className="mt-1 text-sm text-[#5A6158]">
+                A rule matched at the start. The tool changed seed.mjs, so Pi-Memo removed the rule from the
+                next request.
+              </p>
+            )}
+            {activeSession === demo && (
+              <p className="mt-1 text-sm text-[#5A6158]">
+                The agent claimed it was done. The test caught a $17 error, the agent edited the formula, and
+                the next test passed.
+              </p>
+            )}
             {/* Scrubber bar */}
             <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E5DC]">
               <div
@@ -386,107 +419,121 @@ export function PlaygroundView() {
             </div>
 
             {/* Trace Output Card */}
-            <div className="mt-4 max-h-[370px] overflow-y-auto rounded-xl border border-[#E2E5DC] bg-[#F4F6F0] p-4">
+            <div
+              ref={stream}
+              className="mt-4 max-h-[460px] overflow-y-auto rounded-xl border border-[#E2E5DC] bg-[#F4F6F0] p-4"
+            >
               <div className="mb-2 font-mono text-[11px] text-[#5A6158]">
-                Turn-by-turn execution stream ({visibleCount}/{activeSession.events.length} events):
+                Saved events ({visibleCount}/{activeSession.events.length} events):
               </div>
-              <div className="divide-y divide-[#E2E5DC]/50">
+              <div className="trace-list whitespace-pre-wrap [overflow-wrap:anywhere] divide-y divide-[#E2E5DC]/50">
                 {activeSession.events.slice(0, visibleCount).map(renderEventRow)}
               </div>
             </div>
           </div>
 
-          {/* Bottom Input Composer */}
-          <div className="mt-4 rounded-xl border border-[#E2E5DC] bg-white p-3.5">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#5A6158]">
-                <Sparkles className="h-3 w-3" />
-                Presets:
-              </span>
-              {PRESET_PROMPTS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setPromptInput(preset.prompt)}
-                  className="rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-0.5 font-mono text-[10px] text-[#5A6158] transition-colors hover:border-[#1D211D] hover:text-[#1D211D]"
-                >
-                  {preset.label}
-                </button>
-              ))}
+          {!apiUrl ? (
+            <div className="mt-5 rounded-xl border border-[#E2E5DC] p-4 text-sm">
+              <strong>Find your runs in the terminal</strong>
+              <p className="my-2 text-[#5A6158]">
+                This viewer replays saved runs. In the Pi-Memo checkout, list your sessions with
+              </p>
+              <code className="block overflow-auto rounded-lg bg-[#1D211D] p-3 text-xs text-white">
+                node dist/cli.js history --dir /path/to/project
+              </code>
             </div>
-
-            <textarea
-              rows={2}
-              value={promptInput}
-              onChange={(e) => setPromptInput(e.target.value)}
-              placeholder="Ask Pi-Memo to fix a bug or select a trace to replay..."
-              className="w-full resize-none border-0 bg-transparent text-sm text-[#1D211D] placeholder:text-[#8C9489] focus:outline-none"
-            />
-
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E5DC] pt-2.5">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#5A6158]">
-                <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
-                  <span>mode:</span>
-                  <select
-                    value={mode}
-                    onChange={(e) => setMode(e.target.value as typeof mode)}
-                    className="bg-transparent font-semibold text-[#1D211D] focus:outline-none"
+          ) : (
+            <div className="mt-4 rounded-xl border border-[#E2E5DC] bg-white p-3.5">
+              <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#5A6158]">
+                  <Sparkles className="h-3 w-3" />
+                  Presets:
+                </span>
+                {PRESET_PROMPTS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setPromptInput(preset.prompt)}
+                    className="rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-0.5 font-mono text-[10px] text-[#5A6158] transition-colors hover:border-[#1D211D] hover:text-[#1D211D]"
                   >
-                    <option value="baseline">baseline</option>
-                    <option value="guards">guards</option>
-                    <option value="compaction">compaction</option>
-                    <option value="full">full</option>
-                  </select>
-                </label>
-
-                <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
-                  <span>model:</span>
-                  <select
-                    value={model}
-                    onChange={(e) => setModel(e.target.value as typeof model)}
-                    className="bg-transparent font-semibold text-[#1D211D] focus:outline-none"
-                  >
-                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-                    <option value="qwen3.5:9b">qwen3.5:9b</option>
-                  </select>
-                </label>
-
-                <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
-                  <span>sandbox:</span>
-                  <select
-                    value={sandbox}
-                    onChange={(e) => setSandbox(e.target.value as typeof sandbox)}
-                    className="bg-transparent font-semibold text-[#1D211D] focus:outline-none"
-                  >
-                    <option value="local">local</option>
-                    <option value="docker">docker</option>
-                  </select>
-                </label>
-
-                <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
-                  <span>max-turns:</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={maxTurns}
-                    onChange={(e) => setMaxTurns(Number(e.target.value) || 25)}
-                    className="w-10 bg-transparent font-semibold text-[#1D211D] focus:outline-none"
-                  />
-                </label>
+                    {preset.label}
+                  </button>
+                ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() => void handleRun()}
-                disabled={!promptInput.trim() || isRunning}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1D211D] px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#2F5E41] disabled:opacity-45"
-              >
-                <Play className="h-3 w-3 fill-current" />
-                <span>{isRunning ? "Running" : "Run"}</span>
-              </button>
+              <textarea
+                rows={2}
+                value={promptInput}
+                onChange={(e) => setPromptInput(e.target.value)}
+                placeholder="Ask Pi-Memo to fix a bug or select a trace to replay..."
+                className="w-full resize-none border-0 bg-transparent text-sm text-[#1D211D] placeholder:text-[#8C9489] focus:outline-none"
+              />
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E5DC] pt-2.5">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[#5A6158]">
+                  <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
+                    <span>mode:</span>
+                    <select
+                      value={mode}
+                      onChange={(e) => setMode(e.target.value as typeof mode)}
+                      className="bg-transparent font-semibold text-[#1D211D] focus:outline-none"
+                    >
+                      <option value="baseline">baseline</option>
+                      <option value="guards">guards</option>
+                      <option value="compaction">compaction</option>
+                      <option value="full">full</option>
+                    </select>
+                  </label>
+
+                  <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
+                    <span>model:</span>
+                    <select
+                      value={model}
+                      onChange={(e) => setModel(e.target.value as typeof model)}
+                      className="bg-transparent font-semibold text-[#1D211D] focus:outline-none"
+                    >
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                      <option value="qwen3.5:9b">qwen3.5:9b</option>
+                    </select>
+                  </label>
+
+                  <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
+                    <span>sandbox:</span>
+                    <select
+                      value={sandbox}
+                      onChange={(e) => setSandbox(e.target.value as typeof sandbox)}
+                      className="bg-transparent font-semibold text-[#1D211D] focus:outline-none"
+                    >
+                      <option value="local">local</option>
+                      <option value="docker">docker</option>
+                    </select>
+                  </label>
+
+                  <label className="inline-flex items-center gap-1 rounded-full border border-[#E2E5DC] bg-[#F4F6F0] px-2.5 py-1">
+                    <span>max-turns:</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={maxTurns}
+                      onChange={(e) => setMaxTurns(Number(e.target.value) || 25)}
+                      className="w-10 bg-transparent font-semibold text-[#1D211D] focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleRun()}
+                  disabled={!promptInput.trim() || isRunning}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1D211D] px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-wider text-white transition-colors hover:bg-[#2F5E41] disabled:opacity-45"
+                >
+                  <Play className="h-3 w-3 fill-current" />
+                  <span>{isRunning ? "Running" : "Run"}</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </main>
       </div>
     </div>

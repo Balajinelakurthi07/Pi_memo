@@ -162,6 +162,9 @@ async function testMemoryClusteringAndReactiveRetrieval() {
 		]);
 		await fs.writeFile(path.join(tmpDir, ".pi-memo", "rules.md"), md, "utf-8");
 
+		const stale = createRuleRetriever({rootDir:tmpDir,repoStack:["node"],taskPrompt:"build"});
+		assert.equal(await stale({context:{systemPrompt:"Base",messages:[]},model:{provider:"ollama",id:"qwen"},thinkingLevel:"off"}), undefined);
+		await fs.writeFile(path.join(tmpDir,"package.json"),JSON.stringify({scripts:{build:"tsc"}}));
 		const retriever = createRuleRetriever({
 			rootDir: tmpDir,
 			repoStack: ["node"],

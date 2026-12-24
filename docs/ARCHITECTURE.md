@@ -92,7 +92,7 @@ sequenceDiagram
 
     Note over Loop,Retriever: Step 1: Turn 1 Proactive Rule Injection
     Loop->>Retriever: prepareRequest({ context, model, thinkingLevel })
-    Retriever->>Retriever: selectTopRules(repoStack, taskPrompt)
+    Retriever->>Retriever: inspectEvidence per rule, then selectTopRules(repoStack, taskPrompt)
     Retriever-->>Loop: systemPrompt + Learned Workspace Rules
 
     Note over Loop,LLM: Step 2: LLM Boundary Call
@@ -151,31 +151,51 @@ sequenceDiagram
 
 ---
 
-## 3. Closed-Loop Memory & Distillation Flow
+## 3. Which evidence survives?
 
 ```mermaid
-flowchart LR
-    Run["Agent Run<br/>(createHarness)"] -->|"afterToolCall + finalize"| EpFile[".pi-memo/episodes.jsonl<br/>(EpisodeEntry + FailureTransition)"]
-    Run -->|"saveSessionTranscript"| SessFile[".pi-memo/sessions/{ts}-{id}.jsonl<br/>(SessionMeta + events + messages)"]
-
-    EpFile -->|"pi-memo distill"| Cluster["buildClusterKey<br/>(stack, normalizedErrorClass)<br/>excludes generic 'Exit code: 1'"]
-    Cluster -->|"occurrences at least minOccurrences"| LLM["fastModel + toProviderJsonSchema<br/>(DistilledRuleSchema)"]
-    LLM -->|"DistilledRuleSchema.safeParse()"| RulesFile[".pi-memo/rules.md<br/>(renderRulesMarkdown)"]
-
-    RulesFile -->|"Turn 1: parseRulesMarkdown"| Proactive["selectTopRules<br/>(repoStack + taskPrompt)"]
-    RulesFile -->|"Turn 2+: toolResult.isError"| Reactive["selectReactiveRules<br/>(stderr vs triggerKeywords, deduplicated)"]
-    Proactive --> SysPrompt["Injected into systemPrompt<br/>(## Learned Workspace Rules)"]
-    Reactive --> SysPrompt
-    SysPrompt --> Run
+flowchart TD
+    Call[Failure and later successful action] --> Ep[Episode with action and dependency snapshot]
+    Call --> Transcript[Session transcript]
+    Ep --> Verified{Successful run with verification?}
+    Verified -->|yes| Cluster[Cluster by stack and normalized error]
+    Cluster -->|at least two episodes| Model[Generate candidate and validate schema]
+    Model --> Match{Historical npm evidence still matches?}
+    Match -->|yes or unscoped| Draft[candidates.md]
+    Match -->|no| Skip[Discard candidate]
+    Draft --> Review[Studio approval]
+    Review --> Active[rules.md]
+    Active --> Current{Recheck dependencies for each request}
+    Current -->|eligible| Rank[Stack, keywords, confidence and tool errors]
+    Current -->|changed or missing| Hold[Withhold from system prompt]
+    Rank --> Request[Model request]
+    Current --> Transcript
+    Request --> Call
 ```
 
----
+**Time of capture.** The harness records evidence immediately after a recovery tool returns. A later successful verification qualifies that episode for drafting. This does not establish causation. Concurrent filesystem changes can race capture and use.
+
+**Time of drafting.** The CLI, auto-distiller and Studio call the distiller with `draft: true`. A cluster counts distinct episodes. For npm advice, it rechecks the proposed dependencies against recorded snapshots before counting their support. Removing the generator and re-running distillation should not promote historical fixes for a new implementation. For legacy programmatic callers, omitting `draft` is a direct-write experiment without the verified-only selection. The UI does not offer this shortcut.
+
+**Time of use.** The retriever reads active Markdown and fingerprints from the working tree before each request. It follows npm calls, handles cycles, includes pre/post hooks and compares direct JavaScript files up to 512 KiB. Acorn removes the need to treat every comment edit as a changed program. Serialization drops positions and retains syntax including literal representations. Unparseable input falls back to a byte-sensitive text digest. Workspaces require review. Pytest targets under conventional test directories receive an existence check. Restoration of matching content permits retrieval again. Existing user or tool messages may still contain the historical advice. Withholding only removes the managed rule block.
+
+**Time of exit.** The optional fixed check replaces the general shell tool with the configured test. The independent finish hook verifies the workspace after the model stops. In strict test mode a passing command must also have a recognized summary. If the turn limit comes first, a correct edit can remain unverified. The workflow study scores both events.
+
+| Entry point | Purpose |
+| --- | --- |
+| [script-check.ts](../src/memory/script-check.ts) | Dependency discovery, fingerprints and eligibility |
+| [instructions.ts](../src/memory/instructions.ts) | Compare current npm guidance with a Git revision |
+| [path-audit.ts](../src/memory/path-audit.ts) | Check paths in one committed instruction file |
+| [test-evidence.ts](../src/guards/test-evidence.ts) | Shared exit and test evidence check |
+| [studio.ts](../src/studio.ts) | Loopback-only sessions, diff, review and activation |
+| [evidence.mjs](../eval/evidence.mjs) | Runnable offline recovery, approval and mid-run removal test |
+| [Evaluation](EVALUATION.md) | Measurement and limitations |
 
 ## 4. Module-by-Module Code Map
 
 | File | Responsibility | Key Exports | Where to Start Reading |
 | --- | --- | --- | --- |
-| [src/cli.ts](../src/cli.ts) | CLI entrypoint (`run`, `distill`, `memory`, `history`), `.env` loader, live ANSI event logger | `main` (binary entrypoint) | `parseArgs`, `createLiveEventLogger`, `main` |
+| [src/cli.ts](../src/cli.ts) | CLI entrypoint (`audit`, `verify`, `chat`, `serve`, `run`, `distill`, `memory`, `history`), `.env` loader, live ANSI event logger | `main` (binary entrypoint) | `parseArgs`, `createLiveEventLogger`, `main` |
 | [src/index.ts](../src/index.ts) | Standalone example runner for `eval/fixtures/math-fix` | — | `main` |
 | [src/core/harness.ts](../src/core/harness.ts) | Composable harness factory wiring modes, sandbox lifecycle, event streaming, and session persistence | `createHarness`, `getDefaultContextBudget`, `detectRepoStack`, `HarnessConfig`, `HarnessEvent`, `HarnessRunResult` | `createHarness` and its inner `run` function |
 | [src/core/agent-loop.ts](../src/core/agent-loop.ts) | Turn-based execution loop, `maxTurns` enforcement, hook orchestration | `agentLoop`, `agentLoopContinue`, `runAgentLoop`, `runAgentLoopContinue` | `runLoop` |
@@ -234,5 +254,5 @@ All persistent state lives in plain-text files inside the workspace (`.pi-memo/e
 - **Tradeoff:** Earlier stale reads remain in context until the 60% threshold is crossed, assuming the provider window can comfortably hold `0.6 * contextBudget` tokens.
 
 ### `LocalSandbox` vs. `DockerSandbox` Isolation Boundary
-- **`LocalSandbox`** enforces strict `rootDir` path containment (`resolveContainedPath` rejects `../` and absolute escapes) and blocks destructive command patterns (`rm -rf /`, `mkfs`, `sudo`, fork bombs) via `assertSafeCommand`, while running directly on the host OS. It is fast and zero-setup, but relies on regex command filtering rather than OS-level isolation.
+- **`LocalSandbox`** checks lexical `rootDir` containment for file tools (`resolveContainedPath` rejects `../` and absolute escapes) and blocks destructive command patterns (`rm -rf /`, `mkfs`, `sudo`, fork bombs) via `assertSafeCommand`, while running directly on the host OS. It is fast and zero-setup, but relies on regex command filtering rather than OS-level isolation.
 - **`DockerSandbox`** launches a detached `--network none` container bind-mounted to `rootDir:/workspace`, executes commands via `docker exec`, and removes the container in `dispose()`. It provides strong filesystem and network isolation at the cost of Docker startup overhead.

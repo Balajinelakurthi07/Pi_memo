@@ -247,7 +247,7 @@ async function runTask2(mode: AblationMode): Promise<RunMetrics> {
 async function runTask3(mode: AblationMode): Promise<RunMetrics> {
 	const dir = await fs.mkdtemp(path.join(os.tmpdir(), "p4-t3-"));
 	try {
-		await fs.writeFile(path.join(dir, "package.json"), JSON.stringify({ name: "p4-t3" }));
+		await fs.writeFile(path.join(dir, "package.json"), JSON.stringify({ name: "p4-t3", scripts: { build: "tsc" } }));
 		await fs.writeFile(path.join(dir, "index.ts"), "export const ok = true;\n");
 
 		// Seed 2 prior episodes and distill a rule

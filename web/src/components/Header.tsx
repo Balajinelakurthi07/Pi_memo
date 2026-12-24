@@ -19,9 +19,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E2E5DC] bg-[#F4F6F0] text-[#1D211D]">
             <Terminal className="h-4 w-4" />
           </span>
-          <span className="text-base font-semibold tracking-tight text-[#1D211D]">
-            Pi-Memo
-          </span>
+          <span className="text-base font-semibold tracking-tight text-[#1D211D]">Pi-Memo</span>
           <span className="hidden rounded border border-[#E2E5DC] bg-[#F4F6F0] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5A6158] sm:inline-block">
             labs
           </span>
@@ -55,14 +53,10 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
           </button>
           <button
             type="button"
-            onClick={() => onNavigate("playground")}
-            className={`font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
-              activeView === "playground"
-                ? "font-semibold text-[#1D211D]"
-                : "text-[#5A6158] hover:text-[#1D211D]"
-            }`}
+            onClick={() => onNavigate("overview", "field")}
+            className="font-mono text-xs uppercase tracking-[0.12em] text-[#5A6158] hover:text-[#1D211D]"
           >
-            Playground
+            Audit
           </button>
         </nav>
 
@@ -81,7 +75,7 @@ export function Header({ activeView, onNavigate }: HeaderProps) {
             onClick={() => onNavigate("playground")}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#1D211D] px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#2F5E41]"
           >
-            <span>Launch Playground</span>
+            <span>Explore sessions</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>

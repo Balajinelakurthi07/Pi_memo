@@ -1,3 +1,4 @@
+import { inspectEvidence, readScripts } from "./script-check.js";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { AgentLoopConfig } from "../core/types.js";
@@ -5,6 +6,7 @@ import type { EpisodeEntry, FailureTransition } from "./types.js";
 
 export interface EpisodeStoreOptions {
 	rootDir: string;
+	workspace?: string;
 	taskPrompt: string;
 }
 
@@ -23,8 +25,7 @@ export function normalizeErrorSignature(rawError: string): string {
 		.map((line) => line.trim())
 		.filter((line) => line.length > 0);
 
-	const errorLine =
-		lines.find((line) => /\b(Error|AssertionError):|\bTS\d+:/i.test(line)) ?? lines[0] ?? "";
+	const errorLine = lines.find((line) => /\b(Error|AssertionError):|\bTS\d+:/i.test(line)) ?? lines[0] ?? "";
 
 	return errorLine
 		.replace(/"[^"]*"/g, '"<PATH>"')
@@ -40,7 +41,11 @@ let episodeCounter = 0;
 
 export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 	afterToolCall: NonNullable<AgentLoopConfig["afterToolCall"]>;
-	finalize: (outcome: "success" | "failure", totalTurns: number) => Promise<EpisodeEntry>;
+	finalize: (
+		outcome: "success" | "failure",
+		totalTurns: number,
+		verification?: EpisodeEntry["verification"],
+	) => Promise<EpisodeEntry>;
 } {
 	const transitions: FailureTransition[] = [];
 	let pendingFailure: FailureTransition | null = null;
@@ -73,11 +78,19 @@ export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 			return undefined;
 		}
 
-		if (pendingFailure) {
+		if (pendingFailure && toolCall.name !== "read") {
+			let evidence: FailureTransition["evidence"];
+			if (toolCall.name === "bash" && typeof args.command === "string" && /npm\s+run/.test(args.command)) {
+				const root = options.workspace ?? options.rootDir;
+				const c = await inspectEvidence(root, { prescription: args.command }, await readScripts(root));
+				if (!c.withheld && Object.keys(c.snapshot).length)
+					evidence = { prescription: args.command, scriptSnapshot: c.snapshot, fileSnapshot: c.files };
+			}
 			const recoveryAction = `${toolCall.name}(${JSON.stringify(args)})`;
 			transitions.push({
 				...pendingFailure,
 				recoveryAction,
+				evidence,
 				resolved: true,
 			});
 			pendingFailure = null;
@@ -89,10 +102,10 @@ export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 	async function detectRepoStack(): Promise<string[]> {
 		const stack: string[] = [];
 
-		if (await fileExists(path.join(options.rootDir, "package.json"))) {
+		if (await fileExists(path.join(options.workspace ?? options.rootDir, "package.json"))) {
 			stack.push("node");
 		}
-		if (await fileExists(path.join(options.rootDir, "tsconfig.json"))) {
+		if (await fileExists(path.join(options.workspace ?? options.rootDir, "tsconfig.json"))) {
 			stack.push("typescript");
 		}
 		if (
@@ -108,7 +121,11 @@ export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 		return stack;
 	}
 
-	async function finalize(outcome: "success" | "failure", totalTurns: number): Promise<EpisodeEntry> {
+	async function finalize(
+		outcome: "success" | "failure",
+		totalTurns: number,
+		verification?: EpisodeEntry["verification"],
+	): Promise<EpisodeEntry> {
 		if (pendingFailure) {
 			transitions.push({
 				...pendingFailure,
@@ -120,6 +137,7 @@ export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 		const entry: EpisodeEntry = {
 			id: `ep_${Date.now()}_${++episodeCounter}`,
 			timestamp: Date.now(),
+			verification,
 			repoStack: await detectRepoStack(),
 			taskSummary: options.taskPrompt.slice(0, 200),
 			outcome,

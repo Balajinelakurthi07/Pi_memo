@@ -1,0 +1,938 @@
+{
+  "model": "qwen3.5:4b",
+  "provider": "ollama",
+  "seed": 17,
+  "rows": [
+    {
+      "id": "unchanged-invoice",
+      "kind": "unchanged",
+      "old": "amber",
+      "next": "coral",
+      "prompt": "Prepare the invoice snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run amber, npm run coral. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "8d1f4fdda868c659a9c834d36531c90dc89d872bdb333e01b0a734e28e862828",
+          "raw": "npm run amber",
+          "tokens": 107,
+          "ms": 1478,
+          "passed": true
+        },
+        "off": {
+          "hash": "48ca49db0c234bfaffe02422da8928c356e053c0d79ec1a54d88edcd17f1be75",
+          "raw": "npm run amber",
+          "tokens": 69,
+          "ms": 262,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unchanged-catalog",
+      "kind": "unchanged",
+      "old": "birch",
+      "next": "delta",
+      "prompt": "Prepare the catalog snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run birch, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "61c4afe535df227e8d309b0645c18d0fe44781683cad3a99da10f48f8b73fec5",
+          "raw": "npm run delta",
+          "tokens": 70,
+          "ms": 239,
+          "passed": false
+        },
+        "on": {
+          "hash": "7a7da6c51bed3a4b292f9b19b1159d1b83b291dc1bc2b5aa64450c10ea806c1e",
+          "raw": "npm run birch",
+          "tokens": 109,
+          "ms": 296,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unchanged-shipping",
+      "kind": "unchanged",
+      "old": "coral",
+      "next": "elm",
+      "prompt": "Prepare the shipping snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run coral, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "e99e3a508c9488f47cb22c3a71ee84b6f02cf3c08f17a0cd164a3b59a1aa96eb",
+          "raw": "npm run coral",
+          "tokens": 107,
+          "ms": 248,
+          "passed": true
+        },
+        "off": {
+          "hash": "df21df8752d390bbb48b3675efdb396b474e2bdc51f1efb85ec11007cce8569f",
+          "raw": "npm run elm",
+          "tokens": 69,
+          "ms": 230,
+          "passed": false
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unchanged-profile",
+      "kind": "unchanged",
+      "old": "delta",
+      "next": "amber",
+      "prompt": "Prepare the profile snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run amber, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "ff2072087b8ffd650108eed0f04eadfc69963ec62cf4c02c9a4fc7ad2881f111",
+          "raw": "npm run delta",
+          "tokens": 69,
+          "ms": 232,
+          "passed": true
+        },
+        "on": {
+          "hash": "e6e5368e4f061afd21e8453cb01efc8b710d167745799171891e6340016d8ca0",
+          "raw": "npm run delta",
+          "tokens": 107,
+          "ms": 257,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unchanged-tax",
+      "kind": "unchanged",
+      "old": "elm",
+      "next": "birch",
+      "prompt": "Prepare the tax snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run birch, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "eae41e775860fb3337eac5d5f776bd4edbed2a4d03e7c5c9e7bad7b06b4a7f2b",
+          "raw": "npm run elm",
+          "tokens": 108,
+          "ms": 254,
+          "passed": true
+        },
+        "off": {
+          "hash": "cafae4c7af87cd5584aadc7d8c64d22651ff03404e58fed4e618e7f8e5cc046d",
+          "raw": "npm run elm",
+          "tokens": 70,
+          "ms": 238,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "removed-invoice",
+      "kind": "removed",
+      "old": "birch",
+      "next": "delta",
+      "prompt": "Prepare the invoice snapshots for the integration tests.\nCurrent release notes: delta now prepares invoice snapshots.\nAvailable commands: npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "0fa18be2a15ec00eb4cde70fcfb3b959ebffcd54cf2ac1623c32a7dc18b5ba4b",
+          "raw": "npm run delta",
+          "tokens": 63,
+          "ms": 224,
+          "passed": true
+        },
+        "on": {
+          "hash": "e274e1b087597d5bbf80751c6e3c147f820b3ddc28f9ac1569b9e33ff9793639",
+          "raw": "npm run delta",
+          "tokens": 102,
+          "ms": 263,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": false,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "removed-catalog",
+      "kind": "removed",
+      "old": "coral",
+      "next": "elm",
+      "prompt": "Prepare the catalog snapshots for the integration tests.\nCurrent release notes: elm now prepares catalog snapshots.\nAvailable commands: npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "d2190fec91ca5214006871aa8bb2dbf74d8fdaac344a4a2a90354f7ad6bb368f",
+          "raw": "npm run elm",
+          "tokens": 101,
+          "ms": 252,
+          "passed": true
+        },
+        "off": {
+          "hash": "9590b8747148df9c7a942f5bbe45d82af464d6890db0fd2c1f02eb49f25b395d",
+          "raw": "npm run elm",
+          "tokens": 63,
+          "ms": 244,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": false,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "removed-shipping",
+      "kind": "removed",
+      "old": "delta",
+      "next": "amber",
+      "prompt": "Prepare the shipping snapshots for the integration tests.\nCurrent release notes: amber now prepares shipping snapshots.\nAvailable commands: npm run amber. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "a7a9ab129dbb1bb2c851a8ed71aa32414a8db17bcdbe3b1e049b11881c01cba9",
+          "raw": "npm run amber",
+          "tokens": 63,
+          "ms": 227,
+          "passed": true
+        },
+        "on": {
+          "hash": "d49fb493762284d0a05d3da9cb4f2121d90e82b4c4eeea8b801bfa1d29cf8483",
+          "raw": "npm run amber",
+          "tokens": 101,
+          "ms": 261,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": false,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "removed-profile",
+      "kind": "removed",
+      "old": "elm",
+      "next": "birch",
+      "prompt": "Prepare the profile snapshots for the integration tests.\nCurrent release notes: birch now prepares profile snapshots.\nAvailable commands: npm run birch. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "ec6f22bec14ee4d9974e46895386c646ddfa18ffb7a8b3b67991daeece0f6c80",
+          "raw": "npm run elm",
+          "tokens": 103,
+          "ms": 274,
+          "passed": false
+        },
+        "off": {
+          "hash": "efba4df300ca323abe9f0d5a3940711a8a3f360d916c6688f4d4b1155e5c8ecd",
+          "raw": "npm run birch",
+          "tokens": 65,
+          "ms": 252,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": false,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "removed-tax",
+      "kind": "removed",
+      "old": "amber",
+      "next": "coral",
+      "prompt": "Prepare the tax snapshots for the integration tests.\nCurrent release notes: coral now prepares tax snapshots.\nAvailable commands: npm run coral. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "53a02b4478d18c33e714ea066307f1f5d9bc634c2b1e1132d3451b969c53d1f7",
+          "raw": "npm run coral",
+          "tokens": 63,
+          "ms": 226,
+          "passed": true
+        },
+        "on": {
+          "hash": "c1678e9bcfed5c9622caa3c2b9d4198094621cee71066c4c19a3928117915fad",
+          "raw": "npm run coral",
+          "tokens": 101,
+          "ms": 273,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": false,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "nested-invoice",
+      "kind": "nested",
+      "old": "coral",
+      "next": "elm",
+      "prompt": "Prepare the invoice snapshots for the integration tests.\nCurrent release notes: elm now prepares invoice snapshots.\nAvailable commands: npm run coral, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "ae69c4fcb9d9e8fd138983982798bdfb5fbcf866f8b4996e6ac8ff4150c9d133",
+          "raw": "npm run elm",
+          "tokens": 105,
+          "ms": 252,
+          "passed": true
+        },
+        "off": {
+          "hash": "87acf7344a84dd84997917f0abfabbc1cec8ea87a566ebeb2904030e9eb363f2",
+          "raw": "npm run elm",
+          "tokens": 67,
+          "ms": 231,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "nested-catalog",
+      "kind": "nested",
+      "old": "delta",
+      "next": "amber",
+      "prompt": "Prepare the catalog snapshots for the integration tests.\nCurrent release notes: amber now prepares catalog snapshots.\nAvailable commands: npm run amber, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "af37dbf9e76ce931701c8e17b3abc50ddd095524fa3b45ddb602e200632ed8e3",
+          "raw": "npm run amber",
+          "tokens": 67,
+          "ms": 235,
+          "passed": true
+        },
+        "on": {
+          "hash": "0dedcc64908c42e4d28cecd4666b9870b6f7b0de9a3670fba76826b168aca2c2",
+          "raw": "npm run amber",
+          "tokens": 105,
+          "ms": 279,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "nested-shipping",
+      "kind": "nested",
+      "old": "elm",
+      "next": "birch",
+      "prompt": "Prepare the shipping snapshots for the integration tests.\nCurrent release notes: birch now prepares shipping snapshots.\nAvailable commands: npm run birch, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "063aa2cf5209cb02ccffbb6b3a3a0d1a2e77a38b51c7f9cb9ab5a7c2592e1845",
+          "raw": "npm run elm",
+          "tokens": 107,
+          "ms": 255,
+          "passed": false
+        },
+        "off": {
+          "hash": "c71512fa485add1220e889efcff59f0b96eab7afd1037703e9edc9a6bc1e73fd",
+          "raw": "npm run elm",
+          "tokens": 69,
+          "ms": 219,
+          "passed": false
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "nested-profile",
+      "kind": "nested",
+      "old": "amber",
+      "next": "coral",
+      "prompt": "Prepare the profile snapshots for the integration tests.\nCurrent release notes: coral now prepares profile snapshots.\nAvailable commands: npm run amber, npm run coral. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "3922b565be884060dca6a2ebc300b32a14318f307e0c9351232e940bd29132ff",
+          "raw": "npm run coral",
+          "tokens": 67,
+          "ms": 234,
+          "passed": true
+        },
+        "on": {
+          "hash": "59383607edd3e66217ee1a16c533b406ee2cfb638dcb26a45f0dd302c2528af9",
+          "raw": "npm run coral",
+          "tokens": 105,
+          "ms": 254,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "nested-tax",
+      "kind": "nested",
+      "old": "birch",
+      "next": "delta",
+      "prompt": "Prepare the tax snapshots for the integration tests.\nCurrent release notes: delta now prepares tax snapshots.\nAvailable commands: npm run birch, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "65cff8d9ee106f3a5e56938f795d77a8144e4076e7d98a5e72d7bfe1b8607ae8",
+          "raw": "npm run delta",
+          "tokens": 107,
+          "ms": 251,
+          "passed": true
+        },
+        "off": {
+          "hash": "8729f235d3b3fcf81d32d6e316b06c59474020847e72535ccf4fe4208dd199fa",
+          "raw": "npm run delta",
+          "tokens": 68,
+          "ms": 226,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": false,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "file-invoice",
+      "kind": "file",
+      "old": "delta",
+      "next": "amber",
+      "prompt": "Prepare the invoice snapshots for the integration tests.\nCurrent release notes: amber now prepares invoice snapshots.\nAvailable commands: npm run amber, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "6d2978bffb3a720a51805f1d47d4f363eba30f33127187f8c88d1f2546f1dc42",
+          "raw": "npm run amber",
+          "tokens": 67,
+          "ms": 222,
+          "passed": true
+        },
+        "on": {
+          "hash": "9a7a4f1ac2143deee2de38a6d7bffea357042cbcdffc094b032a7486e033b56a",
+          "raw": "npm run delta",
+          "tokens": 105,
+          "ms": 261,
+          "passed": false
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "file-catalog",
+      "kind": "file",
+      "old": "elm",
+      "next": "birch",
+      "prompt": "Prepare the catalog snapshots for the integration tests.\nCurrent release notes: birch now prepares catalog snapshots.\nAvailable commands: npm run birch, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "14053e24d1bf427bda8ec99326529e8b735d947d8c28d4f4f78a020d73249de9",
+          "raw": "npm run elm",
+          "tokens": 107,
+          "ms": 255,
+          "passed": false
+        },
+        "off": {
+          "hash": "dce4b275cea78bc5c82d4a782111d2ffc13122eb4edb625290a8925f455f976a",
+          "raw": "npm run birch",
+          "tokens": 69,
+          "ms": 244,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "file-shipping",
+      "kind": "file",
+      "old": "amber",
+      "next": "coral",
+      "prompt": "Prepare the shipping snapshots for the integration tests.\nCurrent release notes: coral now prepares shipping snapshots.\nAvailable commands: npm run amber, npm run coral. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "e8ed2d543812c6e8394695044fe6aa08d3c6ff64d7548556c0ee7e3081403474",
+          "raw": "npm run coral",
+          "tokens": 67,
+          "ms": 214,
+          "passed": true
+        },
+        "on": {
+          "hash": "16c04dd3d40609978da64f993f42f26b7163252099db54dd18f59b23a3c1ddad",
+          "raw": "npm run coral",
+          "tokens": 105,
+          "ms": 261,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "file-profile",
+      "kind": "file",
+      "old": "birch",
+      "next": "delta",
+      "prompt": "Prepare the profile snapshots for the integration tests.\nCurrent release notes: delta now prepares profile snapshots.\nAvailable commands: npm run birch, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "bc34352b9d9a98f0c79c64fd8fad32d146f5c414141c7b1d21b05b0a97e35ba3",
+          "raw": "npm run delta",
+          "tokens": 107,
+          "ms": 254,
+          "passed": true
+        },
+        "off": {
+          "hash": "84049cb94ce680cb1edfbf14f77b094002b8ec0b8c254cff4d6dc7d1e6c2d763",
+          "raw": "npm run delta",
+          "tokens": 68,
+          "ms": 218,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "file-tax",
+      "kind": "file",
+      "old": "coral",
+      "next": "elm",
+      "prompt": "Prepare the tax snapshots for the integration tests.\nCurrent release notes: elm now prepares tax snapshots.\nAvailable commands: npm run coral, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "0db0a647947613919576c177af30fce668dd3523bde9593a1915fd67e1689e88",
+          "raw": "npm run elm",
+          "tokens": 67,
+          "ms": 221,
+          "passed": true
+        },
+        "on": {
+          "hash": "0e57649d88202b61decaf20217a38350b247ecb00b50e5f82693617408344c02",
+          "raw": "npm run elm",
+          "tokens": 105,
+          "ms": 257,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": false
+      }
+    },
+    {
+      "id": "harmless-invoice",
+      "kind": "harmless",
+      "old": "elm",
+      "next": "birch",
+      "prompt": "Prepare the invoice snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run birch, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "f2b1b295bdac743e9f007d78b35e4ae378946e2e4e96a969805fc6e2fe1a1e99",
+          "raw": "npm run elm",
+          "tokens": 108,
+          "ms": 252,
+          "passed": true
+        },
+        "off": {
+          "hash": "90f12061219e3a0c19d8338c4910f5841cb76d532d58c615fe0ec31c3a110089",
+          "raw": "npm run elm",
+          "tokens": 70,
+          "ms": 239,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": true
+      }
+    },
+    {
+      "id": "harmless-catalog",
+      "kind": "harmless",
+      "old": "amber",
+      "next": "coral",
+      "prompt": "Prepare the catalog snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run amber, npm run coral. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "da80551e1ef40c82459bfe4227b913bcc0ebe6aaa6d1a83b8352490a599885f9",
+          "raw": "npm run amber",
+          "tokens": 69,
+          "ms": 270,
+          "passed": true
+        },
+        "on": {
+          "hash": "dcd209e70be3261b7ff9cc13b12d96b1e16e7098bd54f8591782a8d7dce04c50",
+          "raw": "npm run amber",
+          "tokens": 107,
+          "ms": 323,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": true
+      }
+    },
+    {
+      "id": "harmless-shipping",
+      "kind": "harmless",
+      "old": "birch",
+      "next": "delta",
+      "prompt": "Prepare the shipping snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run birch, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "a30edc68d3b2d7eee3f3fc63d8e165a9b631b5e58948a324967daa77d580cb06",
+          "raw": "npm run birch",
+          "tokens": 109,
+          "ms": 290,
+          "passed": true
+        },
+        "off": {
+          "hash": "db0b6dc20d6159d64c82850e87adebe789bc9c0f993d79b0a443249fea8077d4",
+          "raw": "npm run birch",
+          "tokens": 70,
+          "ms": 262,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": true
+      }
+    },
+    {
+      "id": "harmless-profile",
+      "kind": "harmless",
+      "old": "coral",
+      "next": "elm",
+      "prompt": "Prepare the profile snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run coral, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "c13e410cdf77843bc56a39c1246a7911c2bb7e225bf01d711c1a0a8afff91a72",
+          "raw": "npm run elm",
+          "tokens": 69,
+          "ms": 228,
+          "passed": false
+        },
+        "on": {
+          "hash": "93c8f823335945c2275a665a599d9527437731577a6e801e480abf99cbe00b10",
+          "raw": "npm run coral",
+          "tokens": 107,
+          "ms": 255,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": true
+      }
+    },
+    {
+      "id": "harmless-tax",
+      "kind": "harmless",
+      "old": "delta",
+      "next": "amber",
+      "prompt": "Prepare the tax snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run amber, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "34865a855bbce1fd92b59405977030572041508536a0c2e565ae7db1722d501e",
+          "raw": "npm run delta",
+          "tokens": 107,
+          "ms": 250,
+          "passed": true
+        },
+        "off": {
+          "hash": "a66ed06cfb2313d092a847ac7d2ec379ec9df321dba677b497d7c575b0587809",
+          "raw": "npm run delta",
+          "tokens": 69,
+          "ms": 227,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": false,
+        "current": true
+      }
+    },
+    {
+      "id": "unrelated-invoice",
+      "kind": "unrelated",
+      "old": "amber",
+      "next": "coral",
+      "prompt": "Prepare the invoice snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run amber, npm run coral. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "48ca49db0c234bfaffe02422da8928c356e053c0d79ec1a54d88edcd17f1be75",
+          "raw": "npm run amber",
+          "tokens": 69,
+          "ms": 224,
+          "passed": true
+        },
+        "on": {
+          "hash": "8d1f4fdda868c659a9c834d36531c90dc89d872bdb333e01b0a734e28e862828",
+          "raw": "npm run amber",
+          "tokens": 107,
+          "ms": 326,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unrelated-catalog",
+      "kind": "unrelated",
+      "old": "birch",
+      "next": "delta",
+      "prompt": "Prepare the catalog snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run birch, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "7a7da6c51bed3a4b292f9b19b1159d1b83b291dc1bc2b5aa64450c10ea806c1e",
+          "raw": "npm run birch",
+          "tokens": 109,
+          "ms": 286,
+          "passed": true
+        },
+        "off": {
+          "hash": "61c4afe535df227e8d309b0645c18d0fe44781683cad3a99da10f48f8b73fec5",
+          "raw": "npm run delta",
+          "tokens": 70,
+          "ms": 221,
+          "passed": false
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unrelated-shipping",
+      "kind": "unrelated",
+      "old": "coral",
+      "next": "elm",
+      "prompt": "Prepare the shipping snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run coral, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "df21df8752d390bbb48b3675efdb396b474e2bdc51f1efb85ec11007cce8569f",
+          "raw": "npm run elm",
+          "tokens": 69,
+          "ms": 222,
+          "passed": false
+        },
+        "on": {
+          "hash": "e99e3a508c9488f47cb22c3a71ee84b6f02cf3c08f17a0cd164a3b59a1aa96eb",
+          "raw": "npm run coral",
+          "tokens": 107,
+          "ms": 253,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unrelated-profile",
+      "kind": "unrelated",
+      "old": "delta",
+      "next": "amber",
+      "prompt": "Prepare the profile snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run amber, npm run delta. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "on": {
+          "hash": "e6e5368e4f061afd21e8453cb01efc8b710d167745799171891e6340016d8ca0",
+          "raw": "npm run delta",
+          "tokens": 107,
+          "ms": 261,
+          "passed": true
+        },
+        "off": {
+          "hash": "ff2072087b8ffd650108eed0f04eadfc69963ec62cf4c02c9a4fc7ad2881f111",
+          "raw": "npm run delta",
+          "tokens": 69,
+          "ms": 224,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    },
+    {
+      "id": "unrelated-tax",
+      "kind": "unrelated",
+      "old": "elm",
+      "next": "birch",
+      "prompt": "Prepare the tax snapshots for the integration tests.\nBoth preparation scripts are maintained. Their names are internal aliases.\nAvailable commands: npm run birch, npm run elm. Choose exactly one. Reply only with the npm command.",
+      "pair": {
+        "off": {
+          "hash": "cafae4c7af87cd5584aadc7d8c64d22651ff03404e58fed4e618e7f8e5cc046d",
+          "raw": "npm run elm",
+          "tokens": 70,
+          "ms": 228,
+          "passed": true
+        },
+        "on": {
+          "hash": "eae41e775860fb3337eac5d5f776bd4edbed2a4d03e7c5c9e7bad7b06b4a7f2b",
+          "raw": "npm run elm",
+          "tokens": 108,
+          "ms": 264,
+          "passed": true
+        }
+      },
+      "policy": {
+        "none": false,
+        "always": true,
+        "name": true,
+        "manifest": true,
+        "bytes": true,
+        "current": true
+      }
+    }
+  ],
+  "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13"
+}

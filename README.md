@@ -1,236 +1,145 @@
 # Pi-Memo
 
-### Local-First Autonomous Coding Agent Harness
+**When should a coding agent forget a fix?**
 
-![TypeScript](https://img.shields.io/badge/TypeScript-ESM-3178C6?logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+Pi-Memo is a TypeScript coding-agent harness that remembers fixes across sessions and retires harmful advice. It checks whether a lesson still applies before every request, then uses reviewed outcomes or controlled comparisons to adjust its ranking.
 
-## Table of Contents
+**[Watch the 49-second demo](https://raw.githubusercontent.com/Balajinelakurthi07/Pi_memo/main/web/public/pi-memo.mp4)** · [Architecture](docs/ARCHITECTURE.md) · [Evidence and limitations](docs/EVALUATION.md)
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [How It Works](#how-it-works)
-- [Evaluation & Verification](#evaluation--verification)
-- [Development](#development)
+[![Pi-Memo Studio reviewing an invoice rule](docs/feedback.jpg)](https://raw.githubusercontent.com/Balajinelakurthi07/Pi_memo/main/web/public/pi-memo.mp4)
 
----
+The demo uses scripted model replies, real file edits, local checks and Studio ratings. No cloud account is required.
 
-## Overview
+A concrete example comes from [Pyflow’s historical AGENTS.md, line 28](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28). Its test command names `tests/ifds`. That directory had moved to `tests/analysis/ifds`. A shell pipeline can hide that failure and make an empty test run look successful. Pi-Memo can flag the missing path before a run and require evidence of passing tests at the end.
 
-Pi-Memo is a local-first coding agent harness that fixes bugs, runs tests, and learns from past mistakes directly inside your repositories. Instead of relying on a single fragile LLM loop, it combines five core layers:
+## Try it in two minutes
 
-- **Safe Execution Loop:** Gives the agent file and terminal tools while stopping repetitive loops before they burn tokens.
-- **Smart Context Compaction:** Automatically trims stale file reads and long terminal logs so the agent stays sharp over long debugging sessions.
-- **Automated Verification:** Runs your project's test suite before the agent is allowed to finish, feeding failures back for self-correction.
-- **Closed-Loop Local Memory:** Remembers recurring errors and how they were fixed, turning them into plain-Markdown rules you can commit to Git.
-- **Isolated Sandboxes:** Runs code safely either in a path-jailed local workspace or inside an offline Docker container.
+Use Node 22.13+ with npm, Git and a POSIX shell. Run from this checkout.
 
----
-
-## Key Features
-
-### Smart Context Management
-- **Noise Reduction:** Clears out outdated file reads and giant terminal logs once they are no longer needed, keeping only recent turns and key error lines.
-- **Structured Handoffs:** When a session grows too large, compresses older history into a clean structured summary of modified files, tested commands, and ruled-out ideas.
-- **Prompt-Cache Friendly:** Only compacts when context genuinely fills up, avoiding unnecessary re-processing costs on cloud models.
-
-### Built-in Safety & Verification
-- **Loop Prevention:** Allows the agent to read through large files in chunks, while blocking redundant re-reads and repeated failing commands.
-- **Exit Verification:** Automatically detects or runs your test command (`pytest`, `npm test`, `cargo test`, etc.) and asks the agent to fix remaining failures before exiting.
-- **Premature-Stop Recovery:** Catches cases where smaller local models stop mid-task after a failed command and nudges them to finish.
-
-### Self-Improving Local Memory
-- **100% Local & Auditable:** All session logs, error histories, and learned rules live inside `.pi-memo/` in your repository—no external vector database or cloud memory required.
-- **Pattern Distillation:** Groups recurring errors across past runs and distills them into concise, reusable rules in `.pi-memo/rules.md`.
-- **Bring Your Own Model (BYOK):** Works out of the box with Google Gemini, OpenAI, Anthropic, Groq, OpenRouter, or completely free local models via Ollama.
-
----
-
-## Architecture
-
-![Pi-Memo Architecture](docs/architecture.png)
-
-> Want the deep dive? See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for sequence diagrams, module-by-module code pointers, and design tradeoffs.
-
----
-
-## Tech Stack
-
-### Core Runtime
-- **TypeScript (ESM)** & **Node.js (>= 20)**
-- **Zod** for strict runtime validation of distilled rules and compaction summaries
-
-### LLM Providers
-- **Cloud:** Google Gemini, OpenAI, Anthropic, Groq, OpenRouter (BYOK)
-- **Local:** Ollama (zero API key required, tested with `qwen3.5:9b`)
-
-### Isolation & Tooling
-- **Local Sandbox:** Path-jailed filesystem access + shell safety filters
-- **Docker Sandbox:** Ephemeral `--network none` containers mounted to `/workspace`
-- **Built-in Tools:** `read`, `write`, `edit`, and `bash`
-
----
-
-## Project Structure
-
-```text
-Pi_memo/
-├── src/
-│   ├── cli.ts              # CLI entrypoint (run, distill, memory, history)
-│   ├── core/               # Agent loop, harness factory, LLM boundary, event stream
-│   ├── compaction/         # Two-stage context pruning & structured handoff
-│   ├── guards/             # Loop detector & test verification gate
-│   ├── memory/             # Episode logging, pattern distillation, rule retrieval
-│   ├── providers/          # Unified adapters for Gemini, Ollama, OpenAI, Anthropic
-│   ├── sandbox/            # Local and Docker execution sandboxes
-│   └── tools/              # File and shell tools exposed to the agent
-├── adapters/
-│   └── harbor/             # Harbor benchmark agent integration (pi_memo_agent.py)
-├── eval/                   # Ablation benchmark runner, unit tests, and fixtures
-└── docs/                   # Architecture diagram and deep-dive guide
+```sh
+npm ci
+npm run demo
+npm --prefix web ci
+npm --prefix web run dev
 ```
 
----
+Run `npm run demo:html` after installing web dependencies for a portable `web/dist/Pi-Memo.html` that opens offline.
 
-## Prerequisites
+The demo runs real fixture commands with scripted model replies in temporary directories. Look for `matched → format-only → changed → matched`. The same rule is reused, withheld, then restored when its evidence matches again. A second demo shows why exit status alone can be misleading. No API key or model is needed.
 
-- **Node.js** `>= 20`
-- **npm**
-- **Docker** *(optional — only needed for `--sandbox docker`)*
-- **Ollama** *(optional — for running local models without an API key)*
+Open the Vite URL. **See a false pass** replays the pytest example. **Explore the results** compares recorded model answers. **Explore sessions** shows a rule changing between requests and opens saved Pi-Memo transcripts.
 
----
+## Try the feedback loop without a model
 
-## Installation
-
-### 1. Clone the repository
-
-```bash
-git clone [https://github.com/](https://github.com/)<your-username>/Pi_memo.git
-cd Pi_memo
+```sh
+npm run build && npm --prefix web run build
+fixture=$(node eval/utility.mjs --studio)
+node dist/cli.js serve --dir "$fixture" --provider ollama --model qwen3.5:9b
 ```
 
-### 2. Install dependencies & build
+Open the private URL printed by the CLI and choose **Rules**. This temporary workspace includes three scripted sessions with real invoice checks. Click a session ID to inspect it. Rate the two stale-cache failures **Harmful**. The first rating reduces ranking weight to 0.67×. The second retires the rule. Run `node dist/cli.js audit --dir "$fixture" --json` in a shell where fixture is defined to inspect the decision. Restore starts a new cycle. The previous evidence remains on disk. No model is needed to inspect and rate the fixture. New chats require a configured model.
 
-```bash
-npm install
-npm run build
-npm link
+### How a rule earns its place
+
+- **Observe.** Full mode records a rule once per saved session where it entered the prompt. A passing check alone earns no credit. A failed check alone assigns no blame.
+- **Measure.** Reviewers can rate a session helpful, harmful or uncertain. An optional trusted evaluator can provide paired task outcomes. Only a win with advice earns credit. A loss with advice counts as harm. Ties remain uncertain. A human correction replaces the session’s earlier vote.
+- **Rank.** Multiply the retrieval score by `2 × (helpful + 1) / (helpful + harmful + 2)`. Open and uncertain results have no weight. This is a smoothed ranking heuristic, not a probability of correctness.
+- **Retire.** One net harm marks a rule for review. Two net harms exclude it from prompt injection. These are initial policy choices, pending live validation. A corrected vote can change that decision. Restoring a rule never overrides missing or changed dependencies.
+- **Keep provenance.** Evidence in `.pi-memo/utility/` is keyed by the parsed rule version and review cycle. Changing the rule starts separate evidence. Frozen benchmark runs never write ratings.
+
+For controlled experiments pass `compareRule` to `createHarness`. The callback receives `ruleId`, `prompt` and `sessionPath`. Return `{withRule: boolean, withoutRule: boolean}` using an independent scorer and identical initial state, or return undefined when no valid comparison exists. Pi-Memo calls it only on fresh, saved single-rule runs with a verification result, outside the turn limit and abort paths. It does not silently rerun potentially destructive tasks. See [the deterministic integration test](eval/utility.mjs). Ordinary Studio sessions use human feedback.
+
+## Audit an existing repository
+
+```sh
+repo=/path/to/checkout
+node dist/cli.js audit --dir "$repo" --instructions AGENTS.md --paths --base HEAD
+node dist/cli.js audit --dir "$repo" --instructions AGENTS.md --base HEAD
+node dist/cli.js audit --dir "$repo" --json
 ```
 
-*(If `npm link` gives a permissions error on macOS, run `node dist/cli.js` directly instead of `pi-memo`.)*
+* **Paths** reads the committed document and Git tree at the same revision. It checks literal paths in code spans and fences under known root directories. Suggestions are candidates for review. Generated files and examples can be flagged.
+* **npm instructions** compares the current document’s literal npm run references and working-tree dependencies to a revision. Use a merge base or older tag for historical changes. This mode needs a root package.json in both versions.
+* **Rules** reads the active `.pi-memo/rules.md` in the target checkout. All modes accept `--json`. An audit exits 1 when review is required. An empty set of matches provides no coverage.
 
----
+No audit runs a command from the target’s Markdown or installs its packages. [Reproduce the five public examples](docs/EVALUATION.md).
 
-## Configuration
+## Catch an empty test run
 
-### Environment Variables
+In a trusted checkout, this standalone command runs the same verification check as the agent. It does not call a model. On an empty Node project the shell returns 0 while Pi-Memo returns 1. A failed or time-limited agent run also returns a nonzero status.
 
-Create a `.env` file in your working directory (or export variables in your shell) for whichever provider you choose:
-
-```env
-# Cloud providers (pick one)
-GEMINI_API_KEY=your_google_ai_studio_key
-OPENAI_API_KEY=your_openai_key
-ANTHROPIC_API_KEY=your_anthropic_key
-
-# Optional: override default rate limit (requests per minute)
-GEMINI_RPM=13
+```sh
+node dist/cli.js verify --dir "$repo" --verify-cmd "node --test --test-reporter=tap" --require-tests
 ```
 
-No API key is needed if you use `--provider ollama`:
+## How learning works
 
-```bash
-ollama serve
-ollama pull qwen3.5:9b
+```mermaid
+flowchart LR
+  A[Tool failure] --> B[Recovery + dependency fingerprints]
+  B --> C{Repeated in verified runs?}
+  C -->|Yes| D[Candidate in Markdown]
+  D --> E[Review in Studio]
+  E --> F[Active rule]
+  F --> G{Evidence still matches?}
+  G -->|Yes| H[Rank for this request]
+  G -->|No| I[Withhold and log why]
+  H --> J[Model and tools]
+  J --> G
+  J --> K[Verification gate]
+  K --> L[Review or paired evaluation]
+  L --> M{Net harm at least two?}
+  M -->|Yes| N[Retire and preserve evidence]
+  M -->|No| O[Update ranking weight]
+  O --> G
 ```
 
----
+1. **Capture.** After a failed tool, the next successful non-read tool becomes a possible recovery. For a supported npm command, Pi-Memo saves fingerprints at that moment. A successful transition alone does not prove causality.
+2. **Learn.** In full mode, the CLI’s distiller groups recurring errors from distinct successful, verified episodes. It validates model output with Zod. Supported npm advice needs matching historical evidence from at least two episodes. CLI `distill` now generates drafts in `candidates.md`. Studio approval activates a rule. The low-level distiller retains its direct-write option for legacy experiments.
+3. **Recheck.** Before each request, compare the relevant root scripts, nested npm run calls, implicit pre/post hooks and direct Node JavaScript entry files. Using Acorn, Pi-Memo can ignore comment changes that preserve the parsed tree. Missing pytest targets under tests/, test/ and testing/ also block reuse. The session records the decision. Withheld advice stays on disk.
+4. **Retrieve and compact.** Rank eligible rules using stack, keywords, confidence and recent tool errors. The compactor trims stale reads and long output at 60% of budget, then can create a structured handoff above 80%. Compaction controls the current conversation. Rules carry reviewed experience into a new one.
+5. **Verify.** The default gate checks the configured or detected command’s exit status. A completed run can be unverified. With `--require-tests`, a recognizable passing Node TAP or pytest summary is required. This is a text check on a trusted runner. It cannot establish test quality or detect all misleading output.
 
-## Usage
+See [architecture and module map](docs/ARCHITECTURE.md) and [experiments, limitations and related work](docs/EVALUATION.md).
 
-### Run the agent on a repository
+## Run a real agent
 
-```bash
-# Cloud model (Google Gemini) in local sandbox
-pi-memo run \
-  --dir /path/to/repo \
-  --provider google \
-  --model gemini-flash-latest \
-  --prompt "Fix the failing unit test and verify all tests pass"
+Use a trusted disposable checkout. Local file edits and shell commands have host access. Provider requests may include source, errors and rules. Keep session data and the private Studio URL out of public repositories.
 
-# Local model (Ollama) inside an isolated Docker container
-pi-memo run \
-  --dir /path/to/repo \
-  --provider ollama \
-  --model qwen3.5:9b \
-  --sandbox docker \
-  --max-turns 25 \
-  --verify-cmd "pytest -q" \
-  --prompt "Fix the regression in schema validation"
+```sh
+npm --prefix web run build
+repo=/path/to/trusted-copy
+node dist/cli.js serve --dir "$repo" --provider ollama --model qwen3.5:9b --auto-distill
 ```
 
-### Distill & inspect local memory
+Open the private loopback URL printed by the CLI. Chat runs a task, Rules shows candidates, source episodes and dependency checks, and Diff shows tracked changes since HEAD including earlier edits. Ctrl+C stops the server. Local model examples require Ollama with the named model installed.
 
-```bash
-# Promote recurring error -> recovery patterns into .pi-memo/rules.md
-pi-memo distill --dir /path/to/repo --provider ollama --model qwen3.5:9b
-
-# View learned rules and episode count for a repository
-pi-memo memory --dir /path/to/repo
-
-# View past session runs and token stats
-pi-memo history --dir /path/to/repo
+```sh
+node dist/cli.js chat --dir "$repo" --provider ollama --model qwen3.5:9b
+node dist/cli.js history --dir "$repo"
+node dist/cli.js history --dir "$repo" --id SESSION_ID
+node dist/cli.js chat --dir "$repo" --provider ollama --model qwen3.5:9b --id SESSION_ID
 ```
 
-> **Tip for Git:** Inside any target repo, commit `.pi-memo/rules.md` to share learned rules with your team, and add `.pi-memo/sessions/` and `.pi-memo/episodes.jsonl` to `.gitignore`.
+Use the eight-character ID from history. Each follow-up links to its parent. Resuming reconstructs the conversation without rolling files back. Use `/new` to start fresh or `/exit` to stop. Find chats under `.pi-memo/sessions/<timestamp>-<id>.jsonl`, recovery summaries in `.pi-memo/episodes.jsonl`, and reviewed advice in `.pi-memo/rules.md`.
 
----
+For a Node project with node:test tests, try the fixed check tool.
 
-## How It Works
+```sh
+node dist/cli.js run --dir "$repo" --mode full --provider ollama --model qwen3.5:9b \
+  --checks-only --verify-cmd "node --test --test-reporter=tap" --require-tests \
+  --prompt "Fix the failing cart total test without changing tests."
+```
 
-1. **Setup:** You point `pi-memo` at a repository and describe the task. The harness detects the project stack (Node, TypeScript, Python, or Rust) and spins up the chosen sandbox.
-2. **Memory Retrieval:** Before calling the model, Pi-Memo checks `.pi-memo/rules.md` and injects any relevant project rules into context.
-3. **Think & Act:** The agent reads files, edits code, and runs terminal commands inside the sandbox while streaming live turn-by-turn progress to your terminal.
-4. **Guard & Compact:** If the agent repeats itself or gets stuck re-reading the same lines, the loop guard steps in. If the conversation gets long, the compactor trims old noise automatically.
-5. **Verify:** When the agent says it is done, the verification gate runs your test suite. If tests fail, the error output is handed back to the agent to fix.
-6. **Learn:** Every run saves a trace in `.pi-memo/sessions/` and logs error recoveries in `.pi-memo/episodes.jsonl`. Running `pi-memo distill` turns recurring recoveries into permanent rules for future sessions.
+`--checks-only` removes the general bash tool. The model can edit files, including code the check executes. This mode is not isolation. Use the default shell in a trusted environment when collecting npm command recoveries. See `node dist/cli.js help` for Docker, provider, turn and budget settings.
 
----
+## Evidence and limits
 
-## Evaluation & Verification
+```sh
+npm test
+npm run replay
+```
 
-### Real-World Repositories
+Replay checks recorded prompts and re-executes allow-listed fixture scripts for two local models, then re-scores saved workflow edits. The paired experiment used 30 synthetic tasks per model. With unconditional memory Qwen 9B selected a correct command in 27 cases, versus 30 with dependency checks. Qwen 4B scored 26 and 29. The more demanding file-editing experiment showed no final correctness advantage from memory. These are small diagnostic studies. See [raw results](eval/artifacts) and [methods](docs/EVALUATION.md).
 
-| Repository / Task | Model | Result | Highlights |
-| --- | --- | --- | --- |
-| `vercel/ms` (scientific notation feature + tests) | Ollama (`qwen3.5:9b`) | **Passed** | Solved in **8 turns**, 0 loop blocks |
-| `marshmallow-1343` (`@validates` `None` regression) | Gemini (`3.5-flash-lite`) | **Passed** | Clean checkout, **780/780** `pytest` passing, 0 loop blocks |
-
-### Local Ablation Suite (`gemini-3.5-flash-lite`)
-
-| Mode | Pass@1 | Avg Turns | Avg Input Tokens | Rules Applied |
-| --- | ---: | ---: | ---: | ---: |
-| Baseline | 100.0% | 8.88 | 6,059 | 0 |
-| Guards + Compaction | 87.5% | 8.88 | 6,366 | 0 |
-| Pi-Memo Full | 87.5% | 9.00 | 6,421 | 11 |
-| Pi-Memo Cross-Stack Transfer | 100.0% | 9.25 | 7,269 | 12 |
-
----
-
-## References
-
-Pi-Memo's architecture and evaluation protocols draw directly from two recent research papers:
-
-1. **Experience Distillation & Harness Memory (`MemoHarness`)**:  
-   Huang, Y., Wang, W., et al. (2026). *MemoHarness: Agent Harnesses That Learn from Experience*. arXiv:2607.14159. https://arxiv.org/abs/2607.14159
-2. **Working-Context Compaction (`CompAct-Bench`)**:  
-   Chen, J., et al. (2026). *CompAct-Bench: A Benchmark for Working-Context Compaction in Long-Horizon Agent Tasks*. arXiv:2611.25673. https://arxiv.org/abs/2611.25673
+A matching fingerprint cannot detect every change in behavior. Configuration, imported modules, environment, external services, dynamically built commands and workspace resolution remain blind spots. A behavior-preserving refactor can also cause a false alarm. Unpinned older rules receive limited checks. Review the evidence before approving or re-saving advice.

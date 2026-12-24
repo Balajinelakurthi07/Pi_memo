@@ -27,7 +27,7 @@ function mockAssistant(
 async function runPhase3Test() {
 	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-memo-p3-"));
 	try {
-		await fs.writeFile(path.join(tmpDir, "package.json"), JSON.stringify({ name: "demo-app" }));
+		await fs.writeFile(path.join(tmpDir, "package.json"), JSON.stringify({ name: "demo-app", scripts: { build: "tsc" } }));
 		await fs.writeFile(path.join(tmpDir, "tsconfig.json"), "{}");
 
 		const dummyTool = {

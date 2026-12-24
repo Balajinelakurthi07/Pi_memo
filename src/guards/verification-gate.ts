@@ -1,3 +1,4 @@
+import { verificationResult } from "./test-evidence.js";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { AgentLoopConfig, AgentMessage, TextContent, ToolResultMessage } from "../core/types.js";
@@ -7,14 +8,15 @@ import type { Sandbox } from "../sandbox/types.js";
 export interface VerificationGateOptions {
 	rootDir: string;
 	sandbox?: Sandbox;
-	command?: string;    // Optional explicit override (e.g. "node calc.test.mjs")
+	command?: string; // Optional explicit override (e.g. "node calc.test.mjs")
 	maxRetries?: number; // Default: 3
-	timeoutMs?: number;  // Default: 20_000
+	timeoutMs?: number; // Default: 20_000
+	requireTests?: boolean;
+	onCheck?: (passed: boolean) => void;
 	onOutcome?: (passed: boolean) => void;
 }
 
-const UNEXECUTED_INTENT_RE =
-	/\b(let me|i will|i'll|next,?\s+i)\s+(check|read|inspect|edit|run|fix)\b/i;
+const UNEXECUTED_INTENT_RE = /\b(let me|i will|i'll|next,?\s+i)\s+(check|read|inspect|edit|run|fix)\b/i;
 
 async function fileExists(filePath: string): Promise<boolean> {
 	try {
@@ -161,14 +163,16 @@ export function createVerificationGate(
 		// 3. Find what verification command applies to this workspace.
 		const cmd = await resolveCommand();
 		if (!cmd) {
-			options.onOutcome?.(true);
+			options.onOutcome?.(!options.requireTests);
 			return { action: "end" };
 		}
 
 		// 4. Execute the verification command inside the sandbox.
 		try {
 			const res = await sandbox.exec(cmd, timeoutMs, signal);
-			if (!res.timedOut && res.exitCode === 0) {
+			const { passed, reason } = verificationResult(res, options.requireTests);
+			options.onCheck?.(passed);
+			if (passed) {
 				options.onOutcome?.(true);
 				return { action: "end" };
 			}
@@ -179,8 +183,9 @@ export function createVerificationGate(
 			}
 
 			retryCount++;
-			const combinedOutput = [res.stdout, res.stderr].filter(Boolean).join("\n").trim();
-			const tailOutput = combinedOutput.slice(-2500) || (res.timedOut ? `Timed out after ${timeoutMs}ms` : "");
+			const combinedOutput = [res.stdout, res.stderr, reason].filter(Boolean).join("\n").trim();
+			const tailOutput =
+				combinedOutput.slice(-2500) || (res.timedOut ? `Timed out after ${timeoutMs}ms` : "");
 			const exitCode = res.timedOut ? "timeout" : res.exitCode;
 
 			return {
@@ -198,6 +203,7 @@ export function createVerificationGate(
 				],
 			};
 		} catch (err) {
+			options.onCheck?.(false);
 			if (retryCount >= maxRetries) {
 				options.onOutcome?.(false);
 				return { action: "end" };

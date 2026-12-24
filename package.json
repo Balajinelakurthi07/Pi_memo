@@ -1,7 +1,7 @@
 {
   "name": "pi_memo",
   "version": "1.0.0",
-  "description": "Pi-Memo: A minimal coding agent harness with loop detection, verification gates, two-stage compaction, and episodic rule distillation.",
+  "description": "A TypeScript coding agent that checks whether learned npm instructions still match the repository.",
   "main": "dist/index.js",
   "bin": {
     "pi-memo": "./dist/cli.js"
@@ -9,13 +9,21 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "web/dist",
+    "docs"
   ],
   "scripts": {
     "build": "tsc",
-    "prepublishOnly": "npm run build && npm test",
+    "prepublishOnly": "npm test && npm --prefix web run build",
     "bench:all": "npx tsx eval/run-all-benchmarks.ts",
-    "test": "npx tsc --noEmit && npx tsx eval/architecture-upgrades-test.ts && npx tsx eval/rate-limiter-test.ts && npx tsx eval/phase2-verify.ts && npx tsx eval/phase3-verify.ts && npx tsx eval/phase4-ablation.ts"
+    "test": "npm run build && node eval/script-check-test.mjs && node eval/evidence.mjs && node eval/markdown-test.mjs && node eval/check-tool-test.mjs && node eval/utility.mjs && node eval/empty-test.mjs && tsx eval/architecture-upgrades-test.ts && tsx eval/rate-limiter-test.ts && tsx eval/phase2-verify.ts && tsx eval/phase3-verify.ts && tsx eval/phase4-ablation.ts",
+    "demo": "npm run build && node eval/evidence.mjs && node eval/empty-test.mjs",
+    "replay": "npm run build && node eval/paired.mjs --replay --large && node eval/paired.mjs --replay --small && node eval/report.mjs",
+    "bench:paired": "node eval/paired.mjs",
+    "bench:workflow": "node eval/workflows.mjs",
+    "bench:report": "node eval/report.mjs",
+    "demo:html": "npm --prefix web run build && node web/export.mjs"
   },
   "keywords": [
     "agent",
@@ -30,10 +38,12 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   },
   "dependencies": {
     "@mariozechner/pi-ai": "^0.73.1",
+    "acorn": "^8.19.0",
     "harbor": "^0.3.0",
     "zod": "^4.6.7"
   }
