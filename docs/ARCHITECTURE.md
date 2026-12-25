@@ -78,7 +78,7 @@ flowchart TD
 sequenceDiagram
     actor User
     participant Harness as createHarness (src/core/harness.ts)
-    participant Loop as runLoop (src/core/agent-loop.ts)
+    participant Runner as runLoop (src/core/agent-loop.ts)
     participant Retriever as createRuleRetriever (src/memory/retriever.ts)
     participant LLM as Provider StreamFn (src/providers/)
     participant LD as createLoopDetector (src/guards/loop-detector.ts)
@@ -88,60 +88,60 @@ sequenceDiagram
     participant VG as createVerificationGate (src/guards/verification-gate.ts)
 
     User->>Harness: run(promptText)
-    Harness->>Loop: agentLoop([UserMessage], context, loopConfig)
+    Harness->>Runner: agentLoop([UserMessage], context, loopConfig)
 
-    Note over Loop,Retriever: Step 1: Turn 1 Proactive Rule Injection
-    Loop->>Retriever: prepareRequest({ context, model, thinkingLevel })
+    Note over Runner,Retriever: Step 1: Turn 1 Proactive Rule Injection
+    Runner->>Retriever: prepareRequest({ context, model, thinkingLevel })
     Retriever->>Retriever: inspectEvidence per rule, then selectTopRules(repoStack, taskPrompt)
-    Retriever-->>Loop: systemPrompt + Learned Workspace Rules
+    Retriever-->>Runner: systemPrompt + Learned Workspace Rules
 
-    Note over Loop,LLM: Step 2: LLM Boundary Call
-    Loop->>LLM: streamAssistantResponse(activeContext, activeConfig)
-    LLM-->>Loop: AssistantMessage (text + ToolCalls)
+    Note over Runner,LLM: Step 2: LLM Boundary Call
+    Runner->>LLM: streamAssistantResponse(activeContext, activeConfig)
+    LLM-->>Runner: AssistantMessage (text + ToolCalls)
 
-    Note over Loop,ES: Step 3: Guarded Tool Execution
-    Loop->>LD: beforeToolCall({ toolCall, args })
+    Note over Runner,ES: Step 3: Guarded Tool Execution
+    Runner->>LD: beforeToolCall({ toolCall, args })
     alt Redundant read at least 3 or identical repeat at least maxRepeats
-        LD-->>Loop: { block: true, reason }
+        LD-->>Runner: { block: true, reason }
     else Allowed
-        LD-->>Loop: undefined
-        Loop->>Sandbox: readFile / writeFile / exec(cmd)
-        Sandbox-->>Loop: ToolResultMessage (stdout/stderr, isError)
-        Loop->>LD: afterToolCall({ toolCall, isError })
+        LD-->>Runner: undefined
+        Runner->>Sandbox: readFile / writeFile / exec(cmd)
+        Sandbox-->>Runner: ToolResultMessage (stdout/stderr, isError)
+        Runner->>LD: afterToolCall({ toolCall, isError })
         Note over LD: Resets readStateByPath and recentCalls on successful edit/write
-        Loop->>ES: afterToolCall({ toolCall, args, result, isError })
+        Runner->>ES: afterToolCall({ toolCall, args, result, isError })
         Note over ES: Records failure to recovery transitions
     end
 
-    Note over Loop,Compactor: Step 4: Turn 2+ Compaction and Reactive Retrieval
-    Loop->>Compactor: prepareNextTurn(lastTurn)
+    Note over Runner,Compactor: Step 4: Turn 2+ Compaction and Reactive Retrieval
+    Runner->>Compactor: prepareNextTurn(lastTurn)
     alt tokensBefore below 60% contextBudget
-        Compactor-->>Loop: { compaction: { didCompact: false } }
+        Compactor-->>Runner: { compaction: { didCompact: false } }
     else tokensBefore at least 60% contextBudget
         Compactor->>Compactor: elideStaleToolOutputs (protects last 4 turns)
         opt Cooldown at least 5 turns AND over 80% budget AND Stage 1 over 70%
             Compactor->>LLM: runStructuredHandoff (CompactionStateSchema)
         end
-        Compactor-->>Loop: updated context + { didCompact: true }
+        Compactor-->>Runner: updated context + { didCompact: true }
     end
 
     opt Next turn after isError toolResult
-        Loop->>Retriever: prepareRequest(req)
+        Runner->>Retriever: prepareRequest(req)
         Retriever->>Retriever: selectReactiveRules(stderr, injectedRuleIds)
     end
 
-    Note over Loop,VG: Step 5: Completion and Verification Gate
-    Loop->>VG: finishTurn(lastTurn)
+    Note over Runner,VG: Step 5: Completion and Verification Gate
+    Runner->>VG: finishTurn(lastTurn)
     alt stopReason === "error"
-        VG-->>Loop: { action: "end" } (outcome = failure)
+        VG-->>Runner: { action: "end" } (outcome = failure)
     else Trailing isError or unexecuted intent (e.g. ends with ":")
-        VG-->>Loop: { action: "continue", messages: [retry prompt] }
+        VG-->>Runner: { action: "continue", messages: [retry prompt] }
     else verifyCmd configured / auto-detected
         VG->>Sandbox: exec(verifyCmd)
         alt exitCode !== 0
-            VG-->>Loop: { action: "continue", messages: [failure tail] }
+            VG-->>Runner: { action: "continue", messages: [failure tail] }
         else exitCode === 0
-            VG-->>Loop: { action: "end" } (outcome = success)
+            VG-->>Runner: { action: "end" } (outcome = success)
         end
     end
 
