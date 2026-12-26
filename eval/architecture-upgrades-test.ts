@@ -168,7 +168,7 @@ async function testMemoryClusteringAndReactiveRetrieval() {
 		const retriever = createRuleRetriever({
 			rootDir: tmpDir,
 			repoStack: ["node"],
-			taskPrompt: "Fix the failing test",
+			taskPrompt: "Fix the failing build test",
 			topK: 3,
 		});
 
@@ -177,7 +177,7 @@ async function testMemoryClusteringAndReactiveRetrieval() {
 			messages: [],
 		};
 
-		// Turn 1: proactive retrieval injects R-01 (matches node stack)
+		// Turn 1: proactive retrieval injects R-01 (matches build keyword)
 		const turn1 = await retriever(
 			{ context: baseContext, model: { provider: "ollama", id: "qwen2.5:7b" }, thinkingLevel: "off" },
 		);

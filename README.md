@@ -95,9 +95,13 @@ flowchart LR
 ```
 
 1. **Capture.** After a failed tool, the next successful non-read tool becomes a possible recovery. For a supported npm command, Pi-Memo saves fingerprints at that moment. A successful transition alone does not prove causality.
+   The failure must occur inside the harness session. An external repro followed
+   by an immediate successful edit produces no failure-to-recovery transition;
+   run the failing check through the agent before editing when collecting
+   learning evidence.
 2. **Learn.** In full mode, the CLI’s distiller groups recurring errors from distinct successful, verified episodes. It validates model output with Zod. Supported npm advice needs matching historical evidence from at least two episodes. CLI `distill` now generates drafts in `candidates.md`. Studio approval activates a rule. The low-level distiller retains its direct-write option for legacy experiments.
 3. **Recheck.** Before each request, compare the relevant root scripts, nested npm run calls, implicit pre/post hooks and direct Node JavaScript entry files. Using Acorn, Pi-Memo can ignore comment changes that preserve the parsed tree. Missing pytest targets under tests/, test/ and testing/ also block reuse. The session records the decision. Withheld advice stays on disk.
-4. **Retrieve and compact.** Rank eligible rules using stack, keywords, confidence and recent tool errors. The compactor trims stale reads and long output at 60% of budget, then can create a structured handoff above 80%. Compaction controls the current conversation. Rules carry reviewed experience into a new one.
+4. **Retrieve and compact.** Include up to three eligible rules per request. File scopes take priority, followed by error keywords and task keywords. Stack alone never activates advice. The compactor trims stale reads and long output at 60% of budget, then can create a structured handoff above 80%. Compaction controls the current conversation. Rules carry reviewed experience into a new one.
 5. **Verify.** The default gate checks the configured or detected command’s exit status. A completed run can be unverified. With `--require-tests`, a recognizable passing Node TAP or pytest summary is required. This is a text check on a trusted runner. It cannot establish test quality or detect all misleading output.
 
 See [architecture and module map](docs/ARCHITECTURE.md) and [experiments, limitations and related work](docs/EVALUATION.md).
@@ -123,6 +127,17 @@ node dist/cli.js chat --dir "$repo" --provider ollama --model qwen3.5:9b --id SE
 
 Use the eight-character ID from history. Each follow-up links to its parent. Resuming reconstructs the conversation without rolling files back. Use `/new` to start fresh or `/exit` to stop. Find chats under `.pi-memo/sessions/<timestamp>-<id>.jsonl`, recovery summaries in `.pi-memo/episodes.jsonl`, and reviewed advice in `.pi-memo/rules.md`.
 
+### Scope an approved rule to a directory
+
+Add this line beneath the triggers in the relevant rule in `.pi-memo/rules.md` (Node 22.5+).
+
+```markdown
+- **Paths:** src/payments/**, src/refunds/**
+```
+
+Use comma-separated repository-relative globs. Only include both directories if the advice applies to both. A successful `read` activates matches for the next request. A new batch of reads replaces the previous paths. A direct `edit` or `write` targeting eligible scoped advice can pause for another model turn to show it first. Shell writes bypass this check. The harness rechecks repository evidence and retirement status on each request. Unscoped rules use keywords. The three-rule limit counts entries, not tokens.
+
+
 For a Node project with node:test tests, try the fixed check tool.
 
 ```sh
@@ -143,3 +158,19 @@ npm run replay
 Replay checks recorded prompts and re-executes allow-listed fixture scripts for two local models, then re-scores saved workflow edits. The paired experiment used 30 synthetic tasks per model. With unconditional memory Qwen 9B selected a correct command in 27 cases, versus 30 with dependency checks. Qwen 4B scored 26 and 29. The more demanding file-editing experiment showed no final correctness advantage from memory. These are small diagnostic studies. See [raw results](eval/artifacts) and [methods](docs/EVALUATION.md).
 
 A matching fingerprint cannot detect every change in behavior. Configuration, imported modules, environment, external services, dynamically built commands and workspace resolution remain blind spots. A behavior-preserving refactor can also cause a false alarm. Unpinned older rules receive limited checks. Review the evidence before approving or re-saving advice.
+
+### Evaluate a generated rule on vercel/ms
+
+Run `npm run bench:ms` with Node 22.5+, Git, tar and local Ollama serving `qwen3.5:9b`. The benchmark clones the pinned repository if needed, installs its isolated test dependencies and writes results under a fresh `dist/ms-run-*` directory. [Recorded run and cost accounting](eval/ms/README.md) · [Results](eval/artifacts/ms-cost.json)
+
+Studio suggests an exact file or common directory for drafts supported by recorded recovery edits. Review or clear the scope at approval. Distillation still scans the local episode file. It caches validated model output per input, model and prompt under `.pi-memo/draft-cache/`, rechecks repository evidence and records usage in `.pi-memo/learning.jsonl`. The Rules tab shows recorded distillation tokens and cache hits.
+
+### Distinct issues in public repositories
+
+The [real repository transfer study](eval/real-repos/README.md) replays published
+`date-fns`, `validator.js`, and `vercel/ms` histories. It trains on earlier
+repairs and compares fresh held-out issue runs with and without a reviewed
+rule. The [results](eval/real-repos/results.md) show rule delivery, independent
+checks, provider-reported tokens, and learning plus evaluation costs. Failed
+assisted runs remain in the report so a harmful rule is withheld rather than
+counted as a token saving.

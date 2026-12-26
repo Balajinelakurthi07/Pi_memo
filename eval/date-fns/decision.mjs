@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import {resolve} from 'node:path';
+import {evaluateRule} from '../../dist/memory/evaluation.js';
+const study=resolve(process.argv[2]??'dist/date-fns-transfer-YaQCYM');
+const rows=JSON.parse(fs.readFileSync(study+'/results.json','utf8'));
+const hidden=JSON.parse(fs.readFileSync(study+'/hidden-results.json','utf8'));
+const runs=Object.fromEntries(rows.filter(row=>row.issue===4665).map(row=>[row.arm,row]));
+const checks=Object.fromEntries(hidden.map(row=>[row.arm,row.failed===0]));
+const learning=rows.filter(row=>row.arm==='train').reduce((sum,row)=>sum+row.tokens,0)+fs.readFileSync(study+'/work/.pi-memo/learning.jsonl','utf8').trim().split('\n').map(JSON.parse).reduce((sum,row)=>sum+(row.tokens??0),0);
+const trial=arm=>({tokens:runs[arm].tokens,passed:runs[arm].after.exitCode===0&&checks[arm],injected:runs[arm].events.some(event=>event.type==='rule_injected')});
+const decision=evaluateRule([{off:trial('off'),on:trial('on')}],learning,true);
+fs.writeFileSync(study+'/rule-v1-decision.json',JSON.stringify(decision,null,2));
+fs.writeFileSync(resolve('eval/artifacts/date-fns-rule-v1-decision.json'),JSON.stringify(decision,null,2));
+console.log(JSON.stringify(decision,null,2));

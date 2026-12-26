@@ -1,0 +1,12 @@
+{
+  "decision": "withhold",
+  "reviewed": true,
+  "pairs": 1,
+  "baseline": 29714,
+  "assisted": 30866,
+  "learningTokens": 42400,
+  "evaluation": 60580,
+  "investment": 102980,
+  "savingsPerReuse": null,
+  "breakEven": null
+}

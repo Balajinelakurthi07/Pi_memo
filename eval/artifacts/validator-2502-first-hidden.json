@@ -1,0 +1,64 @@
+[
+  {
+    "arm": "off",
+    "passed": 2,
+    "failed": 2,
+    "cases": [
+      {
+        "number": "+96871212121",
+        "expected": true,
+        "passed": false,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96871212121\",\"expected\":true,\"valid\":false}"
+      },
+      {
+        "number": "+96891212121",
+        "expected": true,
+        "passed": false,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96891212121\",\"expected\":true,\"valid\":false}"
+      },
+      {
+        "number": "+96870123456",
+        "expected": false,
+        "passed": true,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96870123456\",\"expected\":false,\"valid\":false}"
+      },
+      {
+        "number": "+96861234567",
+        "expected": false,
+        "passed": true,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96861234567\",\"expected\":false,\"valid\":false}"
+      }
+    ]
+  },
+  {
+    "arm": "on",
+    "passed": 3,
+    "failed": 1,
+    "cases": [
+      {
+        "number": "+96871212121",
+        "expected": true,
+        "passed": true,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96871212121\",\"expected\":true,\"valid\":true}"
+      },
+      {
+        "number": "+96891212121",
+        "expected": true,
+        "passed": true,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96891212121\",\"expected\":true,\"valid\":true}"
+      },
+      {
+        "number": "+96870123456",
+        "expected": false,
+        "passed": false,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96870123456\",\"expected\":false,\"valid\":true}"
+      },
+      {
+        "number": "+96861234567",
+        "expected": false,
+        "passed": true,
+        "stdout": "{\"locale\":\"ar-OM\",\"number\":\"+96861234567\",\"expected\":false,\"valid\":false}"
+      }
+    ]
+  }
+]

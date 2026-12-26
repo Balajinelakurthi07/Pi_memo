@@ -86,9 +86,14 @@ export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 				if (!c.withheld && Object.keys(c.snapshot).length)
 					evidence = { prescription: args.command, scriptSnapshot: c.snapshot, fileSnapshot: c.files };
 			}
+			const workspace = options.workspace ?? options.rootDir;
+			const recoveryPath = ["edit", "write"].includes(toolCall.name) && typeof args.path === "string"
+				? path.relative(workspace, path.resolve(workspace, args.path)).split(path.sep).join("/")
+				: undefined;
 			const recoveryAction = `${toolCall.name}(${JSON.stringify(args)})`;
 			transitions.push({
 				...pendingFailure,
+				recoveryPath,
 				recoveryAction,
 				evidence,
 				resolved: true,

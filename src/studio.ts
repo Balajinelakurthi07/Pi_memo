@@ -11,6 +11,25 @@ import { parseRulesMarkdown } from "./memory/retriever.js";
 import { distillRulesFromEpisodes, renderRulesMarkdown } from "./memory/pattern-distiller.js";
 import { getProvider } from "./providers/registry.js";
 
+async function learningUsage(memo: string) {
+	const usage = { tokens: 0, cached: 0, unknown: 0 };
+	const log = await readFile(join(memo, "learning.jsonl"), "utf8").catch(error => {
+		if (error.code === "ENOENT") return "";
+		throw error;
+	});
+	for (const line of log.split("\n").filter(Boolean)) {
+		try {
+			const row = JSON.parse(line);
+			if (row.cached) usage.cached++;
+			else if (Number.isSafeInteger(row.tokens)) usage.tokens += row.tokens;
+			else usage.unknown++;
+		} catch {
+			usage.unknown++;
+		}
+	}
+	return usage;
+}
+
 export async function consolidate(config: HarnessConfig) {
 	const provider = getProvider(config.provider);
 	return distillRulesFromEpisodes({
@@ -94,6 +113,7 @@ export function serve(config: HarnessConfig, auto: boolean) {
 					model: config.model,
 					sandbox: config.sandbox,
 					auto,
+					learning: await learningUsage(memo),
 					diff,
 					sessions: await readSessionHistory(root, 100),
 					rules: await Promise.all(
@@ -141,6 +161,12 @@ export function serve(config: HarnessConfig, auto: boolean) {
 				if (url === "/approve") {
 					const draft = (await readRules("candidates.md")).find((r) => r.id === id);
 					if (!draft) throw Error("Draft unavailable");
+					if (typeof text === "string") {
+						if (/[\r\n]/.test(text)) throw Error("Use one line of comma-separated paths.");
+						const paths = text.split(",").map(p => p.trim()).filter(Boolean);
+						if (paths.some(p => p.startsWith("/") || p.split("/").includes(".."))) throw Error("Use repository-relative paths.");
+						draft.paths = paths.length ? paths : undefined;
+					}
 					if (rules.some((r) => r.prescription === draft.prescription)) throw Error("Already active");
 					const scripts = await readScripts(root);
 					const check = await inspectEvidence(root, draft, scripts);

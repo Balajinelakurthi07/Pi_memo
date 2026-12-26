@@ -1,0 +1,10 @@
+import { pathToFileURL } from 'node:url';
+const [root, locale, number, expectedRaw = 'true'] = process.argv.slice(2);
+if (!root || !locale || !number) throw Error('Usage: probe.mjs <root> <locale> <number>');
+const module = await import(pathToFileURL(root + '/src/lib/isMobilePhone.js'));
+const validator = [module.default, module.default?.default, module.default?.default?.default].find(value => typeof value === 'function');
+if (!validator) throw Error('Could not load isMobilePhone from source');
+const valid = validator(number, locale);
+const expected = expectedRaw === 'true';
+console.log(JSON.stringify({locale, number, expected, valid}));
+if (valid !== expected) process.exitCode = 1;

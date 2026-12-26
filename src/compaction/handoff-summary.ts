@@ -10,6 +10,7 @@ export interface CompactionState {
 }
 
 export interface HandoffOptions {
+	onUsage?: (usage: AssistantMessage["usage"]) => void;
 	contextBudget: number;     // e.g. 32_000 (or 2_500 in checkpoint evals)
 	triggerRatio?: number;     // Default: 0.65
 	keepRecentTurns?: number;  // Default: 4
@@ -130,6 +131,7 @@ export async function runStructuredHandoff(
 			},
 		);
 		const assistantReply: AssistantMessage = await stream.result();
+		if (assistantReply.usage) options.onUsage?.(assistantReply.usage);
 		const rawReplyText = assistantReply.content
 			.filter((b) => b.type === "text")
 			.map((b) => b.text)

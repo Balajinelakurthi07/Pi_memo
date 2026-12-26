@@ -17,7 +17,8 @@ import type {
 import { createLoopDetector } from "../guards/loop-detector.js";
 import { createVerificationGate } from "../guards/verification-gate.js";
 import { createEpisodeRecorder } from "../memory/episode-store.js";
-import { createRuleRetriever } from "../memory/retriever.js";
+import type { DistilledRule } from "../memory/types.js";
+import { createRuleRetriever, matchesScope } from "../memory/retriever.js";
 import { loadConversation, saveSessionTranscript, type SessionExtraEvent } from "../memory/session-store.js";
 import { getProvider } from "../providers/registry.js";
 import { DockerSandbox, LocalSandbox, type Sandbox } from "../sandbox/index.js";
@@ -205,6 +206,11 @@ export function createHarness(config: HarnessConfig): {
 			fastModel: { provider: config.provider, id: config.model },
 			apiKey: resolvedApiKey,
 			streamFn: compactorStreamFn,
+			onUsage: (usage) => {
+				metrics.inputTokens += usage.input;
+				metrics.outputTokens += usage.output;
+				metrics.totalTokens += usage.totalTokens;
+			},
 		});
 		const episodeRecorder = createEpisodeRecorder({
 			workspace: rootDir,
@@ -213,7 +219,27 @@ export function createHarness(config: HarnessConfig): {
 		});
 		const checkSignatures = new Map<string, string>();
 		const exposures = new Map<string, string>();
+		let activePaths: string[] = [];
+		const opened = new Set<string>();
+		const deferred = new Set<string>();
+		let eligible: DistilledRule[] = [];
+		let delivered: DistilledRule[] = [];
+		function relativeFile(value: string) {
+			const file = path.relative(rootDir, path.resolve(rootDir, value));
+			if (file === ".." || file.startsWith(".." + path.sep) || path.isAbsolute(file)) return "";
+			return file.split(path.sep).join("/");
+		}
 		const ruleRetriever = createRuleRetriever({
+			activePaths: () => {
+				if (deferred.size || opened.size) activePaths = [...deferred, ...opened];
+				deferred.clear();
+				opened.clear();
+				return activePaths;
+			},
+			onSelection: (available, selected) => {
+				eligible = available;
+				delivered = selected;
+			},
 			onExposure: (dir, id) => exposures.set(dir, id),
 			workspace: rootDir,
 			onCheck: (event) => {
@@ -285,6 +311,17 @@ export function createHarness(config: HarnessConfig): {
 						reason: `Max turns (${maxTurns}) reached.`,
 					};
 				}
+				if (useMemory && ["edit", "write"].includes(input.toolCall.name) && typeof input.args.path === "string") {
+					const file = relativeFile(input.args.path);
+					const applies = (rule: DistilledRule) => matchesScope(rule, file);
+					const relevant = eligible.filter(applies)
+						.sort((a, b) => b.confidence - a.confidence)
+						.slice(0, 3);
+					if (file && relevant.some((rule) => !delivered.includes(rule))) {
+						deferred.add(file);
+						return { block: true, reason: "Review the scoped guidance in the next request before retrying this change." };
+					}
+				}
 				if (useGuards) {
 					const res = await loopDetector.beforeToolCall(input, toolSignal);
 					if (res?.block) {
@@ -302,6 +339,10 @@ export function createHarness(config: HarnessConfig): {
 			afterToolCall:
 				useGuards || (useMemory && !config.freezeMemory)
 					? async (input, toolSignal) => {
+							if (useMemory && !input.isError && input.toolCall.name === "read" && typeof input.args.path === "string") {
+								const file = relativeFile(input.args.path);
+								if (file) opened.add(file);
+							}
 							if (useGuards) {
 								await loopDetector.afterToolCall(input, toolSignal);
 							}

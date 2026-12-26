@@ -1,0 +1,48 @@
+diff --git a/pkgs/core/src/locale/fr/_lib/match/index.ts b/pkgs/core/src/locale/fr/_lib/match/index.ts
+index f0066ed..8212ec5 100644
+--- a/pkgs/core/src/locale/fr/_lib/match/index.ts
++++ b/pkgs/core/src/locale/fr/_lib/match/index.ts
+@@ -7,8 +7,8 @@ const matchOrdinalNumberPattern = /^(\d+)(ième|ère|ème|er|e)?/i;
+ const parseOrdinalNumberPattern = /\d+/i;
+ 
+ const matchEraPatterns = {
+-  narrow: /^(av\.J\.C|ap\.J\.C|ap\.J\.-C)/i,
+-  abbreviated: /^(av\.J\.-C|av\.J-C|apr\.J\.-C|apr\.J-C|ap\.J-C)/i,
++  narrow: /^(av\.J\.C|av\. ?J\.-C|ap\.J\.C|ap\. ?J\.-C)/i,
++  abbreviated: /^(av\. ?J\.-C|av\.J-C|apr\.J\.-C|apr\.J-C|ap\. ?J\.-C|ap\.J-C)/i,
+   wide: /^(avant Jésus-Christ|après Jésus-Christ)/i,
+ };
+ const parseEraPatterns = {
+diff --git a/pkgs/core/src/locale/fr/test.ts b/pkgs/core/src/locale/fr/test.ts
+index fa8686b..9504bb3 100644
+--- a/pkgs/core/src/locale/fr/test.ts
++++ b/pkgs/core/src/locale/fr/test.ts
+@@ -1,8 +1,28 @@
+ import { describe, expect, it } from "vitest";
++import { parse } from "../../parse/index.ts";
+ import { format } from "../../format/index.ts";
+ import { fr } from "./index.ts";
+ 
+ describe("fr locale", () => {
++  it("parses its own abbreviated era labels (#4665)", () => {
++    for (const date of [new Date(-43, 0, 15), new Date(2024, 0, 15)]) {
++      for (const width of ["G", "GG", "GGG"]) {
++        const pattern = `yyyy-MM-dd ${width}`;
++        const formatted = format(date, pattern, { locale: fr });
++        const parsed = parse(formatted, pattern, new Date(2000, 0, 1), { locale: fr });
++        expect(Number.isNaN(+parsed)).toBe(false);
++        expect(format(parsed, pattern, { locale: fr })).toBe(formatted);
++      }
++    }
++  });
++
++  it("preserves older accepted French era spellings", () => {
++    for (const label of ["ap.J-C", "apr.J-C", "av.J-C"]) {
++      const parsed = parse(`2024-01-15 ${label}`, "yyyy-MM-dd GGG", new Date(2000, 0, 1), { locale: fr });
++      expect(Number.isNaN(+parsed)).toBe(false);
++    }
++  });
++
+   describe("format edge case with day ordinal and long month format", () => {
+     // see https://github.com/date-fns/date-fns/issues/1391
+ 

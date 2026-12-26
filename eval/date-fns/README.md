@@ -1,0 +1,5 @@
+# Rule transfer across published date-fns issues
+
+From the Pi-Memo root, build with `npm run build` and start local Ollama with `qwen3.5:9b` available. Clone date-fns under `dist/date-fns-lab` and check out `a9739fb3e5384a810e90d7376446f6d84ecc5029`. Run `node --import tsx eval/date-fns/probe.ts` to reproduce the five invalid round trips. The probe exits 1 on the buggy revision.
+
+Run `node eval/date-fns/run.mjs` to create an isolated study. Japanese and Welsh are training tasks. French, Icelandic, and Brazilian Portuguese are separate published bugs with separate matchers. The runner keeps successful training patches in place, resets each held-out matcher between its two arms, and alternates the order. Candidate generation requires two verified recoveries. Human review is represented by the explicitly authored general rule in the runner. Both arms get the same task, tool access and check. Checks cover the published sample and the successful training examples. They are targeted tests and do not provide full upstream-suite coverage.

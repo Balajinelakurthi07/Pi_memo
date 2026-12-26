@@ -15,6 +15,7 @@ type Rule = {
   };
   id: string;
   draft: boolean;
+  paths?: string[];
   diagnosis: string;
   prescription: string;
   missing: string[];
@@ -31,6 +32,7 @@ type State = {
   model: string;
   sandbox: string;
   auto: boolean;
+  learning: { tokens: number; cached: number; unknown: number };
   sessions: Run[];
   rules: Rule[];
   diff: string;
@@ -184,6 +186,10 @@ export function Studio() {
                 Automatic drafts {state.auto ? "on" : "off"} · Only approved rules are eligible for retrieval.
                 Changed scripts and tracked JavaScript files can block injection.
               </p>
+              <p className="font-mono text-sm">
+                {state.learning.tokens.toLocaleString()} recorded distillation tokens · {state.learning.cached} cached drafts
+                {state.learning.unknown > 0 && ` · ${state.learning.unknown} missing usage records`}
+              </p>
               <button className="pill" onClick={() => action("draft")}>
                 Generate drafts from episodes
               </button>
@@ -197,6 +203,11 @@ export function Studio() {
                   </p>
                   <strong>{r.prescription}</strong>
                   <p>{r.diagnosis}</p>
+                  {r.paths?.length && (
+                    <p className="font-mono text-sm">
+                      {r.draft ? "Suggested scope" : "Scope"} · {r.paths.join(", ")}
+                    </p>
+                  )}
                   {r.utility && (
                     <div className="rounded-xl bg-[#f1f5eb] p-4 space-y-3">
                       <div className="flex flex-wrap justify-between gap-2 items-center">
@@ -310,7 +321,13 @@ export function Studio() {
                     <button
                       className="pill"
                       disabled={r.withheld}
-                      onClick={() => action("approve", { id: r.id })}
+                      onClick={() => {
+                        const text = window.prompt(
+                          "Review file scope. Use comma-separated paths or leave blank for keyword matching.",
+                          r.paths?.join(", ") ?? "",
+                        );
+                        if (text !== null) void action("approve", { id: r.id, text });
+                      }}
                     >
                       Approve
                     </button>

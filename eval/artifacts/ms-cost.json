@@ -1,0 +1,137 @@
+{
+  "repository": "vercel/ms",
+  "revision": "fe0bae301a6c41f68a01595658a4f4f0dcba0e84",
+  "model": "qwen3.5:9b",
+  "rule": "# Pi-Memo Learned Rules\n\n## Rule R-01 (confidence: 0.95 | stack: node | sources: ep_1798286346045_1,ep_1798286364228_2)\n- **Triggers:** duration, parsing, regex, index.js, fractional\n- **Paths:** index.js\n- **Diagnosis:** The regex pattern in index.js incorrectly requires a digit before the decimal point for fractional durations (e.g., '10.5h'), causing validation to fail when the input is a negative duration with a fractional part like '-10.5h' where the integer part is effectively zero or handled differently by the parser logic expecting a specific digit sequence.\n- **Rule:** Update the regex pattern in index.js to allow zero or more digits before the decimal point by changing 'd?' to 'd*' in the fractional component group, specifically modifying the capture group from '(?:d+)?-?d?.?d+' to '(?:d+)?-?d*.?d+'.\n",
+  "learning": [
+    {
+      "key": "212d97c9e8d9364844ca73441be098275022bf73526428df7f389d3f05a7c4b7",
+      "provider": "ollama",
+      "model": "qwen3.5:9b",
+      "timestamp": 1798286400518,
+      "tokens": 619
+    },
+    {
+      "key": "212d97c9e8d9364844ca73441be098275022bf73526428df7f389d3f05a7c4b7",
+      "provider": "ollama",
+      "model": "qwen3.5:9b",
+      "timestamp": 1798286400529,
+      "cached": true,
+      "tokens": 0
+    }
+  ],
+  "sessions": [
+    {
+      "id": "coached1",
+      "input": "-10.5h",
+      "tokens": 4777,
+      "turns": 5,
+      "verification": "verified",
+      "upstream": 47,
+      "additional": 80,
+      "injected": false,
+      "beforeEdit": false,
+      "passed": true
+    },
+    {
+      "id": "coached2",
+      "input": "-12.25m",
+      "tokens": 4764,
+      "turns": 5,
+      "verification": "verified",
+      "upstream": 47,
+      "additional": 80,
+      "injected": false,
+      "beforeEdit": false,
+      "passed": true
+    },
+    {
+      "id": "off",
+      "input": "-123.75s",
+      "tokens": 18101,
+      "turns": 9,
+      "verification": "unverified",
+      "upstream": 47,
+      "additional": 80,
+      "injected": false,
+      "beforeEdit": false,
+      "passed": true
+    },
+    {
+      "id": "on",
+      "input": "-123.75s",
+      "tokens": 4190,
+      "turns": 4,
+      "verification": "verified",
+      "upstream": 47,
+      "additional": 80,
+      "injected": true,
+      "beforeEdit": true,
+      "passed": true
+    },
+    {
+      "id": "on2",
+      "input": "-42.25m",
+      "tokens": 4190,
+      "turns": 4,
+      "verification": "verified",
+      "upstream": 47,
+      "additional": 80,
+      "injected": true,
+      "beforeEdit": true,
+      "passed": true
+    },
+    {
+      "id": "off2",
+      "input": "-42.25m",
+      "tokens": 13655,
+      "turns": 9,
+      "verification": "unverified",
+      "upstream": 42,
+      "additional": 50,
+      "injected": false,
+      "beforeEdit": false,
+      "passed": false
+    }
+  ],
+  "probes": [
+    {
+      "file": "index.js",
+      "expected": true,
+      "injected": true
+    },
+    {
+      "file": "tests.js",
+      "expected": false,
+      "injected": false
+    },
+    {
+      "file": "package.json",
+      "expected": false,
+      "injected": false
+    },
+    {
+      "file": "readme.md",
+      "expected": false,
+      "injected": false
+    },
+    {
+      "file": "",
+      "expected": false,
+      "injected": false
+    }
+  ],
+  "correctProbes": 5,
+  "grossTokenDifference": 23376,
+  "netVsBaselineOnly": -18540,
+  "decision": "review",
+  "reviewed": false,
+  "pairs": 2,
+  "baseline": 31756,
+  "assisted": 8380,
+  "learningTokens": 10160,
+  "evaluation": 40136,
+  "investment": 50296,
+  "savingsPerReuse": null,
+  "breakEven": null
+}

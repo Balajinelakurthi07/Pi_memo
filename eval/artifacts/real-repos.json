@@ -1,0 +1,129 @@
+{
+  "model": "ollama/qwen3.5:9b",
+  "summary": [
+    {
+      "repository": "date-fns",
+      "commit": "a9739fb3e5384a810e90d7376446f6d84ecc5029",
+      "study": "/Users/balajinelakurthi/Projects/Pi_memo/dist/date-fns-transfer-YaQCYM",
+      "training": [
+        {
+          "issue": 4675,
+          "url": "https://github.com/date-fns/date-fns/issues/4675"
+        },
+        {
+          "issue": 4674,
+          "url": "https://github.com/date-fns/date-fns/issues/4674"
+        }
+      ],
+      "learningTokens": 42400,
+      "pairs": [
+        {
+          "issue": 4665,
+          "url": "https://github.com/date-fns/date-fns/issues/4665",
+          "without": {
+            "tokens": 29714,
+            "checkPassed": true,
+            "sourceChanged": null,
+            "upstreamSuitePassed": false,
+            "hiddenPassed": true,
+            "verification": "unverified",
+            "ruleInjected": false,
+            "toolCalls": [
+              "read",
+              "read",
+              "edit",
+              "check",
+              "read",
+              "edit",
+              "check"
+            ]
+          },
+          "withMemory": {
+            "tokens": 30866,
+            "checkPassed": false,
+            "sourceChanged": null,
+            "upstreamSuitePassed": false,
+            "hiddenPassed": false,
+            "verification": "unverified",
+            "ruleInjected": true,
+            "toolCalls": [
+              "read",
+              "read",
+              "edit",
+              "check",
+              "edit",
+              "check",
+              "read"
+            ]
+          },
+          "tokenDeltaForPassingPair": null,
+          "breakEvenComparableTasks": null
+        },
+        {
+          "issue": 4592,
+          "url": "https://github.com/date-fns/date-fns/issues/4592",
+          "without": null,
+          "withMemory": null,
+          "tokenDeltaForPassingPair": null,
+          "breakEvenComparableTasks": null
+        },
+        {
+          "issue": 4591,
+          "url": "https://github.com/date-fns/date-fns/issues/4591",
+          "without": null,
+          "withMemory": null,
+          "tokenDeltaForPassingPair": null,
+          "breakEvenComparableTasks": null
+        }
+      ]
+    },
+    {
+      "repository": "validator.js",
+      "commit": "a18d57d9139d2c8952d2f8316a03a6f54b7fa714",
+      "study": "/Users/balajinelakurthi/Projects/Pi_memo/dist/validator-study-PuTBsT",
+      "training": [
+        {
+          "issue": 2514,
+          "url": "https://github.com/validatorjs/validator.js/pull/2514"
+        },
+        {
+          "issue": 2512,
+          "url": "https://github.com/validatorjs/validator.js/pull/2512"
+        }
+      ],
+      "learningTokens": 0,
+      "pairs": [
+        {
+          "issue": 2502,
+          "url": "https://github.com/validatorjs/validator.js/pull/2502",
+          "without": null,
+          "withMemory": null,
+          "tokenDeltaForPassingPair": null,
+          "breakEvenComparableTasks": null
+        }
+      ]
+    },
+    {
+      "repository": "vercel/ms",
+      "commit": "d95e17fd75a93708c8a3daf5bb07bf649cd5931c",
+      "study": "/Users/balajinelakurthi/Projects/Pi_memo/dist/ms-distinct-probe",
+      "training": [
+        {
+          "issue": 111,
+          "url": "https://github.com/vercel/ms/pull/111"
+        }
+      ],
+      "learningTokens": 10160,
+      "pairs": [
+        {
+          "issue": 117,
+          "url": "https://github.com/vercel/ms/pull/117",
+          "without": null,
+          "withMemory": null,
+          "tokenDeltaForPassingPair": null,
+          "breakEvenComparableTasks": null
+        }
+      ]
+    }
+  ]
+}

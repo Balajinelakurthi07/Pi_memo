@@ -17,10 +17,11 @@
     "build": "tsc",
     "prepublishOnly": "npm test && npm --prefix web run build",
     "bench:all": "npx tsx eval/run-all-benchmarks.ts",
-    "test": "npm run build && node eval/script-check-test.mjs && node eval/evidence.mjs && node eval/markdown-test.mjs && node eval/check-tool-test.mjs && node eval/utility.mjs && node eval/empty-test.mjs && tsx eval/architecture-upgrades-test.ts && tsx eval/rate-limiter-test.ts && tsx eval/phase2-verify.ts && tsx eval/phase3-verify.ts && tsx eval/phase4-ablation.ts",
+    "test": "npm run build && node eval/scoped-rules.mjs && node eval/learning-test.mjs && node eval/script-check-test.mjs && node eval/evidence.mjs && node eval/markdown-test.mjs && node eval/check-tool-test.mjs && node eval/utility.mjs && node eval/empty-test.mjs && tsx eval/architecture-upgrades-test.ts && tsx eval/rate-limiter-test.ts && tsx eval/phase2-verify.ts && tsx eval/phase3-verify.ts && tsx eval/phase4-ablation.ts",
     "demo": "npm run build && node eval/evidence.mjs && node eval/empty-test.mjs",
     "replay": "npm run build && node eval/paired.mjs --replay --large && node eval/paired.mjs --replay --small && node eval/report.mjs",
     "bench:paired": "node eval/paired.mjs",
+    "bench:ms": "npm run build && node eval/ms/benchmark.mjs",
     "bench:workflow": "node eval/workflows.mjs",
     "bench:report": "node eval/report.mjs",
     "demo:html": "npm --prefix web run build && node web/export.mjs"

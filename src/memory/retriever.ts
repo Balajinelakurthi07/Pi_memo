@@ -12,7 +12,9 @@ export interface RetrieverOptions {
 	taskPrompt: string;
 	onCheck?: (event: { id: string; status: string; reasons: string[]; withheld: boolean }) => void;
 	onExposure?: (dir: string, id: string) => void;
-	topK?: number; // Default: 3
+	topK?: number; // Maximum three across all triggers
+	activePaths?: () => string[];
+	onSelection?: (eligible: DistilledRule[], selected: DistilledRule[]) => void;
 }
 
 const RULES_HEADER = "## Learned Workspace Rules (Pi-Memo)";
@@ -49,7 +51,11 @@ export function parseRulesMarkdown(markdown: string): DistilledRule[] {
 		const fileSnapshot = fileData ? JSON.parse(fileData[1]) : undefined;
 		if (fileData && (!fileSnapshot || typeof fileSnapshot !== "object" || Array.isArray(fileSnapshot)))
 			throw Error("Invalid file fingerprints");
+		const scope = body.match(/^- \*\*Paths:\*\*([^\r\n]*)/im);
+		const paths = scope?.[1].split(",").map((value) => value.trim()).filter(Boolean);
+		if (scope && !paths?.length) continue;
 		rules.push({
+			...(paths ? { paths } : {}),
 			fileSnapshot,
 			scriptSnapshot,
 			id: current[1].trim(),
@@ -82,6 +88,10 @@ export function parseRulesMarkdown(markdown: string): DistilledRule[] {
 	return rules;
 }
 
+export function matchesScope(rule: DistilledRule, file: string): boolean {
+	return rule.paths?.some((pattern) => path.posix.matchesGlob(file, pattern)) ?? false;
+}
+
 export function selectTopRules(
 	rules: DistilledRule[],
 	repoStack: string[],
@@ -107,10 +117,10 @@ export function selectTopRules(
 				}
 			}
 
-			const rawScore = stackHits * 2 + keywordHits * 1.5 + (stackHits === 0 && keywordHits === 0 ? 0.25 : 0);
+			const rawScore = stackHits * 2 + keywordHits * 1.5;
 			const weightedScore = rawScore * rule.confidence;
 
-			return { rule, weightedScore, hasSignal: stackHits > 0 || keywordHits > 0 };
+			return { rule, weightedScore, hasSignal: keywordHits > 0 };
 		})
 		.filter((item) => item.hasSignal && item.weightedScore > 0)
 		.sort((a, b) => b.weightedScore - a.weightedScore);
@@ -163,7 +173,7 @@ function extractToolErrorText(msg: ToolResultMessage): string {
 export function createRuleRetriever(
 	options: RetrieverOptions,
 ): NonNullable<AgentLoopConfig["prepareRequest"]> {
-	const topK = options.topK ?? 3;
+	const topK = Math.min(3, options.topK ?? 3);
 	return async (req) => {
 		const injectedRules: DistilledRule[] = [];
 		const injectedRuleIds = new Set<string>();
@@ -193,6 +203,7 @@ export function createRuleRetriever(
 
 		function addRules(candidates: DistilledRule[]): void {
 			for (const rule of candidates) {
+				if (injectedRules.length >= topK) return;
 				if (!injectedRuleIds.has(rule.id)) {
 					injectedRuleIds.add(rule.id);
 					injectedRules.push(rule);
@@ -200,11 +211,19 @@ export function createRuleRetriever(
 			}
 		}
 
-		addRules(selectTopRules(allRules, options.repoStack, options.taskPrompt, topK));
-		for (const msg of req.context.messages) {
-			if (msg.role === "toolResult" && msg.isError)
-				addRules(selectReactiveRules(allRules, extractToolErrorText(msg), injectedRuleIds, topK));
+		// Explicit scope is a boundary: text matches cannot reactivate a rule elsewhere.
+		const unscoped = allRules.filter((rule) => !rule.paths);
+		for (const file of options.activePaths?.() ?? []) {
+			addRules(allRules.filter((rule) => matchesScope(rule, file))
+				.sort((a, b) => b.confidence - a.confidence));
 		}
+		for (const msg of [...req.context.messages].reverse()) {
+			if (injectedRules.length >= topK) break;
+			if (msg.role === "toolResult" && msg.isError)
+				addRules(selectReactiveRules(unscoped, extractToolErrorText(msg), injectedRuleIds, topK));
+		}
+		addRules(selectTopRules(unscoped, options.repoStack, options.taskPrompt, topK));
+		options.onSelection?.(allRules, injectedRules);
 
 		if (injectedRules.length === 0) {
 			const idx = req.context.systemPrompt.indexOf("\n\n" + RULES_HEADER);

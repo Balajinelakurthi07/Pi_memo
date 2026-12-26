@@ -1,5 +1,6 @@
 export type RecoveryEvidence = Pick<DistilledRule, "scriptSnapshot" | "fileSnapshot" | "prescription">;
 export interface FailureTransition {
+	recoveryPath?: string;
 	evidence?: RecoveryEvidence;
 	errorSignature: string; // Normalized error key (volatile paths/line numbers stripped)
 	rawSnippet: string; // Short sample of the failure output
@@ -23,7 +24,8 @@ export interface DistilledRule {
 	fileSnapshot?: Record<string, { code: string; raw: string }>;
 	scriptSnapshot?: Record<string, string>;
 	id: string; // e.g. "R-01"
-	triggerStack: string[]; // Stack tags that activate this rule (e.g. ["node", "typescript"])
+	paths?: string[]; // Optional repository-relative globs, assigned during review
+	triggerStack: string[]; // Stack tags that help rank a keyword match (e.g. ["node", "typescript"])
 	triggerKeywords: string[]; // Error/task keywords (e.g. ["dist", "cannot find module"])
 	diagnosis: string; // Root cause ("Why this fails")
 	prescription: string; // Actionable rule ("What to do instead")
