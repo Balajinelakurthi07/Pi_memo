@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ArrowUpRight, Check, Terminal } from "lucide-react";
 import { Journey } from "./components/Journey";
 import { Command, Install } from "./components/Install";
@@ -84,6 +84,13 @@ function Comparison() {
 }
 
 export default function App() {
+  // A direct link can arrive before React mounts the target section.
+  useLayoutEffect(() => {
+    const id = location.hash.slice(1);
+    if (id && !id.startsWith("studio=")) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    }
+  }, []);
   if (location.hash.startsWith("#studio=")) return <Studio />;
   return (
     <div className="release">

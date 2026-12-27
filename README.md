@@ -2,6 +2,8 @@
 
 **Learn from fixes. Catch stale rules.**
 
+[Interactive walkthrough](https://pi-memo-web.onrender.com/) · [Choose your agent](https://pi-memo-web.onrender.com/#install) · [Passing public audits](https://github.com/Balajinelakurthi07/Pi_memo/actions/runs/52129819216)
+
 A coding agent can waste a session rediscovering how to rebuild a project. It can also waste one following instructions for a directory that moved. Pi-Memo helps with both.
 
 - **Learn a rule.** The [coding harness](#run-the-memory-harness) drafts advice from repeated recoveries. You approve it. On later tasks the agent checks whether the rule still fits the checkout before using it.
@@ -129,7 +131,7 @@ Marked tests import a compiled bundle. An edit to TypeScript can leave those tes
 
 ### Integration checks
 
-The standalone CLI, GitHub CLI extension, MCP client and Action entry point agreed on **11 references with 1 missing** in Pyflow and **37 references with 4 missing** in Cog. The MCP client also retrieved R-01 from the Marked parent with the recorded rule restored. [Integration test](adapters/agent/test-public.mjs) · [CI workflow](.github/workflows/public-audits.yml)
+The standalone CLI, GitHub CLI extension, MCP client and [hosted GitHub Action](https://github.com/Balajinelakurthi07/Pi_memo/actions/runs/52129819216) agreed on **11 references with 1 missing** in Pyflow and **37 references with 4 missing** in Cog. The MCP client also retrieved R-01 from the Marked parent with the recorded rule restored. Claude Code installed the plugin from this repository and connected to the MCP server. Codex registration was tested separately. These checks did not use a paid agent session. [Integration test](adapters/agent/test-public.mjs) · [CI workflow](.github/workflows/public-audits.yml)
 
 ### Static instruction audits
 
