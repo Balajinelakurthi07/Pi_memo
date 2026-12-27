@@ -123,7 +123,7 @@
   outline: 3px solid #469a80;
   outline-offset: 3px;
 }
-.release :is(header .wrap, footer .wrap, nav) {
+.release header .wrap, .release footer .wrap, .release nav {
   display: flex;
   align-items: center;
   gap: 30px;
@@ -1159,5 +1159,14 @@
   }
   .release .ticks button {
     padding: 8px 0;
+  }
+}
+@media (max-width: 500px) {
+  .release .stage .toolbar {
+    flex-wrap: nowrap;
+    font-size: 12px;
+  }
+  .release .stage .toolbar button {
+    flex-shrink: 0;
   }
 }
