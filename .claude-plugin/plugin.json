@@ -1,12 +1,12 @@
 {
   "name": "pi-memo",
-  "description": "Audit AGENTS.md, CLAUDE.md, rules.md, and rules.yaml for stale file paths and broken command references.",
+  "description": "Audit AGENTS.md, CLAUDE.md, rules.md, and rules.yaml for stale file paths and rule fingerprints.",
   "version": "1.0.0",
   "author": {
     "name": "Balaji Nelakurthi"
   },
   "repository": "https://github.com/Balajinelakurthi07/Pi_memo",
-  "license": "MIT",
+  "license": "ISC",
   "commands": [
     "./commands/audit-rules.md"
   ]

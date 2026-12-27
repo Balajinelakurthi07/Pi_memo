@@ -10,11 +10,7 @@ html = html.replace(
   /<script type="module" crossorigin src="\/(assets\/[\w.-]+\.js)"><\/script>/,
   (_, src) =>
     '<script type="module" src="data:text/javascript;base64,' +
-    Buffer.from(
-      asset(src)
-        .toString()
-        .replace("/pi-memo.mp4", "data:video/mp4;base64," + asset("pi-memo.mp4").toString("base64")),
-    ).toString("base64") +
+    Buffer.from(asset(src)).toString("base64") +
     '"></script>',
 );
 html = html.replace(

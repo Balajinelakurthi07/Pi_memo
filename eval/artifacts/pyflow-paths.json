@@ -1,0 +1,76 @@
+{
+  "base": "0128cfd98dccabf86b82d37e0ca956e1ed8852ba",
+  "doc": "AGENTS.md",
+  "items": [
+    {
+      "line": 9,
+      "path": "src/pyflow",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 26,
+      "path": "tests/api/test_query_api_regressions.py",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 26,
+      "path": "tests/api",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 27,
+      "path": "tests/cli",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 28,
+      "path": "tests/ifds",
+      "exists": false,
+      "suggestions": [
+        "tests/analysis/ifds",
+        "tests/checker/ifds",
+        "src/pyflow/analysis/ifds"
+      ]
+    },
+    {
+      "line": 28,
+      "path": "tests/cli/test_dataflow.py",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 29,
+      "path": "tests/frontend",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 29,
+      "path": "tests/modules",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 30,
+      "path": "tests/optimization",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 31,
+      "path": "tests/checker",
+      "exists": true,
+      "suggestions": []
+    },
+    {
+      "line": 34,
+      "path": "tests/integration",
+      "exists": true,
+      "suggestions": []
+    }
+  ]
+}

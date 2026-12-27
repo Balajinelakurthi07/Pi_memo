@@ -226,7 +226,7 @@ async function main() {
     breakEvenTasks,
   };
   fs.mkdirSync(resolve("eval/artifacts"), { recursive: true });
-  fs.writeFileSync(resolve("eval/artifacts/marked-empty-code-block.json"), JSON.stringify(report, null, 2), "utf8");
+  fs.writeFileSync(join(studyDir, "results.json"), JSON.stringify(report, null, 2), "utf8");
   console.log(
     `FINAL: armA=${armA.reportedPassed && armA.hiddenPassed ? "PASS" : "FAIL"} ${armA.totalTokens}tok/${armA.turns}t | ` +
       `armB=${armB.reportedPassed && armB.hiddenPassed ? "PASS" : "FAIL"} ${armB.totalTokens}tok/${armB.turns}t (rules=${armB.rulesInjected}) | ` +
@@ -234,7 +234,8 @@ async function main() {
   );
 }
 
-main().catch((err) => {
+export { verifyCommit, exportTree, runReportedTest, runHiddenCheck, HELD_OUT };
+if (process.argv[1] === import.meta.filename) main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

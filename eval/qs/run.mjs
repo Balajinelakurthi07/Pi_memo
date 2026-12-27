@@ -233,7 +233,7 @@ async function main() {
     dest: join(studyDir, "c3-full"),
   });
 
-  // Step 7: Save artifacts & append to eval/real-repos/results.md
+  // Step 7: Save artifacts & append to dist/exploratory-results.md
   const learningTokens = trainC1.totalTokens + trainC2.totalTokens;
   const bothPass =
     armA.reportedPassed && armA.hiddenPassed && armB.reportedPassed && armB.hiddenPassed;
@@ -261,14 +261,9 @@ async function main() {
   const ruleDelivered = armB.rulesInjected > 0 ? "yes" : "no";
   const row = `| ljharb/qs | [${c3.sha.slice(0, 7)}](https://github.com/ljharb/qs/commit/${c3.sha}) | ${armAStr} | ${armBStr} | ${ruleDelivered} | ${tokenDeltaPct} | ${learningTokens} | — |`;
 
-  const resultsPath = resolve("eval/real-repos/results.md");
-  const existing = fs.readFileSync(resultsPath, "utf8");
-  const updated = existing.replace(
-    /(\| vercel\/ms[^\n]*\n)/,
-    `$1${row}\n`,
-  );
-  fs.writeFileSync(resultsPath, updated, "utf8");
-  console.log("Saved eval/artifacts/qs-transfer.json and updated eval/real-repos/results.md");
+  const resultsPath = resolve("dist/exploratory-results.md");
+  fs.appendFileSync(resultsPath, `${row}\n`, "utf8");
+  console.log("Saved eval/artifacts/qs-transfer.json and updated dist/exploratory-results.md");
 }
 
 main().catch((err) => {

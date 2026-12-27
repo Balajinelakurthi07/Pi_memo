@@ -43,3 +43,14 @@ The script itself does not run.
 
 - Cog's POSIX `tools/install.sh` passed on the pinned checkout. [Upstream script](https://github.com/replicate/cog/blob/ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2/tools/install.sh) · [Audit output](../artifacts/cog-shell-audit.json)
 - Meefik's `agent.sh` targets BusyBox ash. The macOS `/bin/sh` parser rejected the file near line 510. This identifies a host compatibility difference. Use BusyBox ash to decide validity for the intended runtime. [Upstream script](https://github.com/meefik/agent.sh/blob/ae78802505da2c5be6f8e4a172a9f018beeb054f/agent.sh) · [Audit output](../artifacts/agent-shell-audit.json)
+
+## Chrome parity check
+
+Use the clean, pinned checkouts above. This optional integration test launches the unpacked extension in Chromium and compares every rendered finding with the saved GitHub CLI output. Playwright stays outside the runtime dependencies.
+
+```sh
+npm run build:chrome
+npm install --prefix dist/release-tools playwright
+dist/release-tools/node_modules/.bin/playwright install chromium
+node eval/rule-audit/chrome.mjs
+```

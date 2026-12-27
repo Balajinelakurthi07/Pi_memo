@@ -208,9 +208,9 @@ async function main() {
   const armBStr = `${armB.reportedPassed && armB.hiddenPassed ? "pass" : "fail"}, ${armB.totalTokens} tokens (${armB.turns} turns)`;
   const ruleDelivered = armB.rulesInjected > 0 ? `yes (${armB.rulesInjected})` : "no";
   const row = `| ajv-validator/ajv-formats | [${heldOut.sha.slice(0, 7)}](https://github.com/ajv-validator/ajv-formats/commit/${heldOut.sha}) | ${armAStr} | ${armBStr} | ${ruleDelivered} | ${tokenDeltaPct} | ${learningTokens} | ${breakEvenTasks} |`;
-  const resultsPath = resolve("eval/real-repos/results.md");
+  const resultsPath = resolve("dist/exploratory-results.md");
   fs.appendFileSync(resultsPath, `\n${row}\n`, "utf8");
-  console.log("Saved eval/artifacts/ajv-formats-transfer.json and updated eval/real-repos/results.md");
+  console.log("Saved eval/artifacts/ajv-formats-transfer.json and updated dist/exploratory-results.md");
   console.log(
     `FINAL: armA=${armAStr} | armB=${armBStr} | rules=${armB.rulesInjected} | delta=${tokenDeltaPct} | breakEven=${breakEvenTasks}`,
   );

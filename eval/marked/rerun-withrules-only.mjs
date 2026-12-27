@@ -152,10 +152,9 @@ async function main() {
   const ruleDelivered = armB.rulesInjected > 0 ? "yes" : "no";
   const row = `| markedjs/marked | [${heldOut.sha.slice(0, 7)}](https://github.com/markedjs/marked/commit/${heldOut.sha}) | ${armAStr} | ${armBStr} | ${ruleDelivered} | ${tokenDeltaPct} | ${learningTokens} | — |`;
 
-  const resultsPath = resolve("eval/real-repos/results.md");
-  const existing = fs.readFileSync(resultsPath, "utf8");
-  fs.writeFileSync(resultsPath, existing.replace(/(\| vercel\/ms[^\n]*\n)/, `$1${row}\n`), "utf8");
-  console.log("Updated eval/artifacts/marked-transfer.json and eval/real-repos/results.md");
+  const resultsPath = resolve("dist/exploratory-results.md");
+  fs.appendFileSync(resultsPath, `${row}\n`, "utf8");
+  console.log("Updated eval/artifacts/marked-transfer.json and dist/exploratory-results.md");
   console.log(`FINAL: armA=${armAStr} | armB=${armBStr} | rulesInjected=${armB.rulesInjected} | tokenDelta=${tokenDeltaPct} | turnDelta=${turnDelta}`);
 }
 

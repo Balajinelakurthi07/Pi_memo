@@ -246,9 +246,9 @@ async function main() {
   const ruleDelivered = armB.rulesInjected > 0 ? `yes (${armB.rulesInjected})` : "no";
   const heldSha = resolveSha(heldOut.sha.slice(0, 7));
   const row = `| uuidjs/uuid | [${heldSha.slice(0, 7)}](https://github.com/uuidjs/uuid/commit/${heldSha}) | ${armAStr} | ${armBStr} | ${ruleDelivered} | ${tokenDeltaPct} | ${learningTokens} | ${breakEvenTasks} |`;
-  const resultsPath = resolve("eval/real-repos/results.md");
+  const resultsPath = resolve("dist/exploratory-results.md");
   fs.appendFileSync(resultsPath, `${row}\n`, "utf8");
-  console.log("Saved eval/artifacts/uuid-transfer.json and updated eval/real-repos/results.md");
+  console.log("Saved eval/artifacts/uuid-transfer.json and updated dist/exploratory-results.md");
   console.log(
     `FINAL: armA=${armAStr} | armB=${armBStr} | rules=${armB.rulesInjected} | delta=${tokenDeltaPct} | breakEven=${breakEvenTasks}`,
   );

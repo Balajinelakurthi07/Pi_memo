@@ -1,21 +1,27 @@
-# Real repository evidence
+# Public repository evidence
 
-Qualifying results require both runs to deliver a source fix that passes the same independent checks. The assisted run must retrieve a rule derived from earlier issues and use fewer provider-reported tokens. Report training and distillation costs separately.
+## Marked
 
-| Repository | Held-out issue | No memory | With memory | Rule delivered | Token delta for passing pair | Learning tokens | Break-even tasks |
-| --- | --- | --- | --- | --- | ---: | ---: | ---: |
-| markedjs/marked | [23b1706](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) | pass, 91847 tokens (18 turns) | pass, 50717 tokens (13 turns) | yes (`R-01` @ T1) | -44.8% | 510223 | 13 |
+The [selected pair](../artifacts/marked-empty-code-block.json) contains redacted session extracts, per-response usage, tool summaries, the saved rule, and both source patches. The [training record](../artifacts/marked-transfer.json) links three verified repairs to R-01. The baseline ran in compaction mode and the assisted session in full mode. Neither compacted. Both ran the rebuild. A [separate full-mode repeat](../artifacts/marked-empty-code-block-repeat.json) did not yield two passing patches. The selected difference cannot establish causality or typical savings.
 
-| ajv-validator/ajv-formats | [86d71eb](https://github.com/ajv-validator/ajv-formats/commit/86d71ebedb4e1310f24d08faab012c7632127054) | pass, 142346 tokens (13 turns) | pass, 124229 tokens (11 turns) | no | — | 316066 | — |
-| uuidjs/uuid | [3b70ec2](https://github.com/uuidjs/uuid/commit/3b70ec29ef9067be33384a16dcd48dc77a0efdf4) | pass, 180473 tokens (17 turns) | pass, 91260 tokens (11 turns) | no | — | 419838 | — |
-| uuidjs/uuid | [3b70ec2](https://github.com/uuidjs/uuid/commit/3b70ec29ef9067be33384a16dcd48dc77a0efdf4) | fail, 0 tokens (1 turns) | fail, 12353 tokens (4 turns) | no | — | 110024 | — |
-| acornjs/acorn | [551a680](https://github.com/acornjs/acorn/commit/551a680ad5fa1b296d0b6bc1d8574a45c477f81f) | fail, 0 tokens (1 turns) | fail, 0 tokens (1 turns) | no | — | 2674 | — |
-| eemeli/yaml | [9fa8098](https://github.com/eemeli/yaml/commit/9fa8098fa40e318b260884f3e7b853ddb3b9f023) | fail, 0 tokens (1 turns) | fail, 767 tokens (2 turns) | no | — | 0 | — |
-| uuidjs/uuid | [3b70ec2](https://github.com/uuidjs/uuid/commit/3b70ec29ef9067be33384a16dcd48dc77a0efdf4) | fail, 0 tokens (1 turns) | fail, 669 tokens (2 turns) | no | — | 7527 | — |
-| uuidjs/uuid | [3b70ec2](https://github.com/uuidjs/uuid/commit/3b70ec29ef9067be33384a16dcd48dc77a0efdf4) | fail, 0 tokens (1 turns) | fail, 0 tokens (1 turns) | no | — | 31196 | — |
-| acornjs/acorn | [551a680](https://github.com/acornjs/acorn/commit/551a680ad5fa1b296d0b6bc1d8574a45c477f81f) | fail, 0 tokens (1 turns) | fail, 0 tokens (1 turns) | no | — | 3068 | — |
-| eemeli/yaml | [9fa8098](https://github.com/eemeli/yaml/commit/9fa8098fa40e318b260884f3e7b853ddb3b9f023) | fail, 780 tokens (2 turns) | fail, 0 tokens (1 turns) | no | — | 3250 | — |
-| uuidjs/uuid | [3b70ec2](https://github.com/uuidjs/uuid/commit/3b70ec29ef9067be33384a16dcd48dc77a0efdf4) | pass, 116657 tokens (12 turns) | pass, 114963 tokens (14 turns) | no | — | 494081 | — |
-| acornjs/acorn | [551a680](https://github.com/acornjs/acorn/commit/551a680ad5fa1b296d0b6bc1d8574a45c477f81f) | fail, 23612 tokens (6 turns) | fail, 326267 tokens (25 turns) | no | — | 1045032 | — |
-| eemeli/yaml | [9fa8098](https://github.com/eemeli/yaml/commit/9fa8098fa40e318b260884f3e7b853ddb3b9f023) | fail, 207575 tokens (15 turns) | fail, 186411 tokens (19 turns) | no | — | 690376 | — |
-| isaacs/minimatch | [2e111f3](https://github.com/isaacs/minimatch/commit/2e111f3a79abc00fa73110195de2c0f2351904f5) | fail, 540354 tokens (25 turns) | pass, 561350 tokens (25 turns) | no | — | 183322 | — |
+Run from the Pi-Memo checkout after building. The first command audits recorded usage offline. The rest rebuilds both patches on the upstream parent, verifies failing controls and checks the upstream fix. It runs code from Marked, so use an isolated checkout. Skip cloning if the lab is already installed.
+
+```sh
+node eval/marked/verify-release.mjs
+git clone --filter=blob:none https://github.com/markedjs/marked.git dist/marked-lab
+git -C dist/marked-lab checkout --detach 23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c
+npm --prefix dist/marked-lab ci --ignore-scripts
+node eval/marked/verify-release.mjs --patches
+```
+
+The two checks cover empty and nonempty fenced code, including tilde fences. Replaying patches does not run inference. The 510,223 tokens sum the three recorded training runs. Distillation, exploratory retries and evaluation overhead have no complete ledger.
+
+## Precision gating
+
+The assisted runs for [ajv-formats](../artifacts/ajv-formats-transfer.json), [uuid](../artifacts/uuid-transfer.json), [acorn](../artifacts/acorn-transfer.json), [yaml](../artifacts/yaml-transfer.json) and [minimatch](../artifacts/minimatch-transfer.json) recorded zero injections. No savings are attributed to memory. Zero injections alone cannot prove the retriever correctly rejected a mismatched rule.
+
+## Instructions
+
+The [Pyflow](../artifacts/pyflow-paths.json) and [Cog](../artifacts/cog-paths.json) reports are direct GitHub CLI output. Each audit exited 1. Cog includes other candidates such as a dotted code symbol, so inspect the source before editing. The [rule audit](../artifacts/rule-file-audit.json) separately checks Pi-Memo YAML derived from these references. Neither project supplied those YAML files.
+
+To replay either example, clone the repository and pass its report's full base SHA with `--base`. See [audit instructions](../rule-audit/README.md).

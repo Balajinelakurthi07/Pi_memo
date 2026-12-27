@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Pi-Memo · Instruction audit</title>
+  <style>
+    body {
+      margin: 8vh auto;
+      padding: 0 20px;
+      max-width: 760px;
+      background: #f6f8f3;
+      color: #1d3025;
+      font: 16px/1.6 system-ui;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+    }
+    section,
+    details {
+      background: white;
+      border: 1px solid #dde5d9;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 14px 0;
+      overflow-wrap: anywhere;
+    }
+    select,
+    input {
+      display: block;
+      margin: 10px 0;
+      max-width: 100%;
+      font: inherit;
+    }
+    summary {
+      cursor: pointer;
+    }
+    b {
+      font: 600 14px monospace;
+      color: #426348;
+    }
+    code {
+      display: block;
+    }
+  </style>
+  <b>π / PI-MEMO</b>
+  <h1>Do your instructions still point to real files?</h1>
+  <p>
+    Choose a checkout. Chrome may call this an upload. The extension reads the selected Markdown and file
+    names locally. No network requests.
+  </p>
+  <section>
+    <label>Repository folder<input id="folder" type="file" webkitdirectory multiple /></label>
+    <label>Instruction file<select id="doc" disabled></select></label>
+  </section>
+  <p>
+    Checks literal paths under known directories in code spans and blocks. Includes untracked files,
+    skips .git and node_modules. Review suggestions manually.
+  </p>
+  <div id="results" aria-live="polite"></div>
+  <script type="module" src="audit.js"></script>
+</html>

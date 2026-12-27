@@ -166,7 +166,7 @@ async function main() {
   const armAStr = `${armA.reportedPassed && armA.hiddenPassed ? "pass" : "fail"}, ${armA.totalTokens} tokens (${armA.turns} turns)`;
   const armBStr = `${armB.reportedPassed && armB.hiddenPassed ? "pass" : "fail"}, ${armB.totalTokens} tokens (${armB.turns} turns)`;
   const row = `| acornjs/acorn | [${heldOut.sha.slice(0, 7)}](https://github.com/acornjs/acorn/commit/${heldOut.sha}) | ${armAStr} | ${armBStr} | ${armB.rulesInjected > 0 ? `yes (${armB.rulesInjected})` : "no"} | ${tokenDeltaPct} | ${learningTokens} | ${breakEvenTasks} |`;
-  fs.appendFileSync(resolve("eval/real-repos/results.md"), `${row}\n`, "utf8");
+  fs.appendFileSync(resolve("dist/exploratory-results.md"), `${row}\n`, "utf8");
   console.log(`ACORN FINAL: armA=${armAStr} | armB=${armBStr} | rules=${armB.rulesInjected} | delta=${tokenDeltaPct} | breakEven=${breakEvenTasks}`);
 }
 

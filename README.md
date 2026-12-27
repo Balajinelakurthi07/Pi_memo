@@ -1,199 +1,142 @@
 # Pi-Memo
 
-**When should a coding agent forget a fix?**
+**Which fixes should a coding agent remember, and when should it stop using them?**
 
-Pi-Memo is a TypeScript coding-agent harness that remembers fixes across sessions and retires harmful advice. It checks whether a lesson still applies before every request, then uses reviewed outcomes or controlled comparisons to adjust its ranking.
+A team can fix a bug once and still waste time rediscovering the build step on every new issue. Pi-Memo learns instructions from repeated recoveries, checks that they still apply, and records what reached the model. The same project also checks written instructions for stale paths before a coding session starts.
 
-**[Watch the 49-second demo](https://raw.githubusercontent.com/Balajinelakurthi07/Pi_memo/main/web/public/pi-memo.mp4)** · [Architecture](docs/ARCHITECTURE.md) · [Evidence and limitations](docs/EVALUATION.md)
+[Inspect the evidence](#verified-benchmarks) · [Try the tools](#walkthrough) · [Read the replay protocol](eval/real-repos/results.md)
 
-[![Pi-Memo Studio reviewing an invoice rule](docs/feedback.jpg)](https://raw.githubusercontent.com/Balajinelakurthi07/Pi_memo/main/web/public/pi-memo.mp4)
+## Verified benchmarks
 
-The demo uses scripted model replies, real file edits, local checks and Studio ratings. No cloud account is required.
+### Memory transfer on markedjs/marked
 
-A concrete example comes from [Pyflow’s historical AGENTS.md, line 28](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28). Its test command names `tests/ifds`. That directory had moved to `tests/analysis/ifds`. A shell pipeline can hide that failure and make an empty test run look successful. Pi-Memo can flag the missing path before a run and require evidence of passing tests at the end.
+Marked tests import a compiled bundle. An edit to TypeScript can leave those tests running old code. Three passing training tasks yielded **R-01**, a reminder to run `npm run build:esbuild` before testing. On a separate empty-code-block bug, the recorded script fingerprint matched and the agent received R-01 on turn 1. Both sessions eventually ran the build.
 
-## Try it in two minutes
+| Held-out fix | NoRules · 0 rules | WithRules · R-01 | Difference |
+| --- | --- | --- | --- |
+| [Marked 23b1706](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) | PASS · 18 turns · 91,847 tokens | PASS · 13 turns · 50,717 tokens | 5 fewer turns · 41,130 fewer tokens (44.8%) |
 
-Use Node 22.13+ with npm, Git and a POSIX shell. Run from this checkout.
+**Scope of the result.** One selected pair used the same prompt and NVIDIA Nemotron 3.5 Super VL model on the parent of the linked fix. Both patches passed the regression and hidden checks after rebuilding. The baseline used compaction mode and the assisted session used full mode. Neither compacted. A separate full-mode repeat lacked a passing baseline. This comparison cannot isolate the rule's effect or predict typical savings.
 
-```sh
-npm ci
-npm run demo
-npm --prefix web ci
-npm --prefix web run dev
-```
+**Learning cost.** The three training runs used 510,223 tokens. Recovering that cost at 41,130 tokens per task would take **13 comparable tasks**. This projection excludes distillation, retries and evaluation overhead. End-to-end savings remain unmeasured.
 
-Run `npm run demo:html` after installing web dependencies for a portable `web/dist/Pi-Memo.html` that opens offline.
+[Per-turn usage, injections and patches](eval/artifacts/marked-empty-code-block.json) · [Training history](eval/artifacts/marked-transfer.json) · [Separate repeat](eval/artifacts/marked-empty-code-block-repeat.json)
 
-The demo runs real fixture commands with scripted model replies in temporary directories. Look for `matched → format-only → changed → matched`. The same rule is reused, withheld, then restored when its evidence matches again. A second demo shows why exit status alone can be misleading. No API key or model is needed.
+**Precision gating.** Five other studies (ajv-formats, uuid, acorn, yaml and minimatch) recorded zero assisted injections. We assign no savings to those runs. Zero injections cannot tell us whether every relevant rule was found. [Study records and replay instructions](eval/real-repos/results.md)
 
-Open the Vite URL. **See a false pass** replays the pytest example. **Explore the results** compares recorded model answers. **Explore sessions** shows a rule changing between requests and opens saved Pi-Memo transcripts.
+### Static instruction audits
 
-## Try the feedback loop without a model
+These findings come from pinned AGENTS.md files. Each GitHub CLI invocation exited 1. Suggested paths exist in the corresponding Git tree and need maintainer review.
 
-```sh
-npm run build && npm --prefix web run build
-fixture=$(node eval/utility.mjs --studio)
-node dist/cli.js serve --dir "$fixture" --provider ollama --model qwen3.5:9b
-```
+| Source | Missing reference | Candidates | CLI output |
+| --- | --- | --- | --- |
+| [Pyflow · line 28](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28) | `tests/ifds` | `tests/analysis/ifds`, `tests/checker/ifds`, `src/pyflow/analysis/ifds` | [JSON](eval/artifacts/pyflow-paths.json) |
+| [Cog · line 317](https://github.com/replicate/cog/blob/ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2/AGENTS.md#L317) | `python/cog/base_predictor.py` | `python/cog/predictor.py` | [JSON](eval/artifacts/cog-paths.json) |
 
-Open the private URL printed by the CLI and choose **Rules**. This temporary workspace includes three scripted sessions with real invoice checks. Click a session ID to inspect it. Rate the two stale-cache failures **Harmful**. The first rating reduces ranking weight to 0.67×. The second retires the rule. Run `node dist/cli.js audit --dir "$fixture" --json` in a shell where fixture is defined to inspect the decision. Restore starts a new cycle. The previous evidence remains on disk. No model is needed to inspect and rate the fixture. New chats require a configured model.
+The checker looks for literal paths under known roots in inline or fenced code. Symbols and generated paths can produce false positives. The [separate rule-file audit](eval/artifacts/rule-file-audit.json) used YAML derived from these references. [Reproduce both audits](eval/rule-audit/README.md).
 
-### How a rule earns its place
-
-- **Observe.** Full mode records a rule once per saved session where it entered the prompt. A passing check alone earns no credit. A failed check alone assigns no blame.
-- **Measure.** Reviewers can rate a session helpful, harmful or uncertain. An optional trusted evaluator can provide paired task outcomes. Only a win with advice earns credit. A loss with advice counts as harm. Ties remain uncertain. A human correction replaces the session’s earlier vote.
-- **Rank.** Multiply the retrieval score by `2 × (helpful + 1) / (helpful + harmful + 2)`. Open and uncertain results have no weight. This is a smoothed ranking heuristic, not a probability of correctness.
-- **Retire.** One net harm marks a rule for review. Two net harms exclude it from prompt injection. These are initial policy choices, pending live validation. A corrected vote can change that decision. Restoring a rule never overrides missing or changed dependencies.
-- **Keep provenance.** Evidence in `.pi-memo/utility/` is keyed by the parsed rule version and review cycle. Changing the rule starts separate evidence. Frozen benchmark runs never write ratings.
-
-For controlled experiments pass `compareRule` to `createHarness`. The callback receives `ruleId`, `prompt` and `sessionPath`. Return `{withRule: boolean, withoutRule: boolean}` using an independent scorer and identical initial state, or return undefined when no valid comparison exists. Pi-Memo calls it only on fresh, saved single-rule runs with a verification result, outside the turn limit and abort paths. It does not silently rerun potentially destructive tasks. See [the deterministic integration test](eval/utility.mjs). Ordinary Studio sessions use human feedback.
-
-## Audit an existing repository
-
-```sh
-repo=/path/to/checkout
-node dist/cli.js audit --dir "$repo" --instructions AGENTS.md --paths --base HEAD
-node dist/cli.js audit --dir "$repo" --instructions AGENTS.md --base HEAD
-node dist/cli.js audit --dir "$repo" --json
-```
-
-* **Paths** reads the committed document and Git tree at the same revision. It checks literal paths in code spans and fences under known root directories. Suggestions are candidates for review. Generated files and examples can be flagged.
-* **npm instructions** compares the current document’s literal npm run references and working-tree dependencies to a revision. Use a merge base or older tag for historical changes. This mode needs a root package.json in both versions.
-* **Rules** reads the active `.pi-memo/rules.md` in the target checkout. All modes accept `--json`. An audit exits 1 when review is required. An empty set of matches provides no coverage.
-
-No audit runs a command from the target’s Markdown or installs its packages. [Reproduce the five public examples](docs/EVALUATION.md).
-
-### Audit a rules file
-
-```sh
-pi-memo audit --dir /path/to/checkout --rules /path/to/rules.yaml --json
-```
-
-The CLI accepts Pi-Memo Markdown and YAML. In YAML, use a top-level
-`rules` list. Each entry needs an `id` and a `prescription`. Add
-`requiredPaths` for literal repository-relative paths the instruction
-depends on. Existing Pi-Memo script and file fingerprints are also
-supported. A missing dependency marks the rule for review and exits 1.
-A path that exists is evidence that the reference resolves. It still
-takes review to confirm the instruction is useful.
-
-The audit caught a missing test directory in Pyflow and a missing
-predictor file in Cog at pinned revisions. See the
-[reproduction and findings](eval/rule-audit/README.md) and the
-[GitHub CLI adapter](adapters/gh-pi-memo/README.md).
-
-For a committed shell script, run `gh pi-memo --dir /path/to/checkout --shell-file agent.sh --json`. The command uses the host shell parser to check syntax without running the script.
-
-## Catch an empty test run
-
-In a trusted checkout, this standalone command runs the same verification check as the agent. It does not call a model. On an empty Node project the shell returns 0 while Pi-Memo returns 1. A failed or time-limited agent run also returns a nonzero status.
-
-```sh
-node dist/cli.js verify --dir "$repo" --verify-cmd "node --test --test-reporter=tap" --require-tests
-```
-
-## How learning works
+## Architecture
 
 ```mermaid
-flowchart LR
-  A[Tool failure] --> B[Recovery + dependency fingerprints]
-  B --> C{Repeated in verified runs?}
-  C -->|Yes| D[Candidate in Markdown]
-  D --> E[Review in Studio]
-  E --> F[Active rule]
-  F --> G{Evidence still matches?}
-  G -->|Yes| H[Rank for this request]
-  G -->|No| I[Withhold and log why]
-  H --> J[Model and tools]
-  J --> G
-  J --> K[Verification gate]
-  K --> L[Review or paired evaluation]
-  L --> M{Net harm at least two?}
-  M -->|Yes| N[Retire and preserve evidence]
-  M -->|No| O[Update ranking weight]
-  O --> G
+flowchart TD
+  Task["Task"] --> H["Pi-Memo harness"]
+  H <--> P["Providers · google or openai-compat<br/>RateLimiter when RPM is set · 429 backoff"]
+  H --> G["LoopDetector · edit oscillation cap<br/>Block Git when .git is absent<br/>Optional protectTests for edit and write"]
+  G --> S["Local or Docker sandbox<br/>bash -o pipefail -c · Docker sh fallback"]
+  S --> E["EpisodeRecorder · failures and recoveries"]
+  E --> D["PatternDistiller · minOccurrences: 2<br/>Cluster evidence · filter read-only commands and incomplete quotes<br/>Carry AST and script fingerprints"]
+  D --> V["Review candidates.md"]
+  V --> R["Frozen .pi-memo/rules.md"]
+  R --> C{"File and package.json fingerprints still valid?"}
+  C -->|Yes| T["RuleRetriever · turn 1 scriptSnapshot match<br/>or reactive error match"]
+  C -->|No| W["Withhold for review"]
+  T --> H
+  H --> F["Session evidence and feedback"]
+  F --> V
+  subgraph Audit["Static audit"]
+    CC["Claude Code · .claude-plugin/plugin.json<br/>commands/audit-rules.md"] --> CLI["gh pi-memo or pi-memo audit"]
+    CLI --> A["Git tree path check"]
+    CLI --> B["Tracked script · sh -n syntax check"]
+    Chrome["Chrome · selected folder"] --> M["Shared literal path matcher"]
+    A --> M
+  end
+  CLI --> C
 ```
 
-1. **Capture.** After a failed tool, the next successful non-read tool becomes a possible recovery. For a supported npm command, Pi-Memo saves fingerprints at that moment. A successful transition alone does not prove causality.
-   The failure must occur inside the harness session. An external repro followed
-   by an immediate successful edit produces no failure-to-recovery transition;
-   run the failing check through the agent before editing when collecting
-   learning evidence.
-2. **Learn.** In full mode, the CLI’s distiller groups recurring errors from distinct successful, verified episodes. It validates model output with Zod. Supported npm advice needs matching historical evidence from at least two episodes. CLI `distill` now generates drafts in `candidates.md`. Studio approval activates a rule. The low-level distiller retains its direct-write option for legacy experiments.
-3. **Recheck.** Before each request, compare the relevant root scripts, nested npm run calls, implicit pre/post hooks and direct Node JavaScript entry files. Using Acorn, Pi-Memo can ignore comment changes that preserve the parsed tree. Missing pytest targets under tests/, test/ and testing/ also block reuse. The session records the decision. Withheld advice stays on disk.
-4. **Retrieve and compact.** Include up to three eligible rules per request. File scopes take priority, followed by error keywords and task keywords. Stack alone never activates advice. The compactor trims stale reads and long output at 60% of budget, then can create a structured handoff above 80%. Compaction controls the current conversation. Rules carry reviewed experience into a new one.
-5. **Verify.** The default gate checks the configured or detected command’s exit status. A completed run can be unverified. With `--require-tests`, a recognizable passing Node TAP or pytest summary is required. This is a text check on a trusted runner. It cannot establish test quality or detect all misleading output.
+[Harness](src/core/harness.ts) · [Episodes](src/memory/episode-store.ts) · [Distillation](src/memory/pattern-distiller.ts) · [Retrieval](src/memory/retriever.ts) · [Path matcher](src/memory/path-check.ts)
 
-See [architecture and module map](docs/ARCHITECTURE.md) and [experiments, limitations and related work](docs/EVALUATION.md).
+## Walkthrough
 
-## Run a real agent
+### Inspect the evidence offline
 
-Use a trusted disposable checkout. Local file edits and shell commands have host access. Provider requests may include source, errors and rules. Keep session data and the private Studio URL out of public repositories.
+From the project root with Node.js 22.18+ and npm, run the following. The verifier sums per-turn usage and checks the recorded turn-1 injection. No API key is needed.
 
 ```sh
-npm --prefix web run build
-repo=/path/to/trusted-copy
-node dist/cli.js serve --dir "$repo" --provider ollama --model qwen3.5:9b --auto-distill
+npm install && npm run build
+node eval/marked/verify-release.mjs
+npm link
 ```
 
-Open the private loopback URL printed by the CLI. Chat runs a task, Rules shows candidates, source episodes and dependency checks, and Diff shows tracked changes since HEAD including earlier edits. Ctrl+C stops the server. Local model examples require Ollama with the named model installed.
+For a full patch rebuild, follow the [Marked replay](eval/real-repos/results.md#marked). To preview the website, run `npm --prefix web ci && npm --prefix web run dev`.
+
+### Run the memory harness
+
+Set `OPENAI_API_KEY` in your shell for the provider you use. The example uses NVIDIA NIM. Run only in an isolated, trusted checkout. Local commands execute on your machine and tool guards do not isolate shell writes.
 
 ```sh
-node dist/cli.js chat --dir "$repo" --provider ollama --model qwen3.5:9b
-node dist/cli.js history --dir "$repo"
-node dist/cli.js history --dir "$repo" --id SESSION_ID
-node dist/cli.js chat --dir "$repo" --provider ollama --model qwen3.5:9b --id SESSION_ID
+REPO=/absolute/path/to/checkout
+export OPENAI_COMPAT_BASE_URL=https://integrate.api.nvidia.com/v1
+export PI_MEMO_RPM=20
+MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b
+pi-memo run --dir "$REPO" --mode full --provider openai-compat --model "$MODEL" \
+  --sandbox local --prompt "Diagnose the failing test, fix the source and verify the change."
+pi-memo history --dir "$REPO"
+cat "$REPO/.pi-memo/episodes.jsonl"
 ```
 
-Use the eight-character ID from history. Each follow-up links to its parent. Resuming reconstructs the conversation without rolling files back. Use `/new` to start fresh or `/exit` to stop. Find chats under `.pi-memo/sessions/<timestamp>-<id>.jsonl`, recovery summaries in `.pi-memo/episodes.jsonl`, and reviewed advice in `.pi-memo/rules.md`.
-
-### Scope an approved rule to a directory
-
-Add this line beneath the triggers in the relevant rule in `.pi-memo/rules.md` (Node 22.5+).
-
-```markdown
-- **Paths:** src/payments/**, src/refunds/**
-```
-
-Use comma-separated repository-relative globs. Only include both directories if the advice applies to both. A successful `read` activates matches for the next request. A new batch of reads replaces the previous paths. A direct `edit` or `write` targeting eligible scoped advice can pause for another model turn to show it first. Shell writes bypass this check. The harness rechecks repository evidence and retirement status on each request. Unscoped rules use keywords. The three-rule limit counts entries, not tokens.
-
-
-For a Node project with node:test tests, try the fixed check tool.
+Session traces live in `.pi-memo/sessions/`. Episode files appear when evidence is recorded. After related failures and recoveries across at least two episodes, draft a rule and review it in the local Studio.
 
 ```sh
-node dist/cli.js run --dir "$repo" --mode full --provider ollama --model qwen3.5:9b \
-  --checks-only --verify-cmd "node --test --test-reporter=tap" --require-tests \
-  --prompt "Fix the failing cart total test without changing tests."
+npm --prefix web ci && npm --prefix web run build
+pi-memo distill --dir "$REPO" --provider openai-compat --model "$MODEL"
+pi-memo serve --dir "$REPO" --provider openai-compat --model "$MODEL"
 ```
 
-`--checks-only` removes the general bash tool. The model can edit files, including code the check executes. This mode is not isolation. Use the default shell in a trusted environment when collecting npm command recoveries. See `node dist/cli.js help` for Docker, provider, turn and budget settings.
+Open the private URL printed by Studio. Check the evidence and scope before approving a draft from `.pi-memo/candidates.md`. Inspect the approved rule with `cat "$REPO/.pi-memo/rules.md"`. Run a different task in full mode and look for `rule_check` and `rule_injection` events in the new session. Keep local traces private.
 
-## Proven Evidence
+### Install the GitHub CLI extension
 
-Run `npm test` to verify the harness and CLI. See [docs/EVALUATION.md](docs/EVALUATION.md) for the measurement protocol.
-
-### 1. Cross-Session Memory Transfer (Qualifying Public Repo)
-
-On `markedjs/marked` (`nvidia/nemotron-3.5-super-vl-120b-a12b`, `maxTurns=25`, `protectTests=true`), rule `R-01` (*"Run `npm run build:esbuild` before tests to regenerate stale dist ESM build artifacts."*) was distilled from 3 earlier passing commits (`c06a55b`, `98ebb9f`, `78d948c`; 510,223 learning tokens, `minOccurrences: 2`, with `esbuild.config.js` and `build:esbuild` fingerprints) and proactively injected on Turn 1 of held-out commit [`23b1706`](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) (`src/Renderer.ts`):
-
-| Repository | Held-Out Commit | `NoRules` (0 rules) | `WithRules` (`R-01` @ T1) | Turn Δ | Token Δ% | Break-Even |
-| --- | --- | --- | --- | ---: | ---: | ---: |
-| `markedjs/marked` | [`23b1706`](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) | **PASS** (18 turns, 91,847 tokens) | **PASS** (**13 turns, 50,717 tokens**) | **`-5`** | **`-44.8%`** | **13 tasks** |
-
-Raw artifact: [eval/artifacts/marked-empty-code-block.json](eval/artifacts/marked-empty-code-block.json). All raw runs—including non-qualifying, rate-limited, or withheld repos—are logged honestly in [eval/real-repos/results.md](eval/real-repos/results.md).
-
-### 2. `gh pi-memo` & Claude Code Rule/Instruction Audit
+With GitHub CLI installed and authenticated, run from the project root after `npm link`. The extension directory name matters.
 
 ```sh
-gh pi-memo --dir . --instructions AGENTS.md --paths --json
+(cd adapters/gh-pi-memo && gh extension install .)
+gh pi-memo --dir "$REPO" --instructions AGENTS.md --paths --json
 ```
 
-*(Also available in Claude Code via `.claude-plugin/plugin.json` as `/pi-memo:audit-rules`.)*
+Inside a checkout, use `gh pi-memo --dir . --instructions AGENTS.md --paths --json`. The default tree is HEAD. Pass `--base <commit>` to pin a revision. In CI, exit 1 with a findings report flags missing paths. Check stderr separately for tool failures. No model is called.
 
-| Public Repo | File Audited | Stale Reference Flagged | Suggested Live Path(s) |
-| --- | --- | --- | --- |
-| [`ZJU-PL/pyflow`](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28) | `AGENTS.md` | `tests/ifds` | `tests/analysis/ifds`, `tests/checker/ifds`, `src/pyflow/analysis/ifds` |
-| [`replicate/cog`](https://github.com/replicate/cog/blob/ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2/AGENTS.md#L317) | `AGENTS.md` | `python/cog/base_predictor.py` | `python/cog/predictor.py` |
+- `gh pi-memo --dir . --rules rules.yaml --json` checks a Pi-Memo rule file.
+- `gh pi-memo --dir . --shell-file agent.sh --json` parses a tracked script using host `/bin/sh -n`. It never executes the script. Bash or BusyBox syntax may differ.
+- Without GitHub CLI, replace `gh pi-memo` with `pi-memo audit`.
 
-See [eval/rule-audit/README.md](eval/rule-audit/README.md) and [eval/artifacts/rule-file-audit.json](eval/artifacts/rule-file-audit.json) for full reproduction commands and JSON outputs.
+### Use Claude Code
+
+From the target repository, launch `claude --plugin-dir /absolute/path/to/Pi_memo`, then enter the following slash command.
+
+```text
+/pi-memo:audit-rules AGENTS.md
+```
+
+The [command](commands/audit-rules.md) asks Claude to invoke the installed CLI and summarize findings. The path check itself is deterministic. Claude usage may incur model costs.
+
+### Use Chrome
+
+Run `npm run build:chrome`. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `dist/chrome`. Click Pi-Memo and choose a checkout and Markdown file. The [extension](adapters/chrome) reads file names and the chosen document locally. It has no network access or write action. It includes untracked files and skips .git and node_modules, so use the CLI for a reproducible commit audit.
+
+### Verify the release
+
+```sh
+npm run build && npm test
+npm --prefix web ci && npm --prefix web run build
+npm run build:chrome
+```
