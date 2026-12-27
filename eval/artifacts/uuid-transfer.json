@@ -1,0 +1,124 @@
+{
+  "repository": "uuidjs/uuid",
+  "provider": "openai-compat",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "rpm": 6,
+  "maxTurns": 25,
+  "studyDir": "/Users/balajinelakurthi/Projects/Pi_memo/dist/uuid-study-2OJaFt",
+  "train": [
+    {
+      "label": "Train-C1",
+      "commit": "b1da338815af4d919295eacb33aae340e372232a",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 14,
+      "inputTokens": 127162,
+      "outputTokens": 3326,
+      "totalTokens": 130488,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    {
+      "label": "Train-C2",
+      "commit": "6adcc1d81bfaeb653c49d9b7ca7b0579244ae60c",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 16,
+      "inputTokens": 174168,
+      "outputTokens": 15366,
+      "totalTokens": 189534,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    {
+      "label": "Train-C3",
+      "commit": "a67db57f7ae169e97c2573fd9d852b8364f89bf8",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 14,
+      "inputTokens": 133476,
+      "outputTokens": 40583,
+      "totalTokens": 174059,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": false,
+      "hiddenError": "node:internal/modules/run_main:111\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: expected seq aligned with updateV7State\n\n4095 !== 2047\n\n    at file:///Users/balajinelakurthi/Projects/Pi_memo/dist/uuid-study-2OJaFt/train-c3-try1/[eval1]:9:14\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at async node:internal/modules/esm/loader:226:26\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:223:20)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 4095,\n  expected: 2047,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.1\n",
+      "lastError": ""
+    }
+  ],
+  "distilledRules": [
+    {
+      "id": "R-01",
+      "triggerStack": [
+        "node",
+        "typescript"
+      ],
+      "triggerKeywords": [
+        "v1",
+        "v7",
+        "timestamp",
+        "nsecs",
+        "bit-shift"
+      ],
+      "diagnosis": "UUID v1 loses the nsecs carry into high timestamp bits via float/integer math, and v7 misplaces sequence bits by shifting rnds[6] by 23 instead of 24.','prescription': 'Compose UUID v1 timestamps with BigInt to preserve nsecs carry and shift v7 rnds[6] by 24 bits; run npm test.','triggerKeywords': ['v1', 'v7', 'timestamp', 'nsecs', 'bit-shift'],'confidence': 0.92}{",
+      "prescription": "Compose UUID v1 timestamps with BigInt to preserve nsecs carry and shift v7 rnds[6] by 24 bits; run npm test.",
+      "confidence": 0.92,
+      "sourceEpisodeIds": [
+        "ep_1798364408063_3",
+        "ep_1798364925287_4"
+      ]
+    }
+  ],
+  "heldOut": {
+    "armA": {
+      "label": "HeldOut-NoRules",
+      "commit": "3b70ec29ef9067be33384a16dcd48dc77a0efdf4",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 12,
+      "inputTokens": 114178,
+      "outputTokens": 2479,
+      "totalTokens": 116657,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    "armB": {
+      "label": "HeldOut-WithRules",
+      "commit": "3b70ec29ef9067be33384a16dcd48dc77a0efdf4",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 14,
+      "inputTokens": 112243,
+      "outputTokens": 2720,
+      "totalTokens": 114963,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    "savedTokens": 1694,
+    "tokenDeltaPct": "—",
+    "breakEvenTasks": "—",
+    "learningTokens": 494081
+  }
+}

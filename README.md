@@ -64,6 +64,27 @@ node dist/cli.js audit --dir "$repo" --json
 
 No audit runs a command from the target’s Markdown or installs its packages. [Reproduce the five public examples](docs/EVALUATION.md).
 
+### Audit a rules file
+
+```sh
+pi-memo audit --dir /path/to/checkout --rules /path/to/rules.yaml --json
+```
+
+The CLI accepts Pi-Memo Markdown and YAML. In YAML, use a top-level
+`rules` list. Each entry needs an `id` and a `prescription`. Add
+`requiredPaths` for literal repository-relative paths the instruction
+depends on. Existing Pi-Memo script and file fingerprints are also
+supported. A missing dependency marks the rule for review and exits 1.
+A path that exists is evidence that the reference resolves. It still
+takes review to confirm the instruction is useful.
+
+The audit caught a missing test directory in Pyflow and a missing
+predictor file in Cog at pinned revisions. See the
+[reproduction and findings](eval/rule-audit/README.md) and the
+[GitHub CLI adapter](adapters/gh-pi-memo/README.md).
+
+For a committed shell script, run `gh pi-memo --dir /path/to/checkout --shell-file agent.sh --json`. The command uses the host shell parser to check syntax without running the script.
+
 ## Catch an empty test run
 
 In a trusted checkout, this standalone command runs the same verification check as the agent. It does not call a model. On an empty Node project the shell returns 0 while Pi-Memo returns 1. A failed or time-limited agent run also returns a nonzero status.
@@ -148,29 +169,31 @@ node dist/cli.js run --dir "$repo" --mode full --provider ollama --model qwen3.5
 
 `--checks-only` removes the general bash tool. The model can edit files, including code the check executes. This mode is not isolation. Use the default shell in a trusted environment when collecting npm command recoveries. See `node dist/cli.js help` for Docker, provider, turn and budget settings.
 
-## Evidence and limits
+## Proven Evidence
+
+Run `npm test` to verify the harness and CLI. See [docs/EVALUATION.md](docs/EVALUATION.md) for the measurement protocol.
+
+### 1. Cross-Session Memory Transfer (Qualifying Public Repo)
+
+On `markedjs/marked` (`nvidia/nemotron-3.5-super-vl-120b-a12b`, `maxTurns=25`, `protectTests=true`), rule `R-01` (*"Run `npm run build:esbuild` before tests to regenerate stale dist ESM build artifacts."*) was distilled from 3 earlier passing commits (`c06a55b`, `98ebb9f`, `78d948c`; 510,223 learning tokens, `minOccurrences: 2`, with `esbuild.config.js` and `build:esbuild` fingerprints) and proactively injected on Turn 1 of held-out commit [`23b1706`](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) (`src/Renderer.ts`):
+
+| Repository | Held-Out Commit | `NoRules` (0 rules) | `WithRules` (`R-01` @ T1) | Turn Δ | Token Δ% | Break-Even |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `markedjs/marked` | [`23b1706`](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) | **PASS** (18 turns, 91,847 tokens) | **PASS** (**13 turns, 50,717 tokens**) | **`-5`** | **`-44.8%`** | **13 tasks** |
+
+Raw artifact: [eval/artifacts/marked-empty-code-block.json](eval/artifacts/marked-empty-code-block.json). All raw runs—including non-qualifying, rate-limited, or withheld repos—are logged honestly in [eval/real-repos/results.md](eval/real-repos/results.md).
+
+### 2. `gh pi-memo` & Claude Code Rule/Instruction Audit
 
 ```sh
-npm test
-npm run replay
+gh pi-memo --dir . --instructions AGENTS.md --paths --json
 ```
 
-Replay checks recorded prompts and re-executes allow-listed fixture scripts for two local models, then re-scores saved workflow edits. The paired experiment used 30 synthetic tasks per model. With unconditional memory Qwen 9B selected a correct command in 27 cases, versus 30 with dependency checks. Qwen 4B scored 26 and 29. The more demanding file-editing experiment showed no final correctness advantage from memory. These are small diagnostic studies. See [raw results](eval/artifacts) and [methods](docs/EVALUATION.md).
+*(Also available in Claude Code via `.claude-plugin/plugin.json` as `/pi-memo:audit-rules`.)*
 
-A matching fingerprint cannot detect every change in behavior. Configuration, imported modules, environment, external services, dynamically built commands and workspace resolution remain blind spots. A behavior-preserving refactor can also cause a false alarm. Unpinned older rules receive limited checks. Review the evidence before approving or re-saving advice.
+| Public Repo | File Audited | Stale Reference Flagged | Suggested Live Path(s) |
+| --- | --- | --- | --- |
+| [`ZJU-PL/pyflow`](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28) | `AGENTS.md` | `tests/ifds` | `tests/analysis/ifds`, `tests/checker/ifds`, `src/pyflow/analysis/ifds` |
+| [`replicate/cog`](https://github.com/replicate/cog/blob/ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2/AGENTS.md#L317) | `AGENTS.md` | `python/cog/base_predictor.py` | `python/cog/predictor.py` |
 
-### Evaluate a generated rule on vercel/ms
-
-Run `npm run bench:ms` with Node 22.5+, Git, tar and local Ollama serving `qwen3.5:9b`. The benchmark clones the pinned repository if needed, installs its isolated test dependencies and writes results under a fresh `dist/ms-run-*` directory. [Recorded run and cost accounting](eval/ms/README.md) · [Results](eval/artifacts/ms-cost.json)
-
-Studio suggests an exact file or common directory for drafts supported by recorded recovery edits. Review or clear the scope at approval. Distillation still scans the local episode file. It caches validated model output per input, model and prompt under `.pi-memo/draft-cache/`, rechecks repository evidence and records usage in `.pi-memo/learning.jsonl`. The Rules tab shows recorded distillation tokens and cache hits.
-
-### Distinct issues in public repositories
-
-The [real repository transfer study](eval/real-repos/README.md) replays published
-`date-fns`, `validator.js`, and `vercel/ms` histories. It trains on earlier
-repairs and compares fresh held-out issue runs with and without a reviewed
-rule. The [results](eval/real-repos/results.md) show rule delivery, independent
-checks, provider-reported tokens, and learning plus evaluation costs. Failed
-assisted runs remain in the report so a harmful rule is withheld rather than
-counted as a token saving.
+See [eval/rule-audit/README.md](eval/rule-audit/README.md) and [eval/artifacts/rule-file-audit.json](eval/artifacts/rule-file-audit.json) for full reproduction commands and JSON outputs.

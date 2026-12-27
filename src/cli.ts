@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { execFileSync, spawnSync } from "node:child_process";
+import { readRuleFile } from "./memory/rule-file.js";
 import { utility } from "./memory/utility.js";
 import { LocalSandbox } from "./sandbox/local-sandbox.js";
 import { DockerSandbox } from "./sandbox/docker-sandbox.js";
@@ -34,6 +36,8 @@ interface CliArgs {
 	paths: boolean;
 	requireTests: boolean;
 	instructions?: string;
+	rulesFile?: string;
+	shellFile?: string;
 	base: string;
 	provider: string;
 	model: string;
@@ -80,7 +84,8 @@ Usage:
   pi-memo distill --dir <path> --provider <name> --model <id>   (draft only)
   pi-memo memory  --dir <path>
   pi-memo verify --dir <trusted-checkout> --verify-cmd "<command>" [--require-tests] [--json]
-  pi-memo audit --dir <path> [--json]
+  pi-memo audit --dir <path> [--rules <rules.md|rules.yaml>] [--json]
+  pi-memo audit --dir <path> --shell-file agent.sh [--base HEAD] [--json]
   pi-memo audit --dir <path> --instructions AGENTS.md [--base HEAD] [--json]
   pi-memo history --dir <path> [--id <session-id>]
 
@@ -134,6 +139,8 @@ function parseArgs(argv: string[]): CliArgs {
 	let paths = false,
 		requireTests = false;
 	let instructions: string | undefined;
+	let rulesFile: string | undefined;
+	let shellFile: string | undefined;
 	let base = "HEAD";
 	let provider = "google";
 	let model = "gemini-flash-latest";
@@ -157,11 +164,15 @@ function parseArgs(argv: string[]): CliArgs {
 			case "--prompt":
 				prompt = argv[++i] ?? "";
 				break;
+			case "--shell-file":
+			case "--rules":
 			case "--instructions":
 			case "--base": {
 				const v = argv[++i];
 				if (!v || v.startsWith("-")) throw Error("Expected a value after " + token);
 				if (token === "--base") base = v;
+				else if (token === "--shell-file") shellFile = v;
+				else if (token === "--rules") rulesFile = path.resolve(v);
 				else instructions = v;
 				break;
 			}
@@ -261,6 +272,8 @@ function parseArgs(argv: string[]): CliArgs {
 		dir: path.resolve(dir),
 		sessionId,
 		instructions,
+		rulesFile,
+		shellFile,
 		base,
 		autoDistill,
 		checksOnly,
@@ -361,6 +374,42 @@ async function main() {
 		}
 		return;
 	}
+	if (args.subcommand === "audit" && args.shellFile) {
+		if (args.paths || args.instructions || args.rulesFile) {
+			throw Error("--shell-file selects a separate audit mode");
+		}
+		const file = args.shellFile;
+		if (!/^[\w.-]+(?:\/[\w.-]+)*\.sh$/.test(file) ||
+			file.split("/").some(part => part === "." || part === "..")) {
+			throw Error("Use a repository-relative .sh path");
+		}
+		const git = (...params: string[]) => execFileSync("git", params, {
+			cwd: args.dir, encoding: "utf8", maxBuffer: 4 * 1024 * 1024,
+			stdio: ["ignore", "pipe", "pipe"], timeout: 10000,
+		});
+		const base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}").trim();
+		const entry = git("ls-tree", base, "--", file);
+		if (!/^100(?:644|755) blob /m.test(entry)) {
+			throw Error("Shell audit requires a regular file tracked at the selected revision");
+		}
+		const script = git("cat-file", "blob", base + ":" + file);
+		const check = spawnSync("/bin/sh", ["-n"], {
+			input: script, encoding: "utf8", env: {}, timeout: 5000,
+		});
+		if (check.error) throw check.error;
+		const report = {
+			base,
+			file,
+			check: "Host /bin/sh syntax",
+			shebang: script.startsWith("#!") ? script.split("\n", 1)[0] : null,
+			passed: check.status === 0,
+			diagnostic: check.stderr.trim(),
+		};
+		if (args.json) console.log(JSON.stringify(report, null, 2));
+		else console.log(report.passed ? "Shell syntax passed · " + file : report.diagnostic);
+		if (!report.passed) process.exitCode = 1;
+		return;
+	}
 	if (args.subcommand === "audit" && args.paths) {
 		if (!args.instructions) throw Error("--paths requires --instructions");
 		const report = auditPaths(args.dir, args.instructions, args.base);
@@ -417,22 +466,25 @@ async function main() {
 		return;
 	}
 	if (args.subcommand === "audit") {
-		const md = fsSync.readFileSync(path.join(args.dir, ".pi-memo", "rules.md"), "utf8");
+		const filename = args.rulesFile ?? path.join(args.dir, ".pi-memo", "rules.md");
+		const md = fsSync.readFileSync(filename, "utf8");
+		const rules = args.rulesFile ? readRuleFile(md, filename) : parseRulesMarkdown(md).map(rule => ({ ...rule, requiredPaths: [] }));
 		const scripts = await readScripts(args.dir);
 		const checks = await Promise.all(
-			parseRulesMarkdown(md).map(async (rule) => {
+			rules.map(async (rule) => {
 				const { status, missing, changed, withheld, cosmetic, workspace } = await inspectEvidence(
 					args.dir,
 					rule,
 					scripts,
 				);
+				const missingPaths = rule.requiredPaths.filter(file => !fsSync.existsSync(path.join(args.dir, file)));
 				const u = await utility(args.dir, rule);
 				return {
 					id: rule.id,
-					status: u.status === "retired" ? "retired" : status,
-					missing,
+					status: u.status === "retired" ? "retired" : missingPaths.length ? "missing" : status,
+					missing: [...missing, ...missingPaths],
 					changed,
-					withheld: withheld || u.status === "retired",
+					withheld: withheld || missingPaths.length > 0 || u.status === "retired",
 					cosmetic,
 					workspace,
 					utility: u,

@@ -7,9 +7,8 @@ This study replays three independently merged upstream fixes to
 It starts at parent commit `a18d57d9139d2c8952d2f8316a03a6f54b7fa714`, before all three fixes.
 The first two are training tasks; Oman is a distinct held-out locale fix.
 
-Run `node eval/validator/run.mjs` from Pi-Memo root with `dist/validator-lab`
-cloned from upstream, `npm run build` complete, and local Ollama serving
-`qwen3.5:9b`. The script stores full outcomes, token totals, events, and
+Run the command below from Pi-Memo root with `dist/validator-lab`
+cloned from upstream, `npm run build` complete, and an NVIDIA NIM credential in `.env` as `OPENAI_API_KEY`. The script stores full outcomes, token totals, events, and
 source changes under a new `dist/validator-study-*` folder. It runs the
 same held-out prompt in fresh baseline and memory copies, with the model,
 tool limits, and check held constant.
@@ -23,3 +22,16 @@ including rejected ones, count toward the learning cost. The reviewed rule
 is authored in the runner after verified training; it is not an untouched
 output of the automatic distiller. Count the two training sessions when
 computing total costs.
+
+## NVIDIA NIM replay
+
+```sh
+OPENAI_COMPAT_BASE_URL=https://integrate.api.nvidia.com/v1 \
+PI_MEMO_NIM_THINKING=off node --env-file=.env eval/validator/run.mjs
+```
+
+The runner calls `nvidia/nemotron-3.5-lightning-30b-a3b` with a 20-turn
+cap and writes provider totals and events under `dist/`. Save the study
+path for independent rescoring.
+
+Set `PI_MEMO_QATAR=1` to test the Qatar addition on its parent revision. The Angola training prompt includes the published repair after the uncoached attempts failed.

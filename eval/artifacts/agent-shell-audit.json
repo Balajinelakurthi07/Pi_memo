@@ -1,0 +1,8 @@
+{
+  "base": "ae78802505da2c5be6f8e4a172a9f018beeb054f",
+  "file": "agent.sh",
+  "check": "Host /bin/sh syntax",
+  "shebang": "#!/bin/busybox ash",
+  "passed": false,
+  "diagnostic": "/bin/sh: line 510: syntax error near unexpected token `;;'\n/bin/sh: line 510: `\t\t\t\t\t\"data: \"*) data=\"${line#data: }\";;'"
+}

@@ -56,9 +56,8 @@ export class LocalSandbox implements Sandbox {
 		assertSafeCommand(cmd);
 
 		return new Promise((resolve, reject) => {
-			const child = spawn(cmd, {
+			const child = spawn("bash", ["-o", "pipefail", "-c", cmd], {
 				cwd: this.rootDir,
-				shell: true,
 				stdio: ["ignore", "pipe", "pipe"],
 			});
 

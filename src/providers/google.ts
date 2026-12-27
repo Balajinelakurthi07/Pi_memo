@@ -54,19 +54,19 @@ const rawGoogleStreamFn: StreamFn = async (modelRef, llmContext, options) => {
 			...(options?.signal !== undefined ? { signal: options.signal } : {}),
 			...(options?.responseSchema !== undefined || options?.seed !== undefined
 				? {
-						onPayload: (payload: unknown) => {
-							const p = payload as { config?: Record<string, unknown> };
-							const nextConfig: Record<string, unknown> = { ...(p.config ?? {}) };
-							if (options.responseSchema) {
-								nextConfig.responseMimeType = "application/json";
-								nextConfig.responseSchema = sanitizeGeminiSchema(options.responseSchema);
-							}
-							if (options.seed !== undefined) {
-								nextConfig.seed = options.seed;
-							}
-							return { ...p, config: nextConfig };
-						},
-					}
+					onPayload: (payload: unknown) => {
+						const p = payload as { config?: Record<string, unknown> };
+						const nextConfig: Record<string, unknown> = { ...(p.config ?? {}) };
+						if (options.responseSchema) {
+							nextConfig.responseMimeType = "application/json";
+							nextConfig.responseSchema = sanitizeGeminiSchema(options.responseSchema);
+						}
+						if (options.seed !== undefined) {
+							nextConfig.seed = options.seed;
+						}
+						return { ...p, config: nextConfig };
+					},
+				}
 				: {}),
 		},
 	) as unknown as Awaited<ReturnType<StreamFn>>;

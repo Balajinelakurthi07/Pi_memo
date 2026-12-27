@@ -66,9 +66,21 @@ export class DockerSandbox implements Sandbox {
 		const containerId = await this.ensureContainer();
 
 		return new Promise((resolve, reject) => {
-			const child = spawn("docker", ["exec", containerId, "sh", "-c", cmd], {
-				stdio: ["ignore", "pipe", "pipe"],
-			});
+			const child = spawn(
+				"docker",
+				[
+					"exec",
+					containerId,
+					"sh",
+					"-c",
+					'if command -v bash >/dev/null 2>&1; then exec bash -o pipefail -c "$1"; else exec sh -c "$1"; fi',
+					"_",
+					cmd,
+				],
+				{
+					stdio: ["ignore", "pipe", "pipe"],
+				},
+			);
 
 			let stdout = "";
 			let stderr = "";

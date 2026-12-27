@@ -6,16 +6,6 @@ The most defensible claim is about **when an agent uses evidence**. A rule tied 
 
 ## What was tested
 
-| Study | Unit | What it establishes |
-| --- | --- | --- |
-| Historical instructions | 3 published examples in pinned Git trees | The referenced path was absent in each snapshot |
-| False pass | Temporary pytest and Node projects | A zero exit can conceal an empty test run |
-| Public npm guidance | 25 references in 2 repositories | Rechecking dependencies can surface changes behind real instructions |
-| Release comparisons | 148 manifest pairs and a separate 57 script pairs with readable source | Same-name changes exist, sometimes outside the manifest |
-| Paired command selection | 30 constructed tasks × 2 prompt conditions × 2 model sizes | Selection accuracy, help, harm and input cost |
-| Pipeline editing | 16 tasks × 3 memory policies × 2 tool setups | First edit, final state and successful verification can differ |
-| Working context | 3 synthetic logs × 4 conditions | What elision can remove and a rule can restore |
-
 The two model sizes share a family. Repeated variants share fixtures. Results are descriptive. Neither 120 sampled answers nor 96 agent runs represent that many independent software problems.
 
 ## A real failure pattern
@@ -48,16 +38,7 @@ Each case asks which opaque command prepares a fixture. Five project names cross
 
 We sampled a prompt without advice and the same prompt with advice in alternating order. Local Ollama used Qwen3.5 9B and 4B, temperature zero, seed 17, thinking disabled, one sample per arm. Each policy selects one of the two recorded answers. It does not generate a third answer. The scorer accepts a literal allow-listed npm command, runs the fixed script in a temporary fixture, and checks its output against the task. Model text is never evaluated as shell code.
 
-| Policy | 9B correct | Help / harm | 4B correct | Help / harm | Input tokens per model |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| No rule | 23 | 0 / 0 | 24 | 0 / 0 | 2,034 |
-| Always inject | 27 | 7 / 3 | 26 | 5 / 3 | 3,180 |
-| Check script name | 28 | 7 / 2 | 27 | 5 / 2 | 2,989 |
-| Check script graph | 29 | 7 / 1 | 27 | 5 / 2 | 2,798 |
-| Require matching bytes | 27 | 4 / 0 | 28 | 4 / 0 | 2,416 |
-| Check parsed entry code | 30 | 7 / 0 | 29 | 5 / 0 | 2,607 |
-
-Denominator 30 per column. Help means a failure without memory became a pass. Harm is the reverse. Input counts total the selected arms over 30 tasks. The 9B cases informed design, and 4B repeats the same fixtures. Zero observed harms does not guarantee future safety. Inspect [9B](../eval/artifacts/paired-qwen3.5-9b.json) or [4B](../eval/artifacts/paired-qwen3.5-4b.json). In file-invoice, 9B selected amber without advice and delta with the outdated rule. Only amber prepared the correct data.
+Each model used 30 cases. Help means a failure without memory became a pass. Harm is the reverse. Input counts total the selected arms over 30 tasks. The 9B cases informed design, and 4B repeats the same fixtures. Zero observed harms does not guarantee future safety. Inspect [9B](../eval/artifacts/paired-qwen3.5-9b.json) or [4B](../eval/artifacts/paired-qwen3.5-4b.json). In file-invoice, 9B selected amber without advice and delta with the outdated rule. Only amber prepared the correct data.
 
 ## The harder file-editing test
 
@@ -65,16 +46,7 @@ Qwen3.5 9B edited a real temporary pipeline.json using the harness. Two projects
 
 The restricted executor allowed reads of two files and writes to the pipeline. Its test compared parsed JSON to the expected object. It never passed generated commands to a shell. The outside scorer separately compared the final file with the same specification. The fixed tool experiment changed the model’s tool descriptions and system prompt together. Order and generation variability are additional confounders.
 
-| Tool | Memory | First correct | Final correct | Gate verified | Total model tokens |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Restricted bash | Off | 12 | 15 | 12 | 77,885 |
-| Restricted bash | Unpinned | 15 | 15 | 13 | 77,357 |
-| Restricted bash | Checked | 13 | 15 | 12 | 80,370 |
-| Fixed check | Off | 13 | 16 | 13 | 79,353 |
-| Fixed check | Unpinned | 16 | 16 | 16 | 73,210 |
-| Fixed check | Checked | 15 | 16 | 15 | 74,477 |
-
-Every row contains 16 runs. Unpinned rules still undergo basic availability checks. In each tool setup, unpinned advice reached 12 cases and checked advice reached eight. Memory did not improve final correctness. Unpinned advice did best on first edits. On inventory-equivalent, unchanged behavior had different syntax, so withholding the rule lost a useful clue. On config-only, dependencies looked unchanged despite a changed task requirement. Neither issue is solved by parsed matching.
+Each tool and memory condition used 16 runs. Unpinned rules still undergo basic availability checks. In each tool setup, unpinned advice reached 12 cases and checked advice reached eight. Memory did not improve final correctness. Unpinned advice did best on first edits. On inventory-equivalent, unchanged behavior had different syntax, so withholding the rule lost a useful clue. On config-only, dependencies looked unchanged despite a changed task requirement. Neither issue is solved by parsed matching.
 
 In inventory-renamed all three original policies missed the deadline. A [diagnostic run](../eval/artifacts/diagnostic-qwen3.5-9b.json) showed attempts to use unsupported shell commands. The fixed check setup recovered the case across all policies. This observation motivates an explicit tool contract. It does not isolate a causal effect. See the [original](../eval/artifacts/workflows-qwen3.5-9b.json) and [fixed tool](../eval/artifacts/limited-workflows-qwen3.5-9b.json) runs.
 

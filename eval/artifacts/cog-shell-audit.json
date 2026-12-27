@@ -1,0 +1,8 @@
+{
+  "base": "ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2",
+  "file": "tools/install.sh",
+  "check": "Host /bin/sh syntax",
+  "shebang": "#!/bin/sh",
+  "passed": true,
+  "diagnostic": ""
+}

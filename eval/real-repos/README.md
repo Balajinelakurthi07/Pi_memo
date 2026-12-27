@@ -5,20 +5,16 @@ helps a coding agent on a **different** issue in the same public repository.
 It is a local replay of public issue or pull request histories. Nothing is
 submitted upstream by the benchmark.
 
-| Repository | Training history | Held-out history | Bug family |
-| --- | --- | --- | --- |
-| [date-fns](https://github.com/date-fns/date-fns) | [#4675](https://github.com/date-fns/date-fns/issues/4675), [#4674](https://github.com/date-fns/date-fns/issues/4674) | [#4665](https://github.com/date-fns/date-fns/issues/4665) | locale formatter/parser mismatch |
-| [validator.js](https://github.com/validatorjs/validator.js) | [#2514](https://github.com/validatorjs/validator.js/pull/2514), [#2512](https://github.com/validatorjs/validator.js/pull/2512) | [#2502](https://github.com/validatorjs/validator.js/pull/2502) | country-specific phone regex |
-| [vercel/ms](https://github.com/vercel/ms) | [#111](https://github.com/vercel/ms/pull/111) | [#117](https://github.com/vercel/ms/pull/117) | duration parser regex |
+- Date-fns trains on the Japanese and Welsh era issues and tests French era parsing. [#4675](https://github.com/date-fns/date-fns/issues/4675), [#4674](https://github.com/date-fns/date-fns/issues/4674), [#4665](https://github.com/date-fns/date-fns/issues/4665)
+- Validator.js trains on the Cyprus and Angola changes and tests Oman. A separate holdout tests Qatar. [#2514](https://github.com/validatorjs/validator.js/pull/2514), [#2512](https://github.com/validatorjs/validator.js/pull/2512), [#2502](https://github.com/validatorjs/validator.js/pull/2502), [#2556](https://github.com/validatorjs/validator.js/pull/2556)
 
 ## Valid comparison
 
 Each held-out pair uses the same pinned upstream commit, model, prompt,
 turn cap, executor, and fixed check. The sole controlled difference is
-whether a reviewed Pi-Memo rule is available in `.pi-memo/rules.md`. The
-local model is Ollama `qwen3.5:9b` with digest
-`d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911`.
-There is no generation seed, so a single pair has sampling noise. The
+whether a reviewed Pi-Memo rule is available in `.pi-memo/rules.md`. The NVIDIA NIM runs use
+`nvidia/nemotron-3.5-lightning-30b-a3b` with a 20-turn limit. These small
+paired runs have generation variability. The
 source starts from a fresh archive for each arm, or the held-out matcher
 is reset to the same original file. The actual agent must edit source;
 passing the checker without a source change does not count as a repair.
@@ -40,3 +36,9 @@ these are controlled replays rather than a blinded prospective study.
 
 Runner details: [date-fns](../date-fns/README.md),
 [validator.js](../validator/README.md), [vercel/ms](../ms-distinct/README.md).
+
+
+Run `node eval/real-repos/verify-nim.mjs <date-fns-run-dir> <validator-run-dir>`
+to check the French and Oman comparisons, including the independent
+regression probes. The study output and exploratory comparisons stay in
+`dist/`.

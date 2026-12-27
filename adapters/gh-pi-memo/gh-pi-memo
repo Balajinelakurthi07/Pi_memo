@@ -1,0 +1,2 @@
+#!/bin/sh
+exec "${PI_MEMO_BIN:-pi-memo}" audit "$@"

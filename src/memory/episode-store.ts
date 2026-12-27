@@ -19,13 +19,55 @@ async function fileExists(targetPath: string): Promise<boolean> {
 	}
 }
 
+const READ_ONLY_BASH_BINARIES = new Set(["ls", "cat", "head", "tail", "rg", "grep", "find", "pwd"]);
+const READ_ONLY_GIT_SUBCOMMANDS = new Set(["log", "show", "status", "diff", "remote", "grep"]);
+
+export function isReadOnlyBashCommand(command: string): boolean {
+	const trimmed = command.trim();
+	if (!trimmed) return true;
+	const segments = trimmed.split(/&&|\|\||[;|]/).map((s) => s.trim()).filter(Boolean);
+	if (segments.length === 0) return true;
+
+	for (const seg of segments) {
+		const tokens = seg.split(/\s+/).filter(Boolean);
+		let idx = 0;
+		while (idx < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[idx])) {
+			idx++;
+		}
+		if (idx >= tokens.length) continue;
+
+		const bin = path.basename(tokens[idx]);
+		if (READ_ONLY_BASH_BINARIES.has(bin)) continue;
+		if (bin === "git") {
+			const sub = tokens[idx + 1] ?? "";
+			if (READ_ONLY_GIT_SUBCOMMANDS.has(sub)) continue;
+			return false;
+		}
+		if (bin === "sed") {
+			const rest = tokens.slice(idx + 1);
+			if (rest.some((t) => t === "-i" || t.startsWith("-i"))) return false;
+			if (rest.some((t) => t === "-n" || t.startsWith("-n"))) continue;
+			return false;
+		}
+		return false;
+	}
+	return true;
+}
+
 export function normalizeErrorSignature(rawError: string): string {
 	const lines = rawError
 		.split("\n")
 		.map((line) => line.trim())
 		.filter((line) => line.length > 0);
 
-	const errorLine = lines.find((line) => /\b(Error|AssertionError):|\bTS\d+:/i.test(line)) ?? lines[0] ?? "";
+	const nonExitLines = lines.filter((line) => !/^exit\s*code\s*:?\s*\d+\.?$/i.test(line));
+	const pool = nonExitLines.length > 0 ? nonExitLines : lines;
+
+	const errorLine =
+		pool.find((line) => /\b(Error|AssertionError):|\bTS\d+:/i.test(line)) ??
+		pool.find((line) => /✖\s*failing tests|\bFAIL\b|\bError\s*\[/i.test(line)) ??
+		pool[0] ??
+		"";
 
 	return errorLine
 		.replace(/"[^"]*"/g, '"<PATH>"')
@@ -78,7 +120,11 @@ export function createEpisodeRecorder(options: EpisodeStoreOptions): {
 			return undefined;
 		}
 
-		if (pendingFailure && toolCall.name !== "read") {
+		if (
+			pendingFailure &&
+			toolCall.name !== "read" &&
+			!(toolCall.name === "bash" && isReadOnlyBashCommand(String(args.command ?? "")))
+		) {
 			let evidence: FailureTransition["evidence"];
 			if (toolCall.name === "bash" && typeof args.command === "string" && /npm\s+run/.test(args.command)) {
 				const root = options.workspace ?? options.rootDir;

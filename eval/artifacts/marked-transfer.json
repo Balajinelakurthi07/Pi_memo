@@ -1,0 +1,131 @@
+{
+  "repository": "markedjs/marked",
+  "provider": "openai-compat",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "rpm": 20,
+  "studyDir": "/Users/balajinelakurthi/Projects/Pi_memo/dist/marked-study-Cpj9ao",
+  "train": [
+    {
+      "label": "Train-C1",
+      "commit": "c06a55b638d8e88d1e99e0a47e413560f1ab4e8f",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 17,
+      "inputTokens": 161121,
+      "outputTokens": 12791,
+      "totalTokens": 173912,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    {
+      "label": "Train-C2",
+      "commit": "98ebb9f734bcd6101dea96e98d822e2036c408dc",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 14,
+      "inputTokens": 51460,
+      "outputTokens": 19642,
+      "totalTokens": 71102,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    {
+      "label": "Train-C3",
+      "commit": "78d948c8e8e4892d231ddbbec6e212e68e840876",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 25,
+      "inputTokens": 242008,
+      "outputTokens": 23201,
+      "totalTokens": 265209,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    }
+  ],
+  "distilledRules": [
+    {
+      "id": "R-01",
+      "triggerStack": [
+        "node",
+        "typescript"
+      ],
+      "triggerKeywords": [
+        "esbuild",
+        "dist",
+        "ESM",
+        "module resolution",
+        "stale artifact"
+      ],
+      "diagnosis": "Tests execute against missing or stale dist ESM build artifacts because TypeScript source is not compiled before module resolution and test execution.",
+      "prescription": "Run `npm run build:esbuild` before tests to regenerate stale dist ESM build artifacts.",
+      "confidence": 0.92,
+      "sourceEpisodeIds": [
+        "ep_1798325727538_1",
+        "ep_1798325926754_2",
+        "ep_1798326222528_3"
+      ],
+      "scriptSnapshot": {
+        "build:esbuild": "2dc244106e5e25f3a6718e4423555adf7bc85c7dd1816ea06f275bf3e4a6e9c6"
+      },
+      "fileSnapshot": {
+        "esbuild.config.js": {
+          "code": "ast1-5fa301d85b3a96f05cb10fdebb324cdbdf91a882ddd82c519edd5cae270f687e",
+          "raw": "3f9077f0b6a8bbd2fb32639db26b74d7fb0f2e37c3e1f19020b7647fa9787ce3"
+        }
+      }
+    }
+  ],
+  "heldOut": {
+    "armA": {
+      "label": "HeldOut-NoRules",
+      "commit": "b1e75d66b39f4800623e70a47dd33e0444d70b1a",
+      "mode": "compaction",
+      "outcome": "max_turns_reached",
+      "turns": 30,
+      "inputTokens": 492678,
+      "outputTokens": 13713,
+      "totalTokens": 506391,
+      "loopBlocks": 2,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": ""
+    },
+    "armB": {
+      "label": "HeldOut-WithRules",
+      "commit": "b1e75d66b39f4800623e70a47dd33e0444d70b1a",
+      "mode": "full",
+      "outcome": "max_turns_reached",
+      "turns": 30,
+      "inputTokens": 540245,
+      "outputTokens": 19378,
+      "totalTokens": 559623,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 1,
+      "reportedPassed": false,
+      "hiddenPassed": false,
+      "hiddenError": "node:internal/modules/run_main:111\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '<ul>\\n<li><ul>\\n<li>item</li>\\n</ul>\\n<hr>\\n<p>after</p>\\n</li>\\n</ul>\\n'\n- '<ul>\\n<li><ul>\\n<li>item</li>\\n</ul>\\n<hr>\\nafter</li>\\n</ul>\\n'\n\n    at file:///Users/balajinelakurthi/Projects/Pi_memo/dist/marked-study-Cpj9ao/heldout-withrules-v3-try2/[eval1]:5:14\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at async node:internal/modules/esm/loader:226:26\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:223:20)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '<ul>\\n<li><ul>\\n<li>item</li>\\n</ul>\\n<hr>\\n<p>after</p>\\n</li>\\n</ul>\\n',\n  expected: '<ul>\\n<li><ul>\\n<li>item</li>\\n</ul>\\n<hr>\\nafter</li>\\n</ul>\\n',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.1\n",
+      "lastError": ""
+    },
+    "tokenDeltaPct": "—",
+    "turnDelta": 0,
+    "learningTokens": 510223
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "repository": "ljharb/qs",
+  "provider": "openai-compat",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "rpm": 20,
+  "studyDir": "/Users/balajinelakurthi/Projects/Pi_memo/dist/qs-study-FMLuQO",
+  "train": [
+    {
+      "label": "Train-C1",
+      "commit": "05a875552a31829825c3ebf8899f280011aa06be",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 6,
+      "inputTokens": 49110,
+      "outputTokens": 1507,
+      "totalTokens": 50617,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    },
+    {
+      "label": "Train-C2",
+      "commit": "db33adf7f4a9c19d9891f095480fe80879b250b5",
+      "mode": "full",
+      "outcome": "success",
+      "turns": 10,
+      "inputTokens": 106916,
+      "outputTokens": 2720,
+      "totalTokens": 109636,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": true,
+      "hiddenPassed": true,
+      "hiddenError": "",
+      "lastError": ""
+    }
+  ],
+  "distilledRules": [],
+  "heldOutC3": {
+    "armA": {
+      "label": "C3-Baseline",
+      "commit": "44faabb782ec46178df46f5f665cfa68807d79fc",
+      "mode": "baseline",
+      "outcome": "failure",
+      "turns": 9,
+      "inputTokens": 89023,
+      "outputTokens": 26165,
+      "totalTokens": 115188,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": false,
+      "hiddenPassed": false,
+      "hiddenError": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   'next=/search?filter': {\n+     name: 'x'\n+   }\n-   next: '/search?filter[name]=x'\n  }\n\n    at [eval]:4:14\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:485:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:483:60)\n    at evalFunction (node:internal/process/execution:317:30)\n    at evalTypeScript (node:internal/process/execution:329:3)\n    at node:internal/main/eval_string:71:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { 'next=/search?filter': { name: 'x' } },\n  expected: { next: '/search?filter[name]=x' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.1\n",
+      "lastError": "The operation was aborted due to timeout"
+    },
+    "armB": {
+      "label": "C3-Full",
+      "commit": "44faabb782ec46178df46f5f665cfa68807d79fc",
+      "mode": "full",
+      "outcome": "max_turns_reached",
+      "turns": 25,
+      "inputTokens": 372390,
+      "outputTokens": 29156,
+      "totalTokens": 401546,
+      "loopBlocks": 0,
+      "verificationRetries": 0,
+      "rulesInjected": 0,
+      "reportedPassed": false,
+      "hiddenPassed": false,
+      "hiddenError": "node:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   a: '[x]=1'\n-   'a=': {\n-     x: '1'\n-   }\n  }\n\n    at [eval]:6:14\n    at runScriptInThisContext (node:internal/vm:219:10)\n    at node:internal/process/execution:485:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:483:60)\n    at evalFunction (node:internal/process/execution:317:30)\n    at evalTypeScript (node:internal/process/execution:329:3)\n    at node:internal/main/eval_string:71:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { a: '[x]=1' },\n  expected: { 'a=': { x: '1' } },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.1\n",
+      "lastError": ""
+    },
+    "tokenDeltaPct": "—",
+    "learningTokens": 160253
+  }
+}

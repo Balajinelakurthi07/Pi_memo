@@ -39,9 +39,27 @@ export function agentLoop(
 		},
 		signal,
 		streamFn,
-	).then((messages) => {
-		stream.end(messages);
-	});
+	)
+		.then((messages) => {
+			stream.end(messages);
+		})
+		.catch((err) => {
+			const errorMsg: AgentMessage = {
+				role: "assistant",
+				content: [],
+				provider: config.model.provider,
+				model: config.model.id,
+				usage: { input: 0, output: 0, totalTokens: 0 },
+				stopReason: "error",
+				errorMessage: err instanceof Error ? err.message : String(err),
+				timestamp: Date.now(),
+			};
+			const fallbackMessages = [...context.messages, ...prompts, errorMsg];
+			stream.push({ type: "message_start", message: errorMsg });
+			stream.push({ type: "message_end", message: errorMsg });
+			stream.push({ type: "agent_end", messages: fallbackMessages });
+			stream.end(fallbackMessages);
+		});
 
 	return stream;
 }
@@ -68,9 +86,27 @@ export function agentLoopContinue(
 		},
 		signal,
 		streamFn,
-	).then((messages) => {
-		stream.end(messages);
-	});
+	)
+		.then((messages) => {
+			stream.end(messages);
+		})
+		.catch((err) => {
+			const errorMsg: AgentMessage = {
+				role: "assistant",
+				content: [],
+				provider: config.model.provider,
+				model: config.model.id,
+				usage: { input: 0, output: 0, totalTokens: 0 },
+				stopReason: "error",
+				errorMessage: err instanceof Error ? err.message : String(err),
+				timestamp: Date.now(),
+			};
+			const fallbackMessages = [...context.messages, errorMsg];
+			stream.push({ type: "message_start", message: errorMsg });
+			stream.push({ type: "message_end", message: errorMsg });
+			stream.push({ type: "agent_end", messages: fallbackMessages });
+			stream.end(fallbackMessages);
+		});
 
 	return stream;
 }

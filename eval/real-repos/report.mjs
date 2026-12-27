@@ -47,14 +47,5 @@ for(const [name,path] of Object.entries(paths)){
   summary.push({repository:name,commit:spec.commit,study:path,training:spec.training.map(issue=>({issue,url:spec.source+issue})),learningTokens,experimentalTokens,pairs,attempts});
 }
 const output={model:'ollama/qwen3.5:9b',modelDigest:'d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911',summary};
-fs.writeFileSync(resolve('eval/artifacts/real-repos.json'),JSON.stringify(output,null,2));
-const rows=['# Real repository transfer results','','Provider-reported token counts. A saving is reported only when both arms pass available checks, the source changed, and the rule was injected. Learning cost includes recorded training and distillation tokens, including unsuccessful attempts. Break-even includes all evaluation arms attempted so far. Human review time and test CPU are excluded.','','| Repository | Held-out issue | No memory | With memory | Rule delivered | Token delta for passing pair | Learning tokens | Break-even comparable tasks |','| --- | --- | --- | --- | --- | ---: | ---: | ---: |'];
-for(const group of summary)for(const pair of group.pairs){
-  const cell=arm=>arm?`${arm.checkPassed?'pass':'fail'}, ${arm.tokens??'unknown'} tokens${arm.hiddenPassed===false?', hidden fail':''}${arm.upstreamSuitePassed===false?', suite fail':''}`:'not run';
-  rows.push(`| ${group.repository} | [#${pair.issue}](${pair.url}) | ${cell(pair.without)} | ${cell(pair.withMemory)} | ${pair.withMemory?.ruleInjected?'yes':'no'} | ${pair.tokenDeltaForPassingPair??'—'} | ${group.learningTokens} | ${pair.breakEvenComparableTasks??'—'} |`);
-}
-rows.push('','A passing targeted check does not establish full upstream-suite correctness. A failed assisted arm is evidence to review or retire the rule. These are exploratory paired runs, not a statistical estimate. See [method](README.md) and the runner README files for pinned revisions and exact checks.');
-rows.push('','## All held-out attempts','','The main table shows the most recent pair for each issue. Earlier attempts remain in the cost total and are listed here.','','| Repository | Issue | Attempt | Arm | Fixed check | Tokens | Harness verification | Rule delivered |','| --- | --- | ---: | --- | --- | ---: | --- | --- |');
-for(const group of summary)for(const attempt of group.attempts)rows.push(`| ${group.repository} | #${attempt.issue} | ${attempt.index} | ${attempt.arm} | ${attempt.passed?'pass':'fail'} | ${attempt.tokens??'unknown'} | ${attempt.verified} | ${attempt.ruleInjected?'yes':'no'} |`);
-fs.writeFileSync(resolve('eval/real-repos/results.md'),rows.join('\n')+'\n');
-console.log(rows.join('\n'));
+fs.writeFileSync(resolve('dist/real-repos-exploratory.json'),JSON.stringify(output,null,2));
+console.log(JSON.stringify(output,null,2));

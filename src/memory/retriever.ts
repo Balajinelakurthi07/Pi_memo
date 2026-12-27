@@ -223,6 +223,14 @@ export function createRuleRetriever(
 				addRules(selectReactiveRules(unscoped, extractToolErrorText(msg), injectedRuleIds, topK));
 		}
 		addRules(selectTopRules(unscoped, options.repoStack, options.taskPrompt, topK));
+		const verifiedScriptRules = unscoped
+			.filter(
+				(rule) =>
+					rule.scriptSnapshot &&
+					Object.keys(rule.scriptSnapshot).some((scriptName) => Object.prototype.hasOwnProperty.call(scripts, scriptName)),
+			)
+			.sort((a, b) => b.confidence - a.confidence);
+		addRules(verifiedScriptRules);
 		options.onSelection?.(allRules, injectedRules);
 
 		if (injectedRules.length === 0) {

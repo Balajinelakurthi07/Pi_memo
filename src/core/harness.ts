@@ -68,6 +68,7 @@ export interface HarnessConfig {
 	compactorStreamFn?: StreamFn;
 	saveSession?: boolean;
 	systemPrompt?: string;
+	protectTests?: boolean;
 	onEvent?: (event: HarnessEvent) => void;
 }
 
@@ -187,7 +188,7 @@ export function createHarness(config: HarnessConfig): {
 
 		let verificationPassed = true;
 		const check: { status: HarnessRunResult["verification"] } = { status: "unverified" };
-		const loopDetector = createLoopDetector();
+		const loopDetector = createLoopDetector({ rootDir });
 		const verificationGate = createVerificationGate({
 			rootDir,
 			sandbox,
@@ -303,6 +304,22 @@ export function createHarness(config: HarnessConfig): {
 			maxTurns,
 			convertToLlm: defaultConvertToLlm,
 			beforeToolCall: async (input, toolSignal) => {
+				if (
+					config.protectTests &&
+					(input.toolCall.name === "edit" || input.toolCall.name === "write") &&
+					typeof input.args.path === "string"
+				) {
+					const rel = path
+						.relative(rootDir, path.resolve(rootDir, input.args.path))
+						.split(path.sep)
+						.join("/");
+					if (rel === "test" || rel.startsWith("test/") || rel === "tests" || rel.startsWith("tests/")) {
+						return {
+							block: true,
+							reason: "Modifying test files is blocked. Fix the implementation in lib/ instead.",
+						};
+					}
+				}
 				if (metrics.turns >= maxTurns) {
 					hitMaxTurns = true;
 					return {

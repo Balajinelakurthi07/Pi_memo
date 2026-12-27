@@ -1,5 +1,5 @@
 import { EventStream } from "../core/event-stream.js";
-import { isRetryableTransportError } from "../core/llm-boundary.js";
+import { getDefaultRateLimiter, isRetryableTransportError } from "../core/llm-boundary.js";
 import type {
 	AssistantMessage,
 	AssistantMessageEvent,
@@ -141,13 +141,21 @@ export function createOpenAICompatStreamFn(config: OpenAICompatConfig): StreamFn
 								},
 							}
 						: {}),
+					...(new URL(url).hostname === "integrate.api.nvidia.com" &&
+						modelRef.id.startsWith("nvidia/nemotron-3.5-") &&
+						process.env.PI_MEMO_NIM_THINKING === "off"
+						? { chat_template_kwargs: { enable_thinking: false } }
+						: {}),
 					temperature,
 					...(options?.seed !== undefined ? { seed: options.seed } : {}),
 					stream: false,
 				};
 
 		const startedAt = Date.now();
-		const backoffScheduleMs = [2_000, 5_000, 10_000];
+		const backoffScheduleMs = [5_000, 15_000, 30_000];
+		const rpmEnv = Number(process.env.PI_MEMO_RPM);
+		const useLimiter = !nativeOllama && Number.isFinite(rpmEnv) && rpmEnv > 0;
+		const rateLimiter = useLimiter ? getDefaultRateLimiter() : null;
 		let response: Response | undefined;
 		let lastErr: unknown;
 
@@ -155,11 +163,15 @@ export function createOpenAICompatStreamFn(config: OpenAICompatConfig): StreamFn
 			if (options?.signal?.aborted) {
 				throw new Error("Request aborted");
 			}
+			if (rateLimiter) {
+				await rateLimiter.acquire(options?.signal);
+			}
 			const timeoutSignal = AbortSignal.timeout(120_000);
 			const combinedSignal = options?.signal
 				? AbortSignal.any([options.signal, timeoutSignal])
 				: timeoutSignal;
 
+			let retryAfterMs: number | undefined;
 			try {
 				const resp = await fetch(url, {
 					method: "POST",
@@ -171,8 +183,15 @@ export function createOpenAICompatStreamFn(config: OpenAICompatConfig): StreamFn
 					signal: combinedSignal,
 				});
 				response = resp;
-				if (resp.ok || (resp.status !== 502 && resp.status !== 503)) {
+				if (resp.ok || (resp.status !== 429 && resp.status !== 502 && resp.status !== 503)) {
 					break;
+				}
+				const retryAfterHeader = resp.headers.get("retry-after");
+				if (retryAfterHeader) {
+					const parsedSec = Number(retryAfterHeader);
+					if (Number.isFinite(parsedSec) && parsedSec > 0) {
+						retryAfterMs = Math.min(parsedSec * 1_000, 60_000);
+					}
 				}
 				const errText = await resp.text().catch(() => resp.statusText);
 				lastErr = new Error(`${config.name} API error (${resp.status} ${resp.statusText}): ${errText}`);
@@ -184,7 +203,7 @@ export function createOpenAICompatStreamFn(config: OpenAICompatConfig): StreamFn
 			}
 
 			if (attempt < backoffScheduleMs.length) {
-				const delayMs = backoffScheduleMs[attempt];
+				const delayMs = retryAfterMs ?? backoffScheduleMs[attempt];
 				await new Promise<void>((resolve, reject) => {
 					const timer = setTimeout(resolve, delayMs);
 					options?.signal?.addEventListener(

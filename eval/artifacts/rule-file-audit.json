@@ -1,0 +1,123 @@
+{
+  "audits": [
+    {
+      "repo": "ZJU-PL/pyflow",
+      "commit": "0128cfd98dccabf86b82d37e0ca956e1ed8852ba",
+      "line": 28,
+      "from": "tests/ifds",
+      "to": "tests/analysis/ifds",
+      "results": [
+        {
+          "id": "documented-path",
+          "status": "missing",
+          "missing": [
+            "tests/ifds"
+          ],
+          "changed": [],
+          "withheld": true,
+          "cosmetic": [],
+          "workspace": [],
+          "utility": {
+            "status": "active",
+            "helpful": 0,
+            "harmful": 0,
+            "unknown": 0,
+            "seen": 0,
+            "weight": 1,
+            "rows": [],
+            "revision": "b8d3c63e51c06cccdb5ff48eba18c78298109aa4e1195daed4f8eec7c4a49754"
+          }
+        },
+        {
+          "id": "replacement-candidate",
+          "status": "unscoped",
+          "missing": [],
+          "changed": [],
+          "withheld": false,
+          "cosmetic": [],
+          "workspace": [],
+          "utility": {
+            "status": "active",
+            "helpful": 0,
+            "harmful": 0,
+            "unknown": 0,
+            "seen": 0,
+            "weight": 1,
+            "rows": [],
+            "revision": "82ce50025b03be2dba80e3f73b62037d3c7ac11b940300c362478e699bfec0a3"
+          }
+        }
+      ],
+      "suggestions": [
+        "tests/analysis/ifds",
+        "tests/checker/ifds",
+        "src/pyflow/analysis/ifds"
+      ]
+    },
+    {
+      "repo": "replicate/cog",
+      "commit": "ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2",
+      "line": 317,
+      "from": "python/cog/base_predictor.py",
+      "to": "python/cog/predictor.py",
+      "results": [
+        {
+          "id": "documented-path",
+          "status": "missing",
+          "missing": [
+            "python/cog/base_predictor.py"
+          ],
+          "changed": [],
+          "withheld": true,
+          "cosmetic": [],
+          "workspace": [],
+          "utility": {
+            "status": "active",
+            "helpful": 0,
+            "harmful": 0,
+            "unknown": 0,
+            "seen": 0,
+            "weight": 1,
+            "rows": [],
+            "revision": "7e02d6599e88a6b11252f1b29785f3a26329afe3496e6018121295857b384910"
+          }
+        },
+        {
+          "id": "replacement-candidate",
+          "status": "unscoped",
+          "missing": [],
+          "changed": [],
+          "withheld": false,
+          "cosmetic": [],
+          "workspace": [],
+          "utility": {
+            "status": "active",
+            "helpful": 0,
+            "harmful": 0,
+            "unknown": 0,
+            "seen": 0,
+            "weight": 1,
+            "rows": [],
+            "revision": "50fbc38c35fc3e9f72353e364a3caa73a5e89dff9e5e96018a0799e3d9a27049"
+          }
+        }
+      ],
+      "suggestions": [
+        "python/cog/predictor.py"
+      ]
+    }
+  ],
+  "review": "Here is a summary of the two audit findings for a maintainer:\n\n### 1. ZJU-PL/pyflow (Commit 0128cfd)\n*   **Issue:** A documented path `tests/ifds` has been **removed** from the repository.\n*   **Status:** The path is currently **missing**.\n*   **Suggested Replacements:** The system suggests moving the tests to `tests/analysis/ifds`, `tests/checker/ifds`, or `src/pyflow/analysis/ifds`.\n*   **Action:** Check the candidate paths listed above to determine if the tests were legitimately moved or if this is a broken reference.\n\n### 2. replicate/cog (Commit ee8ae12)\n*   **Issue:** A documented path `python/cog/base_predictor.py` has been **removed** from the repository.\n*   **Status:** The path is currently **missing**.\n*   **Suggested Replacement:** The system suggests `python/cog/predictor.py`.\n*   **Action:** Check the candidate path `python/cog/predictor.py` to verify if the file was renamed or restructured.",
+  "usage": {
+    "prompt_tokens": 765,
+    "completion_tokens": 248,
+    "total_tokens": 1013,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "verifiedEntryPoint": "gh 2.108.0 pi-memo"
+}

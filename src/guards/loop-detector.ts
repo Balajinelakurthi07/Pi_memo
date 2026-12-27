@@ -1,13 +1,18 @@
+import * as fs from "node:fs";
 import * as path from "node:path";
 import type { AgentLoopConfig, JsonObject } from "../core/types.js";
+import { isReadOnlyBashCommand } from "../memory/episode-store.js";
 
 export interface LoopDetectorOptions {
-	windowSize?: number;           // Default: 6
-	maxRepeats?: number;           // Default: 2
-	hardStopAt?: number;           // Default: 5 (consecutive blocks or identical repeats)
-	maxRedundantReads?: number;    // Default: 3
-	maxTotalReadsPerFile?: number; // Default: 10
-	defaultReadLimit?: number;     // Default: 200 (must match `read` tool default)
+	rootDir?: string;
+	windowSize?: number;              // Default: 6
+	maxRepeats?: number;              // Default: 2
+	hardStopAt?: number;              // Default: 5 (consecutive blocks or identical repeats)
+	maxRedundantReads?: number;       // Default: 3
+	maxTotalReadsPerFile?: number;    // Default: 10
+	defaultReadLimit?: number;        // Default: 200 (must match `read` tool default)
+	maxEditsWithoutPass?: number;     // Default: 5
+	terminateEditsWithoutPass?: number; // Default: 8
 }
 
 export interface LineRange {
@@ -157,10 +162,27 @@ export function createLoopDetector(options: LoopDetectorOptions = {}): {
 	const maxRedundantReads = options.maxRedundantReads ?? 3;
 	const maxTotalReadsPerFile = options.maxTotalReadsPerFile ?? 10;
 	const defaultReadLimit = options.defaultReadLimit ?? 200;
+	const maxEditsWithoutPass = options.maxEditsWithoutPass ?? 5;
+	const terminateEditsWithoutPass = options.terminateEditsWithoutPass ?? 8;
 
 	let recentSignatures: string[] = [];
 	let consecutiveBlocks = 0;
 	const readStateByPath = new Map<string, FileReadState>();
+	const editsWithoutPassByPath = new Map<string, number>();
+	let noGitRepository = options.rootDir ? !fs.existsSync(path.join(options.rootDir, ".git")) : false;
+
+	function isGitCommand(command: string): boolean {
+		for (const segment of command.split(/&&|\|\||[;|]/)) {
+			const tokens = (segment.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((t) =>
+				t.replace(/^(['"])(.*)\1$/, "$2"),
+			);
+			const cmdIdx = tokens.findIndex((t) => !/^[A-Za-z_]\w*=/.test(t));
+			if (cmdIdx !== -1 && path.basename(tokens[cmdIdx]) === "git") {
+				return true;
+			}
+		}
+		return false;
+	}
 
 	function blockWithEscalation(reason: string): { block: true; terminate?: true; reason: string } {
 		consecutiveBlocks++;
@@ -204,6 +226,38 @@ export function createLoopDetector(options: LoopDetectorOptions = {}): {
 	}
 
 	const beforeToolCall: NonNullable<AgentLoopConfig["beforeToolCall"]> = async ({ toolCall, args }) => {
+		// 0. Block further git commands once we know this workspace has no .git directory
+		if (
+			noGitRepository &&
+			toolCall.name === "bash" &&
+			typeof args.command === "string" &&
+			isGitCommand(args.command)
+		) {
+			return blockWithEscalation(
+				"No .git directory in this snapshot; do not run git commands.",
+			);
+		}
+
+		// 0b. Edit-oscillation / stagnant-edit guard (same file edited repeatedly without passing tests)
+		if ((toolCall.name === "edit" || toolCall.name === "write") && typeof args.path === "string" && args.path.trim()) {
+			const normalizedPath = path.normalize(args.path.trim());
+			const edits = editsWithoutPassByPath.get(normalizedPath) ?? 0;
+			if (edits >= terminateEditsWithoutPass) {
+				return {
+					block: true,
+					terminate: true,
+					reason: "You are oscillating on the same file without passing tests. Re-read the failing assertion carefully and change your approach.",
+				};
+			}
+			if (edits >= maxEditsWithoutPass) {
+				editsWithoutPassByPath.set(normalizedPath, edits + 1);
+				return {
+					block: true,
+					reason: "You are oscillating on the same file without passing tests. Re-read the failing assertion carefully and change your approach.",
+				};
+			}
+		}
+
 		// 1. Range-aware read-thrashing guard (`read` + bash `sed`/`cat`/`head`/`tail`)
 		if (toolCall.name === "read" && typeof args.path === "string" && args.path.trim()) {
 			const blocked = checkReadThrash(args.path, getReadToolRange(args, defaultReadLimit));
@@ -241,11 +295,33 @@ export function createLoopDetector(options: LoopDetectorOptions = {}): {
 		return undefined;
 	};
 
-	const afterToolCall: NonNullable<AgentLoopConfig["afterToolCall"]> = async ({ toolCall, isError }) => {
+	const afterToolCall: NonNullable<AgentLoopConfig["afterToolCall"]> = async ({ toolCall, args, result, isError }) => {
+		if (isError && toolCall.name === "bash") {
+			const text = result.content
+				.filter((b) => b.type === "text")
+				.map((b) => b.text)
+				.join("\n");
+			if (/not a git repository/i.test(text)) {
+				noGitRepository = true;
+			}
+		}
+		// Reset stagnant-edit counters when a non-read-only bash command (e.g. test suite) passes
+		if (
+			!isError &&
+			toolCall.name === "bash" &&
+			typeof args.command === "string" &&
+			!isReadOnlyBashCommand(args.command)
+		) {
+			editsWithoutPassByPath.clear();
+		}
 		if (!isError && (toolCall.name === "write" || toolCall.name === "edit")) {
 			recentSignatures = [];
 			readStateByPath.clear();
 			consecutiveBlocks = 0;
+			if (typeof args.path === "string" && args.path.trim()) {
+				const normalizedPath = path.normalize(args.path.trim());
+				editsWithoutPassByPath.set(normalizedPath, (editsWithoutPassByPath.get(normalizedPath) ?? 0) + 1);
+			}
 		}
 		return undefined;
 	};

@@ -13,6 +13,7 @@ import {
 import type { AgentContext, AssistantMessage } from "../src/core/types.js";
 import { createLoopDetector } from "../src/guards/loop-detector.js";
 import { createVerificationGate } from "../src/guards/verification-gate.js";
+import { createEpisodeRecorder, isReadOnlyBashCommand } from "../src/memory/episode-store.js";
 import { buildClusterKey, renderRulesMarkdown } from "../src/memory/pattern-distiller.js";
 import { createRuleRetriever } from "../src/memory/retriever.js";
 import { getProvider } from "../src/providers/registry.js";
@@ -755,6 +756,427 @@ async function testHarnessOnEventStreaming() {
 	}
 }
 
+async function testEpisodeRecorderIgnoresReadOnlyBashAndNoGitBlock() {
+	assert.equal(isReadOnlyBashCommand('git log --all --grep="charsetSentinel"'), true);
+	assert.equal(isReadOnlyBashCommand("sed -n '1,20p' lib/parse.js"), true);
+	assert.equal(isReadOnlyBashCommand("ls -la && pwd"), true);
+	assert.equal(isReadOnlyBashCommand("npm test"), false);
+	assert.equal(isReadOnlyBashCommand("sed -i 's/a/b/' foo.js"), false);
+
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-memo-ep-ro-"));
+	try {
+		const rec = createEpisodeRecorder({ rootDir: tmpDir, taskPrompt: "Fix bug" });
+		const dummyAssistant: AssistantMessage = {
+			role: "assistant",
+			content: [],
+			provider: "mock",
+			model: "mock",
+			usage: { input: 0, output: 0, totalTokens: 0 },
+			stopReason: "toolUse",
+			timestamp: Date.now(),
+		};
+		const dummyCtx: AgentContext = { systemPrompt: "", messages: [] };
+
+		await rec.afterToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: "f1", name: "bash", arguments: { command: "tape test/parse.js" } },
+			args: { command: "tape test/parse.js" },
+			result: { content: [{ type: "text", text: "AssertionError: boom" }], isError: true },
+			isError: true,
+			context: dummyCtx,
+		});
+		await rec.afterToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: "g1", name: "bash", arguments: { command: "git log -n 5" } },
+			args: { command: "git log -n 5" },
+			result: { content: [{ type: "text", text: "commit abc" }], isError: false },
+			isError: false,
+			context: dummyCtx,
+		});
+		const ep = await rec.finalize("failure", 2);
+		assert.equal(ep.transitions.length, 1);
+		assert.equal(ep.transitions[0].resolved, false);
+
+		// LoopDetector blocks subsequent git commands after "not a git repository"
+		const detector = createLoopDetector();
+		await detector.afterToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: "g2", name: "bash", arguments: { command: "git status" } },
+			args: { command: "git status" },
+			result: { content: [{ type: "text", text: "fatal: not a git repository (or any of the parent directories): .git" }], isError: true },
+			isError: true,
+			context: dummyCtx,
+		});
+		const blocked = await detector.beforeToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: "g3", name: "bash", arguments: { command: "git log --oneline" } },
+			args: { command: "git log --oneline" },
+			context: dummyCtx,
+		});
+		assert.equal(blocked?.block, true);
+		assert.ok(blocked?.reason?.includes("No .git directory"));
+
+		// Upfront no-.git check blocks even masked/piped git commands on Turn 1
+		const upfrontDetector = createLoopDetector({ rootDir: tmpDir });
+		const maskedGit = await upfrontDetector.beforeToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: {
+				type: "toolCall",
+				id: "g4",
+				name: "bash",
+				arguments: { command: 'git stash 2>/dev/null; echo "fallback"' },
+			},
+			args: { command: 'git stash 2>/dev/null; echo "fallback"' },
+			context: dummyCtx,
+		});
+		assert.equal(maskedGit?.block, true);
+		assert.ok(maskedGit?.reason?.includes("No .git directory"));
+		console.log("PASS: EpisodeRecorder filters read-only bash & LoopDetector blocks git after missing .git");
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+}
+
+async function testLoopDetectorEditOscillation() {
+	const detector = createLoopDetector();
+	const dummyAssistant: AssistantMessage = {
+		role: "assistant",
+		content: [],
+		provider: "mock",
+		model: "mock",
+		usage: { input: 0, output: 0, totalTokens: 0 },
+		stopReason: "toolUse",
+		timestamp: Date.now(),
+	};
+	const dummyCtx: AgentContext = { systemPrompt: "", messages: [] };
+
+	// 5 edits to the same file without passing tests are allowed
+	for (let i = 1; i <= 5; i++) {
+		const args = { path: "lib/parse.js", oldText: `a${i}`, newText: `b${i}` };
+		const before = await detector.beforeToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: `eo${i}`, name: "edit", arguments: args },
+			args,
+			context: dummyCtx,
+		});
+		assert.equal(before, undefined, `Edit #${i} should be allowed`);
+		await detector.afterToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: `eo${i}`, name: "edit", arguments: args },
+			args,
+			result: { content: [{ type: "text", text: "ok" }], isError: false },
+			isError: false,
+			context: dummyCtx,
+		});
+	}
+
+	// 6th, 7th, 8th edits are blocked (nudge)
+	for (let i = 6; i <= 8; i++) {
+		const args = { path: "lib/parse.js", oldText: `a${i}`, newText: `b${i}` };
+		const blocked = await detector.beforeToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: `eo${i}`, name: "edit", arguments: args },
+			args,
+			context: dummyCtx,
+		});
+		assert.equal(blocked?.block, true);
+		assert.equal(blocked?.terminate, undefined);
+		assert.ok(blocked?.reason?.includes("oscillating on the same file"));
+	}
+
+	// 9th edit (after 8 failed edit cycles) terminates
+	const termArgs = { path: "lib/parse.js", oldText: "a9", newText: "b9" };
+	const terminated = await detector.beforeToolCall({
+		assistantMessage: dummyAssistant,
+		toolCall: { type: "toolCall", id: "eo9", name: "edit", arguments: termArgs },
+		args: termArgs,
+		context: dummyCtx,
+	});
+	assert.equal(terminated?.block, true);
+	assert.equal(terminated?.terminate, true);
+
+	// Passing non-read-only bash command resets the counter
+	await detector.afterToolCall({
+		assistantMessage: dummyAssistant,
+		toolCall: { type: "toolCall", id: "t1", name: "bash", arguments: { command: "npm test" } },
+		args: { command: "npm test" },
+		result: { content: [{ type: "text", text: "PASS" }], isError: false },
+		isError: false,
+		context: dummyCtx,
+	});
+	const resetArgs = { path: "lib/parse.js", oldText: "x", newText: "y" };
+	const afterPass = await detector.beforeToolCall({
+		assistantMessage: dummyAssistant,
+		toolCall: { type: "toolCall", id: "eo10", name: "edit", arguments: resetArgs },
+		args: resetArgs,
+		context: dummyCtx,
+	});
+	assert.equal(afterPass, undefined);
+	console.log("PASS: LoopDetector edit-oscillation guard blocks at 5, terminates after 8, resets on passing test");
+}
+
+async function testBashPipefailAndPipedRecoveryTransition() {
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-memo-pipefail-"));
+	try {
+		const bashTool = createBashTool(new LocalSandbox(tmpDir));
+		const pipedFail = await bashTool.execute(
+			"pf1",
+			{ command: "false | tail -n 5" },
+			undefined,
+		);
+		assert.equal(pipedFail.isError, true, "Piped failing command must return isError: true");
+		assert.ok(pipedFail.content[0].text.startsWith("Exit code: 1"));
+
+		const rec = createEpisodeRecorder({ rootDir: tmpDir, taskPrompt: "Fix bug" });
+		const dummyAssistant: AssistantMessage = {
+			role: "assistant",
+			content: [],
+			provider: "mock",
+			model: "mock",
+			usage: { input: 0, output: 0, totalTokens: 0 },
+			stopReason: "toolUse",
+			timestamp: Date.now(),
+		};
+		const dummyCtx: AgentContext = { systemPrompt: "", messages: [] };
+
+		const failTest = await bashTool.execute(
+			"pf2",
+			{ command: "node -e \"console.log('FAIL test_x'); process.exit(1)\" 2>&1 | tail -n 5" },
+			undefined,
+		);
+		assert.equal(failTest.isError, true);
+		await rec.afterToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: "pf2", name: "bash", arguments: { command: "node --test test/unit/Lexer.test.js 2>&1 | tail -n 5" } },
+			args: { command: "node --test test/unit/Lexer.test.js 2>&1 | tail -n 5" },
+			result: failTest,
+			isError: Boolean(failTest.isError),
+			context: dummyCtx,
+		});
+
+		const buildFix = await bashTool.execute(
+			"pf3",
+			{ command: "echo build ok" },
+			undefined,
+		);
+		assert.equal(buildFix.isError, false);
+		await rec.afterToolCall({
+			assistantMessage: dummyAssistant,
+			toolCall: { type: "toolCall", id: "pf3", name: "bash", arguments: { command: "npm run build:esbuild" } },
+			args: { command: "npm run build:esbuild" },
+			result: buildFix,
+			isError: Boolean(buildFix.isError),
+			context: dummyCtx,
+		});
+
+		const ep = await rec.finalize("success", 2, "verified");
+		assert.equal(ep.transitions.length, 1);
+		assert.equal(ep.transitions[0].resolved, true);
+		assert.ok(ep.transitions[0].recoveryAction?.includes("npm run build:esbuild"));
+		console.log("PASS: bash pipefail preserves exit code & EpisodeRecorder captures piped failure->recovery");
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+}
+
+async function testDistillerClustersEvidenceBackedExitCodeRecoveries() {
+	const { distillRulesFromEpisodes, normalizeRecoveryCommand } = await import("../src/memory/pattern-distiller.js");
+	const { normalizeErrorSignature } = await import("../src/memory/episode-store.js");
+	const { readScripts, digest } = await import("../src/memory/script-check.js");
+
+	assert.equal(normalizeRecoveryCommand("npm run build:esbuild 2>&1 | tail -20"), "npm run build:esbuild");
+	assert.equal(normalizeRecoveryCommand('bash({"command":"npm run build:esbuild 2>&1 | head -n 10"})'), "npm run build:esbuild");
+	assert.ok(!normalizeErrorSignature("Exit code: 1\nAssertionError: boom").startsWith("Exit code"));
+
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-memo-distill-ev-"));
+	try {
+		await fs.writeFile(
+			path.join(tmpDir, "package.json"),
+			JSON.stringify({ name: "demo", scripts: { "build:esbuild": "echo ok" } }),
+		);
+		const scripts = await readScripts(tmpDir);
+		const snap = { "build:esbuild": digest(scripts["build:esbuild"]) };
+		await fs.mkdir(path.join(tmpDir, ".pi-memo"), { recursive: true });
+		const ep1 = {
+			id: "ep_ev_1",
+			timestamp: 1,
+			verification: "verified",
+			repoStack: ["node", "typescript"],
+			taskSummary: "Fix A",
+			outcome: "success",
+			totalTurns: 5,
+			transitions: [
+				{
+					errorSignature: "Exit code: <N>",
+					rawSnippet: "Exit code: 1\n✖ failing tests:\nAssertionError: A",
+					failedTool: "bash",
+					resolved: true,
+					recoveryAction: 'bash({"command":"npm run build:esbuild 2>&1 | tail -20"})',
+					evidence: {
+						prescription: "npm run build:esbuild 2>&1 | tail -20",
+						scriptSnapshot: snap,
+					},
+				},
+			],
+		};
+		const ep2 = {
+			id: "ep_ev_2",
+			timestamp: 2,
+			verification: "verified",
+			repoStack: ["node", "typescript"],
+			taskSummary: "Fix B",
+			outcome: "success",
+			totalTurns: 6,
+			transitions: [
+				{
+					errorSignature: "Exit code: <N>",
+					rawSnippet: "Exit code: 1\n✖ failing tests:\nAssertionError: B",
+					failedTool: "bash",
+					resolved: true,
+					recoveryAction: 'bash({"command":"npm run build:esbuild 2>&1 | tail -20"})',
+					evidence: {
+						prescription: "npm run build:esbuild 2>&1 | tail -20",
+						scriptSnapshot: snap,
+					},
+				},
+			],
+		};
+		await fs.writeFile(
+			path.join(tmpDir, ".pi-memo", "episodes.jsonl"),
+			`${JSON.stringify(ep1)}\n${JSON.stringify(ep2)}\n`,
+		);
+		const ruleJson = JSON.stringify({
+			diagnosis: "Unit tests import compiled lib/ output, so edits to src/ are not visible until rebuilt.",
+			prescription: "After editing src/, run `npm run build:esbuild` before running unit tests.",
+			triggerKeywords: ["lib/", "src/", "node --test", "build:esbuild"],
+			confidence: 0.9,
+		});
+		const rules = await distillRulesFromEpisodes({
+			rootDir: tmpDir,
+			fastModel: { provider: "mock", id: "mock" },
+			minOccurrences: 2,
+			streamFn: createMockStreamFn([
+				{
+					role: "assistant",
+					content: [{ type: "text", text: ruleJson }],
+					provider: "mock",
+					model: "mock",
+					usage: { input: 20, output: 20, totalTokens: 40 },
+					stopReason: "stop",
+					timestamp: Date.now(),
+				},
+			]),
+		});
+		assert.equal(rules.length, 1);
+		assert.ok(rules[0].prescription.includes("npm run build:esbuild"));
+		assert.deepEqual(rules[0].sourceEpisodeIds.sort(), ["ep_ev_1", "ep_ev_2"]);
+		console.log("PASS: distiller clusters evidence-backed Exit code: <N> recoveries cleanly");
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+}
+
+async function testDistillerRejectsBadRulesAndCarriesSnapshots() {
+	const { distillRulesFromEpisodes, validateDistilledRuleCandidate } = await import("../src/memory/pattern-distiller.js");
+
+	// 1. Rejects truncated backtick & read-only grep -n commands & bare-filename-only triggers
+	assert.equal(
+		validateDistilledRuleCandidate({
+			prescription: "Confirm target code with `grep -n ",
+			triggerKeywords: ["dotless i", "Tokenizer.ts"],
+		}).valid,
+		false,
+	);
+	assert.equal(
+		validateDistilledRuleCandidate({
+			prescription: "Run `grep -n foo src/bar.ts` first.",
+			triggerKeywords: ["esbuild", "marked"],
+		}).valid,
+		false,
+	);
+	assert.equal(
+		validateDistilledRuleCandidate({
+			prescription: "Run `npm run build:esbuild` after editing src/.",
+			triggerKeywords: ["Tokenizer.ts", "Lexer.ts"],
+		}).valid,
+		false,
+	);
+	assert.equal(
+		validateDistilledRuleCandidate({
+			prescription: "After editing src/*.ts, run `npm run build:esbuild` before running tests.",
+			triggerKeywords: ["marked", "esbuild", "build:esbuild"],
+		}).valid,
+		true,
+	);
+
+	// 2. Carries over evidence scriptSnapshot & fileSnapshot even when rootDir has no package.json
+	const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "pi-memo-distill-snap-"));
+	try {
+		await fs.mkdir(path.join(tmpDir, ".pi-memo"), { recursive: true });
+		const snap = { "build:esbuild": "deadbeef1234" };
+		const fileSnap = { "esbuild.config.js": { raw: "cafebabe5678", code: "ast1-abc" } };
+		const makeEp = (id: string) => ({
+			id,
+			timestamp: Date.now(),
+			verification: "verified",
+			repoStack: ["node", "typescript"],
+			taskSummary: "Fix bug",
+			outcome: "success",
+			totalTurns: 5,
+			transitions: [
+				{
+					errorSignature: "Exit code: <N>",
+					rawSnippet: "Exit code: 1\nAssertionError: stale",
+					failedTool: "bash",
+					resolved: true,
+					recoveryAction: 'bash({"command":"npm run build:esbuild"})',
+					evidence: {
+						prescription: "npm run build:esbuild",
+						scriptSnapshot: snap,
+						fileSnapshot: fileSnap,
+					},
+				},
+			],
+		});
+		await fs.writeFile(
+			path.join(tmpDir, ".pi-memo", "episodes.jsonl"),
+			`${JSON.stringify(makeEp("ep_s1"))}\n${JSON.stringify(makeEp("ep_s2"))}\n`,
+		);
+		const rules = await distillRulesFromEpisodes({
+			rootDir: tmpDir,
+			fastModel: { provider: "mock", id: "mock" },
+			minOccurrences: 2,
+			streamFn: createMockStreamFn([
+				{
+					role: "assistant",
+					content: [
+						{
+							type: "text",
+							text: JSON.stringify({
+								diagnosis: "Tests import compiled lib/ output so edits to src/ require rebuilding.",
+								prescription: "After editing src/*.ts, run `npm run build:esbuild` before running tests.",
+								triggerKeywords: ["marked", "esbuild", "build:esbuild"],
+								confidence: 0.9,
+							}),
+						},
+					],
+					provider: "mock",
+					model: "mock",
+					usage: { input: 10, output: 10, totalTokens: 20 },
+					stopReason: "stop",
+					timestamp: Date.now(),
+				},
+			]),
+		});
+		assert.equal(rules.length, 1);
+		assert.deepEqual(rules[0].scriptSnapshot, snap);
+		assert.deepEqual(rules[0].fileSnapshot, fileSnap);
+		console.log("PASS: distiller rejects truncated/read-only rules and carries over evidence snapshots");
+	} finally {
+		await fs.rm(tmpDir, { recursive: true, force: true });
+	}
+}
+
 async function main() {
 	await testLocalSandbox();
 	testProviderRegistry();
@@ -771,6 +1193,11 @@ async function main() {
 	await testLoopDetectorBashReadBypass();
 	await testVerificationGatePrematureStopsAndCleanExit();
 	await testHarnessOnEventStreaming();
+	await testEpisodeRecorderIgnoresReadOnlyBashAndNoGitBlock();
+	await testLoopDetectorEditOscillation();
+	await testBashPipefailAndPipedRecoveryTransition();
+	await testDistillerClustersEvidenceBackedExitCodeRecoveries();
+	await testDistillerRejectsBadRulesAndCarriesSnapshots();
 	console.log("ALL ARCHITECTURE UPGRADE TESTS PASSED");
 }
 
