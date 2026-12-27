@@ -1,0 +1,21 @@
+{
+  "name": "@balajinelakurthi07/pi-memo-agent",
+  "version": "1.0.0",
+  "description": "Check coding instructions and retrieve Pi-Memo rules through CLI or MCP",
+  "repository": "github:Balajinelakurthi07/Pi_memo",
+  "license": "ISC",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "pi-memo-agent": "cli.cjs"
+  },
+  "files": [
+    "cli.cjs",
+    "cli.cjs.LEGAL.txt",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
