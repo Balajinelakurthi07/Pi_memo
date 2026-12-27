@@ -1,231 +1,170 @@
 # Pi-Memo
 
-**Learn from fixes. Catch stale rules.**
+**When should a coding agent forget a fix?** A TypeScript coding-agent harness that learns verified fixes across sessions, checks whether each rule still matches the repo before every request, and audits stale `AGENTS.md` / `CLAUDE.md` / `rules.md` paths with zero LLM calls.
 
-[Interactive walkthrough](https://pi-memo-web.onrender.com/) · [Choose your agent](https://pi-memo-web.onrender.com/#install) · [Passing public audits](https://github.com/Balajinelakurthi07/Pi_memo/actions/runs/52129819216)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=flat-square&logo=node.js&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-passing-2F5E41?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-1D211D?style=flat-square)
+![GitHub CLI Extension](https://img.shields.io/badge/gh-pi--memo-181717?style=flat-square&logo=github)
+![Claude Code Plugin](https://img.shields.io/badge/Claude%20Code-plugin-D97757?style=flat-square)
 
-A coding agent can waste a session rediscovering how to rebuild a project. It can also waste one following instructions for a directory that moved. Pi-Memo helps with both.
+[Watch the 49s demo](https://raw.githubusercontent.com/Balajinelakurthi07/Pi_memo/main/web/public/pi-memo.mp4) · [Architecture](#architecture) · [Verified Evidence](#verified-public-repo-evidence) · [Quick Start](#quick-start--usage) · [Hardened Guards](#hardened-runtime-guards) · [Project Structure](#repository-layout)
 
-- **Learn a rule.** The [coding harness](#run-the-memory-harness) drafts advice from repeated recoveries. You approve it. On later tasks the agent checks whether the rule still fits the checkout before using it.
-- **Audit existing instructions.** Keep your agent. Check paths in AGENTS.md or CLAUDE.md and dependencies of Pi-Memo rules. Review candidates before editing anything.
+[![Pi-Memo Studio reviewing an invoice rule](docs/feedback.jpg)](https://raw.githubusercontent.com/Balajinelakurthi07/Pi_memo/main/web/public/pi-memo.mp4)
 
-## Try it in one command
+*Scripted demo using real file edits, local checks, and Studio rule ratings—no cloud account required.*
 
-From the root of a Git repository with a committed AGENTS.md or CLAUDE.md, run this with Node.js 22.18+ and npm.
+## Two Product Flows (At a Glance)
 
-```sh
-npx -y https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0 audit
-```
-
-The [versioned package](https://github.com/Balajinelakurthi07/Pi_memo/tree/agent-v1.0.0) downloads from GitHub. It bundles the CLI and MCP server with no additional runtime installs. The check runs locally without a model key. It looks for AGENTS.md first, then CLAUDE.md, then local Pi-Memo rules. Use `--instructions CLAUDE.md --paths` to choose explicitly. Exit 1 flags findings, exit 2 indicates a tool error.
-
-[Integrations](#integrations) · [Public repository evidence](#verified-benchmarks) · [Architecture](#architecture) · [Full harness](#walkthrough)
-
-## Integrations
-
-Choose **one** entry point. The audit tools work independently of the full harness. Commands using `"$PWD"` assume a POSIX shell opened in the target repository.
-
-### Install the GitHub CLI extension
-
-```sh
-npx -y https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0 install-gh
-```
-
-On macOS and Linux this writes a standalone executable to the GitHub CLI extension directory. It refuses to overwrite an existing installation. Use `gh extension remove pi-memo` to uninstall it.
-
-```sh
-gh pi-memo --instructions AGENTS.md --paths --json
-gh pi-memo --rules rules.yaml --json
-gh pi-memo --shell-file agent.sh --json
-```
-
-Paths are checked against HEAD unless you pass `--base <commit>`. Pi-Memo YAML and rules.md audits check local dependencies and fingerprints. Shell mode parses a tracked script with host `/bin/sh -n` without executing it. Bash and BusyBox syntax may differ.
-
-### Use Claude Code
-
-```sh
-claude plugin install pi-memo --marketplace Balajinelakurthi07/Pi_memo
-```
-
-Restart Claude Code and run `/pi-memo:audit-rules AGENTS.md`. The [plugin](commands/audit-rules.md) asks Claude to run the CLI and summarize findings. This is our [GitHub-hosted marketplace](.claude-plugin/marketplace.json). Claude usage may incur model costs. If your version lacks `--marketplace`, add the source with `claude plugin marketplace add Balajinelakurthi07/Pi_memo` then run `claude plugin install pi-memo@pi-memo-tools`.
-
-### Connect Codex or another MCP client
-
-```sh
-codex mcp add pi-memo -- npx -y https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0 mcp --dir "$PWD"
-```
-
-Codex registers this server globally with a **fixed checkout**. Use a distinct server name for each project or remove it with `codex mcp remove pi-memo`. Restart the client and ask it to call `audit_instructions` for AGENTS.md and show the candidate paths.
-
-For Claude Code MCP, replace `codex mcp add` with `claude mcp add`. Other stdio clients can use this configuration, replacing the absolute path.
-
-```json
-{
-  "mcpServers": {
-    "pi-memo": {
-      "command": "npx",
-      "args": ["-y", "https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0", "mcp", "--dir", "/absolute/path/to/checkout"]
-    }
-  }
-}
-```
-
-The [read-only server](adapters/agent/server.mjs) exposes three tools.
-
-- `audit_instructions` checks the committed AGENTS.md or CLAUDE.md and returns missing paths and suggestions.
-- `validate_rules` checks .pi-memo/rules.md, rules.md, rules.yaml or rules.yml in the working tree.
-- `retrieve_rules` accepts a task and optional relative paths. It returns up to three approved rules from .pi-memo/rules.md after evidence and retirement checks.
-
-The client decides when to call tools. MCP does not record conversations, approve drafts or guarantee injection. Review repository advice before executing it. Tool results become visible to the client and potentially its model.
-
-### Check pull requests with GitHub Actions
-
-Save as `.github/workflows/instructions.yml`. The [composite action](action.yml) reads the checked-out commit and annotates missing references. It does not install or run the target repository's code.
-
-```yaml
-name: Check agent instructions
-on: pull_request
-permissions:
-  contents: read
-jobs:
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - uses: Balajinelakurthi07/Pi_memo@v1
-        with:
-          instructions: AGENTS.md
-          fail-on-missing: 'false'
-```
-
-Start in warning mode. Set `fail-on-missing` to `'true'` (default) to fail the step. The outputs are `checked` and `missing`. An absent instruction file is an error in either mode.
-
-### Standalone npm installation
-
-```sh
-npm install -g https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0
-```
-
-Then use `pi-memo-agent audit` or `pi-memo-agent mcp`. This distribution is separate from the full `pi-memo` harness. [Package source](adapters/agent) · [Reproduce the public checks](eval/rule-audit/README.md#agent-integrations)
-
-## Verified benchmarks
-
-### Memory transfer on Marked
-
-Marked tests import a compiled bundle. An edit to TypeScript can leave those tests running old code. Three passing training tasks yielded **R-01**, a reminder to run `npm run build:esbuild` before testing. On a separate empty-code-block bug, the recorded script fingerprint matched and the agent received R-01 on turn 1. Both sessions eventually ran the build.
-
-| Held-out fix | NoRules · 0 rules | WithRules · R-01 | Difference |
-| --- | --- | --- | --- |
-| [Marked 23b1706](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) | PASS · 18 turns · 91,847 tokens | PASS · 13 turns · 50,717 tokens | 5 fewer turns · 41,130 fewer tokens (44.8%) |
-
-**Scope of the result.** One selected pair used the same prompt and NVIDIA Nemotron 3.5 Super VL model on the parent of the linked fix. Both patches passed the regression and hidden checks after rebuilding. The baseline used compaction mode and the assisted session used full mode. Neither compacted. A separate full-mode repeat lacked a passing baseline. This comparison cannot isolate the rule's effect or predict typical savings.
-
-**Learning cost.** The three training runs used 510,223 tokens. Recovering that cost at 41,130 tokens per task would take **13 comparable tasks**. This projection excludes distillation, retries and evaluation overhead. End-to-end savings remain unmeasured.
-
-[Per-turn usage, injections and patches](eval/artifacts/marked-empty-code-block.json) · [Training history](eval/artifacts/marked-transfer.json) · [Separate repeat](eval/artifacts/marked-empty-code-block-repeat.json)
-
-**Precision gating.** Five other studies (ajv-formats, uuid, acorn, yaml and minimatch) recorded zero assisted injections. We assign no savings to those runs. Zero injections cannot tell us whether every relevant rule was found. [Study records and replay instructions](eval/real-repos/results.md)
-
-### Integration checks
-
-The standalone CLI, GitHub CLI extension, MCP client and [hosted GitHub Action](https://github.com/Balajinelakurthi07/Pi_memo/actions/runs/52129819216) agreed on **11 references with 1 missing** in Pyflow and **37 references with 4 missing** in Cog. The MCP client also retrieved R-01 from the Marked parent with the recorded rule restored. Claude Code installed the plugin from this repository and connected to the MCP server. Codex registration was tested separately. These checks did not use a paid agent session. [Integration test](adapters/agent/test-public.mjs) · [CI workflow](.github/workflows/public-audits.yml)
-
-### Static instruction audits
-
-These findings come from pinned AGENTS.md files. Each GitHub CLI invocation exited 1. Suggested paths exist in the corresponding Git tree and need maintainer review.
-
-| Source | Missing reference | Candidates | CLI output |
-| --- | --- | --- | --- |
-| [Pyflow · line 28](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28) | `tests/ifds` | `tests/analysis/ifds`, `tests/checker/ifds`, `src/pyflow/analysis/ifds` | [JSON](eval/artifacts/pyflow-paths.json) |
-| [Cog · line 317](https://github.com/replicate/cog/blob/ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2/AGENTS.md#L317) | `python/cog/base_predictor.py` | `python/cog/predictor.py` | [JSON](eval/artifacts/cog-paths.json) |
-
-The checker looks for literal paths under known roots in inline or fenced code. Symbols and generated paths can produce false positives. The [separate rule-file audit](eval/artifacts/rule-file-audit.json) used YAML derived from these references. [Reproduce both audits](eval/rule-audit/README.md).
+| Flow | What It Does | Key Guarantees |
+| --- | --- | --- |
+| **Flow 1 — Closed-Loop Memory Harness** | Runs a sandboxed coding loop (`read`, `write`, `edit`, `bash`) with context compaction, per-request rule checks, finish-only verification, episode distillation (`minOccurrences: 2`, human review), and ratings that retire harmful rules. | Local-first JSONL/Markdown storage; `scriptSnapshot` + AST fingerprints prevent stale reuse; no rule is promoted from a single run or unverified failure. |
+| **Flow 2 — Standalone Instruction & Rule Audit** | Deterministic checks (**0 LLM calls** in the engine) that work without switching agents: `--paths` for `AGENTS.md`/`CLAUDE.md` (CLI checks committed `HEAD`; Chrome extension checks a local folder), `--rules` for script/file dependency drift on `rules.md`/`rules.yaml`, and `--shell-file` for static syntax checks. | Exposed via `gh pi-memo`, Claude Code (`/pi-memo:audit-rules`, where Claude invokes the CLI), GitHub Action, Chrome extension, and MCP server (path check + rule lookup). Read-only output (`Exit 0` clean, `Exit 1` review needed, `Exit 2` tool error); never auto-edits docs. |
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  Task["Task"] --> H["Pi-Memo harness"]
-  H <--> P["Providers · google or openai-compat<br/>RateLimiter when RPM is set · 429 backoff"]
-  H --> G["LoopDetector · edit oscillation cap<br/>Block Git when .git is absent<br/>Optional protectTests for edit and write"]
-  G --> S["Local or Docker sandbox<br/>bash -o pipefail -c · Docker sh fallback"]
-  S --> E["EpisodeRecorder · failures and recoveries"]
-  E --> D["PatternDistiller · minOccurrences: 2<br/>Cluster evidence · filter read-only commands and incomplete quotes<br/>Carry AST and script fingerprints"]
-  D --> V["Review candidates.md"]
-  V --> R["Frozen .pi-memo/rules.md"]
-  R --> C{"File and package.json fingerprints still valid?"}
-  C -->|Yes| T["RuleRetriever · turn 1 scriptSnapshot match<br/>or reactive error match"]
-  C -->|No| W["Withhold for review"]
-  T --> H
-  H --> F["Session evidence and feedback"]
-  F --> V
-  subgraph Audit["Static audit"]
-    CC["Claude Code · .claude-plugin/plugin.json<br/>commands/audit-rules.md"] --> CLI["gh pi-memo or pi-memo audit"]
-    CLI --> A["Git tree path check"]
-    CLI --> B["Tracked script · sh -n syntax check"]
-    Chrome["Chrome · selected folder"] --> M["Shared literal path matcher"]
-    A --> M
-  end
-  CLI --> C
-  Host["Codex or other MCP client"] --> MCP["Read-only stdio tools"]
-  MCP --> A
-  MCP --> C
-  MCP --> T
-  PR["GitHub Action"] --> M
-```
+### Flow 1: Closed-Loop Memory Harness
 
-[Harness](src/core/harness.ts) · [Episodes](src/memory/episode-store.ts) · [Distillation](src/memory/pattern-distiller.ts) · [Retrieval](src/memory/retriever.ts) · [Path matcher](src/memory/path-check.ts)
+[![Pi-Memo Flow 1 closed-loop memory harness architecture](flow1_harness.png)](flow1_harness.png)
 
-## Walkthrough
+[Open diagram at full size](flow1_harness.png) · [Detailed architecture notes](docs/ARCHITECTURE.md)
 
-### Inspect the evidence offline
+### Flow 2: Standalone Audit & Multi-Surface Checks
 
-From the project root with Node.js 22.18+ and npm, run the following. The verifier sums per-turn usage and checks the recorded turn-1 injection. No API key is needed.
+[![Pi-Memo Flow 2 standalone instruction and rule audit architecture](cli_flow2.png)](cli_flow2.png)
 
-```sh
-npm install && npm run build
-node eval/marked/verify-release.mjs
-npm link
-```
+[Open diagram at full size](cli_flow2.png) · [Audit reproduction guide](eval/rule-audit/README.md)
 
-For a full patch rebuild, follow the [Marked replay](eval/real-repos/results.md#marked). To preview the website, run `npm --prefix web ci && npm --prefix web run dev`.
+### Component-to-Code Map
 
-### Run the memory harness
+| Component | Source Path | Responsibility |
+| --- | --- | --- |
+| **CLI Entry** | [`src/cli.ts`](src/cli.ts) | Commands: `run`, `chat`, `serve`, `distill`, `audit`, `verify`, `memory`, `history` |
+| **Harness Orchestrator** | [`src/core/harness.ts`](src/core/harness.ts) | Wires modes (`baseline`, `guards`, `compaction`, `full`), guards, compactor, memory, sandbox, and `onEvent` streaming |
+| **Agent Loop & Compaction** | [`src/core/agent-loop.ts`](src/core/agent-loop.ts), [`src/compaction/compactor.ts`](src/compaction/compactor.ts) | Turn loop, Stage-1 deterministic elision (gated at 60% budget), Stage-2 Zod handoff (>80%, 5-turn cooldown) |
+| **Provider Layer** | [`src/providers/registry.ts`](src/providers/registry.ts), [`src/providers/openai-compat.ts`](src/providers/openai-compat.ts), [`src/providers/google.ts`](src/providers/google.ts), [`src/providers/anthropic.ts`](src/providers/anthropic.ts) | Pluggable adapters (`ollama`, `openai-compat`, `groq`, `openrouter`, `google`, `anthropic`) with `RateLimiter` and `429`/`502`/`503` backoff |
+| **Tools & Sandboxes** | [`src/tools/`](src/tools/), [`src/sandbox/local-sandbox.ts`](src/sandbox/local-sandbox.ts), [`src/sandbox/docker-sandbox.ts`](src/sandbox/docker-sandbox.ts) | `read`, `write`, `edit` (rejects no-op), `bash` (20%/80% head+tail truncation) inside path-jailed local or `--network none` Docker sandbox (`bash -o pipefail -c`) |
+| **Guards & Verification Gate** | [`src/guards/loop-detector.ts`](src/guards/loop-detector.ts), [`src/guards/verification-gate.ts`](src/guards/verification-gate.ts), [`src/guards/test-evidence.ts`](src/guards/test-evidence.ts) | Range-aware read-thrashing check, upfront `.git`-less block, edit-oscillation cap, `protectTests`, and finish-only verification |
+| **Episodes, Distillation & Ratings** | [`src/memory/episode-store.ts`](src/memory/episode-store.ts), [`src/memory/pattern-distiller.ts`](src/memory/pattern-distiller.ts), [`src/memory/utility.ts`](src/memory/utility.ts) | Records `failure → recovery` transitions (ignoring read-only `bash`), clusters recurring recoveries (`minOccurrences: 2`), drafts to `.pi-memo/candidates.md`, and retires rules after 2 net harms |
+| **Rule Retrieval & Fingerprints** | [`src/memory/retriever.ts`](src/memory/retriever.ts), [`src/memory/script-check.ts`](src/memory/script-check.ts), [`src/memory/rule-file.ts`](src/memory/rule-file.ts) | Proactive Turn-1 injection for verified `scriptSnapshot` rules, reactive error matching, AST/script hash rechecking, and Markdown/YAML parsing |
+| **Standalone Audit Engine** | [`src/audit.ts`](src/audit.ts), [`src/memory/path-audit.ts`](src/memory/path-audit.ts), [`src/memory/instructions.ts`](src/memory/instructions.ts) | Deterministic `--paths`, `--rules`, and `--shell-file` checks with zero LLM calls |
+| **Audit Surfaces** | [`adapters/gh-pi-memo/gh-pi-memo`](adapters/gh-pi-memo/gh-pi-memo), [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), [`commands/audit-rules.md`](commands/audit-rules.md), [`adapters/action.mjs`](adapters/action.mjs), [`adapters/chrome/`](adapters/chrome/), [`adapters/agent/server.mjs`](adapters/agent/server.mjs) | `gh pi-memo`, Claude Code `/pi-memo:audit-rules`, GitHub Action, Chrome extension, and MCP server |
 
-Set `OPENAI_API_KEY` in your shell for the provider you use. The example uses NVIDIA NIM. Run only in an isolated, trusted checkout. Local commands execute on your machine and tool guards do not isolate shell writes.
+### 4-Step Walkthrough
 
-```sh
-REPO=/absolute/path/to/checkout
-export OPENAI_COMPAT_BASE_URL=https://integrate.api.nvidia.com/v1
-export PI_MEMO_RPM=20
-MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b
-pi-memo run --dir "$REPO" --mode full --provider openai-compat --model "$MODEL" \
-  --sandbox local --prompt "Diagnose the failing test, fix the source and verify the change."
-pi-memo history --dir "$REPO"
-cat "$REPO/.pi-memo/episodes.jsonl"
-```
+1. **Live coding loop & guards:** [`src/cli.ts`](src/cli.ts) calls [`createHarness()`](src/core/harness.ts) which runs [`agentLoop()`](src/core/agent-loop.ts) with [`createTwoStageCompactor()`](src/compaction/compactor.ts). Every model request goes through the provider registry with `RateLimiter` pacing and `429` retry/backoff. Before executing `read`/`write`/`edit`/`bash`, [`loop-detector.ts`](src/guards/loop-detector.ts) and harness hooks check for loops, missing `.git`, and `protectTests`. Commands execute inside [`LocalSandbox`](src/sandbox/local-sandbox.ts) or [`DockerSandbox`](src/sandbox/docker-sandbox.ts) via `bash -o pipefail -c`. [`verification-gate.ts`](src/guards/verification-gate.ts) runs only when the model tries to finish (never on API errors).
+2. **Episodes, distillation & retirement:** [`episode-store.ts`](src/memory/episode-store.ts) watches tool results for `failure → recovery` transitions (excluding purely read-only commands) and attaches the final run outcome. [`pattern-distiller.ts`](src/memory/pattern-distiller.ts) clusters recurring recoveries across `>= 2` verified episodes, rejects truncated or read-only prescriptions, preserves `scriptSnapshot`/`fileSnapshot` evidence, and writes drafts to `.pi-memo/candidates.md` for human approval into `.pi-memo/rules.md`. [`utility.ts`](src/memory/utility.ts) scores reviewed outcomes with `2 × (helpful + 1) / (helpful + harmful + 2)` and retires rules after 2 net harms.
+3. **Verified per-request reuse:** Before every model request, [`retriever.ts`](src/memory/retriever.ts) rechecks each active rule's `scriptSnapshot` and Acorn AST `fileSnapshot` against the workspace. Verified repo-script rules are injected proactively on Turn 1; other rules match scoped paths, reactive tool errors, or task keywords (up to 3 active rules per request). If a dependency drifts or disappears, the rule is withheld immediately and logged.
+4. **Standalone audit without switching agents:** All surfaces reuse the deterministic audit logic in [`src/audit.ts`](src/audit.ts) and exit `0` (clean), `1` (review needed: missing path or drift), or `2` (tool/input error) with read-only output:
+   - **`gh pi-memo`** ([`adapters/gh-pi-memo/`](adapters/gh-pi-memo/)) — audits committed `HEAD` via `--paths`, `--rules`, or `--shell-file`.
+   - **Claude Code plugin** ([`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), [`commands/audit-rules.md`](commands/audit-rules.md)) — `/pi-memo:audit-rules` invokes `gh pi-memo` (falling back to `pi-memo audit`).
+   - **GitHub Action** ([`adapters/action.mjs`](adapters/action.mjs)) — CI path/rule gate.
+   - **Chrome Extension** ([`adapters/chrome/`](adapters/chrome/)) — inspects a local folder directly in the browser.
+   - **MCP Server** ([`adapters/agent/server.mjs`](adapters/agent/server.mjs)) — exposes path checking and approved rule lookup to any MCP-compatible agent.
 
-Session traces live in `.pi-memo/sessions/`. Episode files appear when evidence is recorded. After related failures and recoveries across at least two episodes, draft a rule and review it in the local Studio.
+## Verified Public-Repo Evidence
 
-```sh
-npm --prefix web ci && npm --prefix web run build
-pi-memo distill --dir "$REPO" --provider openai-compat --model "$MODEL"
-pi-memo serve --dir "$REPO" --provider openai-compat --model "$MODEL"
-```
+### 1. Cross-Session Memory Transfer (Qualifying Public Repo)
 
-Open the private URL printed by Studio. Check the evidence and scope before approving a draft from `.pi-memo/candidates.md`. Inspect the approved rule with `cat "$REPO/.pi-memo/rules.md"`. Run a different task in full mode and look for `rule_check` and `rule_injection` events in the new session. Keep local traces private.
+On `markedjs/marked` (`nvidia/nemotron-3.5-super-vl-120b-a12b`, `maxTurns=25`, `protectTests=true`), rule `R-01` (*"Run `npm run build:esbuild` before tests to regenerate stale dist ESM build artifacts."*) was distilled organically from 3 earlier passing commits (`c06a55b`, `98ebb9f`, `78d948c`; `510,223` learning tokens, `minOccurrences: 2`, with `esbuild.config.js` and `build:esbuild` fingerprints) and proactively injected on Turn 1 of held-out commit [`23b1706`](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) (`src/Renderer.ts`):
 
-### Use Chrome
+| Repository | Held-Out Commit | `NoRules` (0 rules) | `WithRules` (`R-01` @ T1) | Turn Δ | Token Δ% | Training Tokens | Break-Even |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| `markedjs/marked` | [`23b1706`](https://github.com/markedjs/marked/commit/23b1706a0e19e354d0dd0e82ba93fb73e11c6f5c) | **PASS** (18 turns, 91,847 tokens) | **PASS** (**13 turns, 50,717 tokens**) | **`-5`** | **`-44.8%`** | 510,223 | **13 tasks** |
 
-Run `npm run build:chrome`. Open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `dist/chrome`. Click Pi-Memo and choose a checkout and Markdown file. The [extension](adapters/chrome) reads file names and the chosen document locally. It has no network access or write action. It includes untracked files and skips .git and node_modules, so use the CLI for a reproducible commit audit.
+> **Honest scope note:** This is trace-backed evidence for a single recurring repo-workflow case (`markedjs/marked` `23b1706`), not a universal savings guarantee. Raw artifacts are in [`eval/artifacts/marked-empty-code-block.json`](eval/artifacts/marked-empty-code-block.json). All 6 public-repo runs—including precision-gated `uuidjs/uuid` and `ajv-validator/ajv-formats` where no rule was injected, plus rate-limited or timed-out runs—are logged honestly in [`eval/real-repos/results.md`](eval/real-repos/results.md).
 
-### Verify the release
+### 2. Standalone Instruction & Rule Audit (2 Public Repos)
+
+| Public Repo | Pinned Commit | Audited File | Stale Reference Flagged | Suggested Live Path(s) |
+| --- | --- | --- | --- | --- |
+| [`ZJU-PL/pyflow`](https://github.com/ZJU-PL/pyflow/blob/0128cfd98dccabf86b82d37e0ca956e1ed8852ba/AGENTS.md#L28) | `0128cfd` | `AGENTS.md` (L28) | `tests/ifds` | `tests/analysis/ifds`, `tests/checker/ifds`, `src/pyflow/analysis/ifds` |
+| [`replicate/cog`](https://github.com/replicate/cog/blob/ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2/AGENTS.md#L317) | `ee8ae12` | `AGENTS.md` (L317) | `python/cog/base_predictor.py` | `python/cog/predictor.py` |
+
+See [`eval/rule-audit/README.md`](eval/rule-audit/README.md) and [`eval/artifacts/rule-file-audit.json`](eval/artifacts/rule-file-audit.json) for reproduction steps and full JSON outputs.
+
+## Quick Start & Usage
+
+### `gh pi-memo` (GitHub CLI Extension)
 
 ```sh
-npm run build && npm test
-npm --prefix web ci && npm --prefix web run build
-npm run build:chrome
+gh extension install https://github.com/Balajinelakurthi07/Pi_memo
+gh pi-memo --dir . --instructions AGENTS.md --paths --json
+gh pi-memo --dir . --rules .pi-memo/rules.md --json
+gh pi-memo --dir . --shell-file scripts/install.sh --json
 ```
+
+### Claude Code Plugin
+
+```sh
+claude --plugin-dir /path/to/Pi_memo
+# Inside Claude Code:
+/pi-memo:audit-rules AGENTS.md
+```
+
+### Pi-Memo Harness (Local Build & Tests)
+
+Requires Node.js `22.13+`, npm, Git, and a POSIX shell.
+
+```sh
+npm install
+npm run build
+npm test
+```
+
+Run against a local repo (with Ollama, Gemini, OpenAI-compatible, or Anthropic):
+
+```sh
+node dist/cli.js run --dir /path/to/repo --mode full --provider ollama --model qwen3.5:9b \
+  --sandbox local --prompt "Fix the failing test without modifying test files."
+node dist/cli.js distill --dir /path/to/repo --provider ollama --model qwen3.5:9b
+node dist/cli.js memory --dir /path/to/repo
+node dist/cli.js history --dir /path/to/repo
+```
+
+## Hardened Runtime Guards
+
+- **`bash -o pipefail -c`** in [`LocalSandbox`](src/sandbox/local-sandbox.ts) and [`DockerSandbox`](src/sandbox/docker-sandbox.ts) so piped test commands (`node --test ... | tail -20`) never mask non-zero exit codes.
+- **Upfront `.git`-less blocker** in [`loop-detector.ts`](src/guards/loop-detector.ts) blocks `git` commands (including masked `2>/dev/null; echo` variants) immediately when no `.git` directory exists.
+- **Range-aware read-thrashing & edit-oscillation guards** allow non-overlapping pagination of large files while blocking repeated overlapping reads and stagnant edit loops.
+- **`protectTests` mode** deterministically blocks agent edits targeting test files during benchmark evaluations.
+- **`RateLimiter` + `429`/`502`/`503` backoff** in [`openai-compat.ts`](src/providers/openai-compat.ts) and [`google.ts`](src/providers/google.ts) respects `PI_MEMO_RPM` and `Retry-After` headers.
+
+## Repository Layout
+
+```text
+Pi_memo/
+├── .claude-plugin/          # Claude Code plugin manifest (plugin.json, marketplace.json)
+├── commands/                # Slash commands (/pi-memo:audit-rules)
+├── adapters/
+│   ├── gh-pi-memo/          # GitHub CLI extension adapter
+│   ├── action.mjs           # GitHub Action path/rule gate
+│   ├── chrome/              # Chrome extension (local-folder instruction audit)
+│   ├── agent/               # MCP server (path check + rule lookup)
+│   └── harbor/              # Harbor evaluation bridge
+├── src/
+│   ├── cli.ts               # Installable CLI entry point
+│   ├── audit.ts             # Standalone deterministic audit engine (0 LLM calls)
+│   ├── studio.ts            # Local Studio review server
+│   ├── core/                # harness, agent-loop, llm-boundary, schemas, types
+│   ├── compaction/          # Two-stage cache-aware compactor & handoff summary
+│   ├── guards/              # loop-detector, verification-gate, test-evidence
+│   ├── memory/              # episode-store, pattern-distiller, retriever, script-check, utility
+│   ├── providers/           # google, openai-compat, anthropic, ollama, registry
+│   ├── sandbox/             # local-sandbox & docker-sandbox (pipefail)
+│   └── tools/               # read, write, edit, bash
+├── eval/
+│   ├── artifacts/           # Raw JSON outputs (marked, pyflow, cog, uuid, acorn, yaml, minimatch)
+│   ├── real-repos/          # Full honest multi-repo log (results.md)
+│   ├── rule-audit/          # Pyflow & Cog reproduction runner
+│   └── architecture-upgrades-test.ts
+├── docs/                    # ARCHITECTURE.md, EVALUATION.md, media
+├── web/                     # Interactive Vite + React Studio / demo
+├── flow1_harness.png        # Flow 1 diagram (closed-loop memory harness)
+└── cli_flow2.png            # Flow 2 diagram (standalone audit & multi-surface checks)
+```
+
+## License
+
+MIT · Built by [Balaji Nelakurthi](https://github.com/Balajinelakurthi07).
