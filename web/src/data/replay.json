@@ -1,0 +1,305 @@
+{
+  "without": [
+    {
+      "tokens": 835,
+      "tools": [
+        {
+          "tool": "read test/unit/empty_code_block.test.js",
+          "failed": false
+        },
+        {
+          "tool": "ls src/",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 1250,
+      "tools": [
+        {
+          "tool": "node --test test/unit/empty_code_block.test.js 2>&1",
+          "failed": true
+        }
+      ]
+    },
+    {
+      "tokens": 1802,
+      "tools": [
+        {
+          "tool": "grep -n \"code\" src/Tokenizer.ts | head -50",
+          "failed": false
+        },
+        {
+          "tool": "grep -n \"code\" src/Parser.ts | head -50",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 2350,
+      "tools": [
+        {
+          "tool": "read src/Tokenizer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 2873,
+      "tools": [
+        {
+          "tool": "grep -n \"indentCodeCompensation\\|fences\\|codeRemoveIndent\" src/Tokenizer.ts src/helpers.ts src/rules.ts 2>/dev/null",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 3909,
+      "tools": [
+        {
+          "tool": "read src/Tokenizer.ts",
+          "failed": false
+        },
+        {
+          "tool": "read src/rules.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5163,
+      "tools": [
+        {
+          "tool": "grep -n \"code\" src/Renderer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 4826,
+      "tools": [
+        {
+          "tool": "read src/Renderer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5762,
+      "tools": [
+        {
+          "tool": "grep -n \"endingNewline\" src/rules.ts src/helpers.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 7823,
+      "tools": [
+        {
+          "tool": "edit src/Renderer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5990,
+      "tools": [
+        {
+          "tool": "node --test test/unit/empty_code_block.test.js 2>&1",
+          "failed": true
+        }
+      ]
+    },
+    {
+      "tokens": 6233,
+      "tools": [
+        {
+          "tool": "ls lib/ 2>/dev/null && grep -n \"code\" lib/Renderer.esm.js 2>/dev/null | head -20",
+          "failed": true
+        }
+      ]
+    },
+    {
+      "tokens": 6321,
+      "tools": [
+        {
+          "tool": "cat package.json | head -40",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 6667,
+      "tools": [
+        {
+          "tool": "cat package.json | grep -A 20 '\"scripts\"'",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 7238,
+      "tools": [
+        {
+          "tool": "npm run build:esbuild 2>&1",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 7240,
+      "tools": [
+        {
+          "tool": "node --test test/unit/empty_code_block.test.js 2>&1",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 7448,
+      "tools": [
+        {
+          "tool": "npm run test:unit:only 2>&1 | tail -20",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 8117,
+      "tools": []
+    }
+  ],
+  "withRule": [
+    {
+      "tokens": 918,
+      "tools": [
+        {
+          "tool": "read test/unit/empty_code_block.test.js",
+          "failed": false
+        },
+        {
+          "tool": "ls -la",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 2214,
+      "tools": [
+        {
+          "tool": "node --test test/unit/empty_code_block.test.js 2>&1",
+          "failed": true
+        },
+        {
+          "tool": "ls src/",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 2879,
+      "tools": [
+        {
+          "tool": "grep -n \"code\" src/Parser.ts | head -50",
+          "failed": false
+        },
+        {
+          "tool": "grep -n \"code\" src/Renderer.ts | head -50",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 3268,
+      "tools": [
+        {
+          "tool": "read src/Renderer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 3643,
+      "tools": [
+        {
+          "tool": "grep -n \"endingNewline\" src/helpers.ts",
+          "failed": true
+        }
+      ]
+    },
+    {
+      "tokens": 3633,
+      "tools": [
+        {
+          "tool": "grep -rn \"endingNewline\" src/",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 4254,
+      "tools": [
+        {
+          "tool": "edit src/Renderer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 3990,
+      "tools": [
+        {
+          "tool": "cat package.json | grep -A 20 '\"scripts\"'",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 4501,
+      "tools": [
+        {
+          "tool": "ls lib/",
+          "failed": false
+        },
+        {
+          "tool": "read esbuild.config.js",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5064,
+      "tools": [
+        {
+          "tool": "npm run build:esbuild 2>&1",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5143,
+      "tools": [
+        {
+          "tool": "node --test test/unit/empty_code_block.test.js 2>&1",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5336,
+      "tools": [
+        {
+          "tool": "read src/Renderer.ts",
+          "failed": false
+        }
+      ]
+    },
+    {
+      "tokens": 5874,
+      "tools": []
+    }
+  ],
+  "script": "2dc244106e5e25f3a6718e4423555adf7bc85c7dd1816ea06f275bf3e4a6e9c6",
+  "ast": "ast1-5fa301d85b3a96f05cb10fdebb324cdbdf91a882ddd82c519edd5cae270f687e"
+}

@@ -4,6 +4,12 @@ const pkg = "https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent
 const run = "npx -y " + pkg;
 const clients = [
   [
+    "Harness",
+    "From a Pi-Memo checkout, install and build the full agent.",
+    "npm ci && npm run build && npm link",
+    "Set a provider key and run pi-memo in a trusted checkout. See the harness guide for a complete example.",
+  ],
+  [
     "Terminal",
     "Check AGENTS.md or CLAUDE.md at HEAD once. No model key required.",
     run + " audit",
@@ -13,7 +19,7 @@ const clients = [
     "Claude Code",
     "Install the slash command from our GitHub marketplace.",
     "claude plugin install pi-memo --marketplace Balajinelakurthi07/Pi_memo",
-    "Restart Claude Code, then enter /pi-memo:audit-rules AGENTS.md.",
+    "Restart Claude Code, then enter the slash command.",
   ],
   [
     "Codex",
@@ -23,9 +29,9 @@ const clients = [
   ],
   [
     "GitHub CLI",
-    "Install a standalone gh extension on macOS or Linux.",
+    "With GitHub CLI installed on macOS or Linux, run this once.",
     run + " install-gh",
-    "Then run gh pi-memo --instructions AGENTS.md --paths --json.",
+    "Then run this from a Git checkout.",
   ],
   [
     "MCP",
@@ -35,7 +41,7 @@ const clients = [
   ],
   [
     "GitHub Action",
-    "Add after checkout and Node setup in your workflow.",
+    "Add after checkout and Node 24 setup in your workflow.",
     "- uses: Balajinelakurthi07/Pi_memo@v1\n  with:\n    instructions: AGENTS.md\n    fail-on-missing: 'false'",
     "Start with warnings. Set fail-on-missing to true to block the workflow.",
   ],
@@ -76,12 +82,13 @@ export function Command({ text }: { text: string }) {
   );
 }
 export function Install() {
-  const [selected, set] = useState(0);
+  const [selected, set] = useState(4);
   const [name, description, cmd, next] = clients[selected];
   return (
-    <section id="install" className="wrap">
-      <small>Quick start · Node 22.18+ and Git</small>
-      <h2>Keep your coding agent.</h2>
+    <section id="install" className="paper">
+      <small>Chapter 05 / Setup</small>
+      <h3>Start with one command</h3>
+      <p>Node.js 22.18+ and Git. Pick a tool to get started.</p>
       <div className="clients" role="group" aria-label="Choose your integration">
         {clients.map(([label], i) => (
           <button key={label} aria-pressed={selected === i} onClick={() => set(i)}>
@@ -93,8 +100,15 @@ export function Install() {
         <p>{description}</p>
         <Command text={cmd} />
         <p>{next}</p>
+        {name === "GitHub CLI" && <Command text="gh pi-memo --instructions AGENTS.md --paths --json" />}
+        {name === "Claude Code" && <Command text="/pi-memo:audit-rules AGENTS.md" />}
       </div>
-      <a href="https://github.com/Balajinelakurthi07/Pi_memo#integrations">
+      <a
+        href={
+          "https://github.com/Balajinelakurthi07/Pi_memo#" +
+          (name === "Harness" ? "run-the-memory-harness" : "integrations")
+        }
+      >
         Setup details and permissions ↗
       </a>
     </section>

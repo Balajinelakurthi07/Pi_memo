@@ -13,6 +13,22 @@ const pair = JSON.parse(
   fs.readFileSync(new URL("../artifacts/marked-empty-code-block.json", import.meta.url)),
 );
 const { armA, armB, training, rule } = pair;
+const replay = JSON.parse(fs.readFileSync(new URL("../../web/src/data/replay.json", import.meta.url)));
+for (const [turns, arm] of [
+  [replay.without, armA],
+  [replay.withRule, armB],
+]) {
+  assert.deepEqual(
+    turns.map((t) => t.tokens),
+    arm.usage.map((u) => u.totalTokens),
+  );
+  assert.deepEqual(
+    turns.flatMap((t) => t.tools.map((call) => call.tool)),
+    arm.tools,
+  );
+}
+assert.equal(replay.script, rule.scriptSnapshot["build:esbuild"]);
+assert.equal(replay.ast, rule.fileSnapshot["esbuild.config.js"].code);
 assert.equal(pair.commit, HELD_OUT.sha);
 for (const key of ["prompt", "model", "provider", "sandbox"]) assert.equal(armA[key], armB[key]);
 assert.equal(armA.rulesInjected, 0);

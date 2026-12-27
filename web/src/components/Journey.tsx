@@ -1,158 +1,149 @@
-import { useEffect, useState } from "react";
-import { ArrowDown, FileSearch, History, Pause, Play, RotateCcw } from "lucide-react";
-
+import { useState, useEffect } from "react";
+import { Pause, Play, RotateCcw, History, FileSearch, Check } from "lucide-react";
 const stories = [
   {
     title: "Learn a rule",
     repo: "markedjs/marked",
-    link: "#transfer",
-    action: "Compare the two runs",
-    frames: [
-      [
-        "Capture",
-        "Why is the test still failing?",
-        "Marked tests import a compiled bundle. Editing TypeScript can leave tests running old code.",
-        "src/Renderer.ts",
-        "→  lib/marked.esm.js",
-      ],
-      [
-        "Distill",
-        "Three fixes share one step",
-        "Across three passing repairs, Pi-Memo found the rebuild command and saved a rule with its script fingerprint.",
-        "R-01  ·  rebuild before tests",
-        "$ npm run build:esbuild",
-      ],
-      [
-        "Retrieve",
-        "A new bug, the same build step",
-        "On an empty code block bug, the script still matched. The agent received R-01 before its first response.",
-        "package.json  ·  script matched",
-        "✓  Turn 1   + R-01",
-      ],
-      [
-        "Verify",
-        "Both patches passed",
-        "The assisted run used 41,130 fewer tokens in this pair. Training costs and the limits of the comparison are below.",
-        "Without rule   91,847 tokens",
-        "With R-01      50,717 tokens",
-      ],
+    steps: ["Capture", "Distill", "Retrieve", "Verify"],
+    left: ["c06a55b", "98ebb9f", "78d948c"],
+    middle: ["R-01 · Before tests", "npm run build:esbuild"],
+    right: ["New task · #4073", "R-01 on turn 1", "Both checks passed"],
+    copy: [
+      "Three repairs shared a rebuild step.",
+      "Pi-Memo drafts a rule for review.",
+      "The script still matches on a new task.",
+      "Both runs passed. The assisted run used 44.8% fewer tokens.",
     ],
+    link: "#memory",
+    action: "Replay the two runs",
   },
   {
     title: "Audit instructions",
     repo: "ZJU-PL/pyflow",
-    link: "#audit",
-    action: "Inspect the findings",
-    frames: [
-      [
-        "Read",
-        "Start with existing instructions",
-        "Pyflow’s AGENTS.md sent developers to a test directory. The same instruction could send a coding agent looking there.",
-        "AGENTS.md  ·  line 28",
-        "tests/ifds",
-      ],
-      [
-        "Check",
-        "Look in the Git tree",
-        "The CLI checked literal references against the pinned commit. It ran no repository commands from the document.",
-        "0128cfd  ·  11 references",
-        "×  tests/ifds   missing",
-      ],
-      [
-        "Suggest",
-        "Find candidates by path",
-        "Three directories shared the name ifds. The checker ranked paths by common segments for a human to review.",
-        "tests/analysis/ifds",
-        "tests/checker/ifds   + 1 more",
-      ],
-      [
-        "Review",
-        "Decide before editing",
-        "A missing path can flag a pull request. Inspect the alternatives before updating instructions. The audit never edits your file.",
-        "1 missing  ·  exit 1",
-        "✓  AGENTS.md unchanged",
-      ],
+    steps: ["Read", "Check", "Suggest", "Review"],
+    left: ["AGENTS.md · L28", "pytest tests/ifds", "Git · 0128cfd"],
+    middle: ["11 paths checked", "tests/ifds missing"],
+    right: ["tests/analysis/ifds", "tests/checker/ifds", "src/pyflow/analysis/ifds"],
+    copy: [
+      "The instructions point to tests/ifds.",
+      "That directory is missing at this commit.",
+      "Three paths share the name ifds.",
+      "Exit 1 flags the path for review. No automatic edits.",
     ],
+    link: "#audit",
+    action: "Try the audit",
   },
 ];
-
-export function Journey() {
-  const [story, setStory] = useState(0);
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const { frames, title, repo, action, link } = stories[story];
-  const [, heading, summary, line, result] = frames[step];
-  const last = step === frames.length - 1;
-  useEffect(() => {
-    if (!playing || last) return;
-    const timer = setTimeout(() => setStep((i) => Math.min(i + 1, frames.length - 1)), 5200);
-    return () => clearTimeout(timer);
-  }, [step, story, playing, last, frames]);
-  function select(i: number) {
-    setStory(i);
-    setStep(0);
-    setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }
+function Beam({ reverse }: { reverse: boolean }) {
   return (
-    <div className="journey">
-      <div className="routes" role="group" aria-label="Choose a walkthrough">
-        {stories.map((item, i) => (
-          <button key={item.title} aria-pressed={i === story} onClick={() => select(i)}>
-            {i === 0 ? <History size={18} /> : <FileSearch size={18} />}
-            {item.title}
+    <svg className="beam" viewBox="0 0 120 150" preserveAspectRatio="none" aria-hidden="true">
+      {[23, 75, 127].map((y, i) => (
+        <g key={y}>
+          {[false, true].map((on) => (
+            <path
+              key={String(on)}
+              className={on ? "pulse" : ""}
+              style={{ animationDelay: i * 0.22 + "s" }}
+              d={
+                reverse
+                  ? "M0 75 C60 75 60 " + y + " 120 " + y
+                  : "M0 " + y + " C60 " + y + " 60 75 120 75"
+              }
+            />
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+export function Journey() {
+  const [index, setIndex] = useState(0),
+    [step, setStep] = useState(0),
+    [play, setPlay] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const story = stories[index],
+    end = step === 3;
+  useEffect(() => {
+    if (play && !end) {
+      const timer = setTimeout(() => setStep((i) => Math.min(i + 1, 3)), 3400);
+      return () => clearTimeout(timer);
+    }
+  }, [index, step, play, end]);
+  return (
+    <>
+      <div className="choices" role="group" aria-label="Product walkthrough">
+        {stories.map((s, i) => (
+          <button
+            key={s.title}
+            aria-pressed={index === i}
+            onClick={() => {
+              setIndex(i);
+              setStep(0);
+              setPlay(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+            }}
+          >
+            {i ? <FileSearch /> : <History />}
+            {s.title}
           </button>
         ))}
       </div>
-      <div className="stage" aria-label={title}>
-        <div className="stagebar">
-          <span>
-            <i /> {repo} · walkthrough
-          </span>
+      <div className="stage forest">
+        <div className="toolbar">
+          <code>
+            <i /> {story.repo} · {index ? "gh pi-memo" : "Memory harness"}
+          </code>
           <button
-            aria-label={last ? "Replay" : playing ? "Pause" : "Play"}
+            aria-label={end ? "Replay walkthrough" : play ? "Pause walkthrough" : "Play walkthrough"}
             onClick={() => {
-              if (last) {
-                setStep(0);
-                setPlaying(true);
-              } else setPlaying(!playing);
+              if (end) setStep(0);
+              setPlay(end || !play);
             }}
           >
-            {last ? <RotateCcw size={16} /> : playing ? <Pause size={16} /> : <Play size={16} />}
+            {end ? <RotateCcw /> : play ? <Pause /> : <Play />}
           </button>
         </div>
-        <div className="route" role="group" aria-label="Walkthrough steps">
-          {frames.map(([name], i) => (
+        <div className={"flow " + (play && !end ? "running" : "")} key={index}>
+          <div className={step === 0 ? "lit" : ""}>
+            <small>{index ? "Instruction" : "Verified repairs"}</small>
+            {story.left.map((a) => (
+              <code key={a}>
+                {!index && <Check />}
+                {a}
+              </code>
+            ))}
+          </div>
+          <Beam reverse={false} />
+          <div className={step === 1 ? "lit" : ""}>
+            <small>{index ? "Git tree" : "Approved rule"}</small>
+            <strong>{story.middle[0]}</strong>
+            <code className={index ? "coral" : ""}>{story.middle[1]}</code>
+          </div>
+          <Beam reverse={true} />
+          <div className={step >= 2 ? "lit" : ""}>
+            <small>{index ? "Candidates" : "Next session"}</small>
+            {story.right.map((a) => (
+              <code key={a}>{a}</code>
+            ))}
+          </div>
+        </div>
+        <div className="rail">
+          {story.steps.map((s, i) => (
             <button
-              key={name}
-              className={i <= step ? "done" : ""}
-              aria-current={step === i ? "step" : undefined}
+              key={s}
+              aria-current={i === step ? "step" : undefined}
               onClick={() => {
-                setPlaying(false);
                 setStep(i);
+                setPlay(false);
               }}
             >
-              <span>{step > i ? "✓" : "0" + (i + 1)}</span>
-              {name}
+              0{i + 1} {s}
             </button>
           ))}
         </div>
-        <div className="frame" key={story + "-" + step}>
-          <div>
-            <h2>{heading}</h2>
-            <p>{summary}</p>
-          </div>
-          <div className="output">
-            <code>{line}</code>
-            <code>{result}</code>
-          </div>
-        </div>
-        <div className="stagefoot">
-          <a href={link}>
-            {action} <ArrowDown size={15} />
-          </a>
-          <a href="#install">Try it in your repo ↓</a>
+        <div className="summary">
+          <span key={index + "-" + step}>{story.copy[step]}</span>
+          <a href={story.link}>{story.action} ↓</a>
         </div>
       </div>
-    </div>
+    </>
   );
 }
