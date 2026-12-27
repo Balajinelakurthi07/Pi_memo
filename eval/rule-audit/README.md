@@ -54,3 +54,19 @@ npm install --prefix dist/release-tools playwright
 dist/release-tools/node_modules/.bin/playwright install chromium
 node eval/rule-audit/chrome.mjs
 ```
+
+## Agent integrations
+
+Prerequisites are Git, Node 22.18+, GitHub CLI and the two pinned checkouts above. Use a clean Pi-Memo clone. The test reads both checkouts and restores the original Marked rule into a temporary archive of the actual parent commit. No provider calls are made.
+
+```sh
+npm ci && npm run build
+npm --prefix adapters/agent ci
+npm --prefix adapters/agent run build
+git clone --filter=blob:none https://github.com/markedjs/marked.git dist/marked-lab
+node adapters/agent/test-public.mjs
+```
+
+To test the published build after global installation, run `PI_AGENT_BIN="$(command -v pi-memo-agent)" node adapters/agent/test-public.mjs`. The test uses an isolated GitHub CLI data directory, starts a real SDK stdio client, asserts both warning and blocking modes in the Action entry point, and compares results with the saved Git trees. [Hosted checks](https://github.com/Balajinelakurthi07/Pi_memo/actions/workflows/public-audits.yml) exercise the composite wrapper.
+
+The recorded Cog count includes four candidates for review. A dotted code symbol and generated paths can resemble stale references. No replacement is applied automatically.

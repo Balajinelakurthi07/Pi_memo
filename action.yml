@@ -1,0 +1,25 @@
+name: Pi-Memo instruction audit
+description: Check literal paths in tracked agent instructions against the checked-out commit
+inputs:
+  instructions:
+    description: Repository-relative Markdown file
+    default: AGENTS.md
+  fail-on-missing:
+    description: Fail the step on missing paths (true or false)
+    default: "true"
+outputs:
+  missing:
+    description: Number of missing references
+    value: ${{ steps.audit.outputs.missing }}
+  checked:
+    description: Number of supported references checked
+    value: ${{ steps.audit.outputs.checked }}
+runs:
+  using: composite
+  steps:
+    - id: audit
+      shell: bash
+      env:
+        PI_DOCUMENT: ${{ inputs.instructions }}
+        PI_FAIL: ${{ inputs.fail-on-missing }}
+      run: node --experimental-strip-types "$GITHUB_ACTION_PATH/adapters/action.mjs"

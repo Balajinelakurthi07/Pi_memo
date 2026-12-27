@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ArrowDown, FileSearch, History, ArrowUpRight, Check, Copy, Terminal } from "lucide-react";
+import { ArrowUpRight, Check, Terminal } from "lucide-react";
+import { Journey } from "./components/Journey";
+import { Command, Install } from "./components/Install";
 import { Studio } from "./components/Studio";
 
 const project = "https://github.com/Balajinelakurthi07/Pi_memo";
@@ -41,29 +43,6 @@ const audits = [
     "python/cog/predictor.py",
   ],
 ];
-
-function Command({ text }: { text: string }) {
-  const [status, setStatus] = useState("");
-  return (
-    <div className="command">
-      <code>{text}</code>
-      <button
-        aria-label={"Copy " + text}
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            setStatus("Copied");
-          } catch {
-            setStatus("Select text to copy");
-          }
-          setTimeout(() => setStatus(""), 2500);
-        }}
-      >
-        {status || <Copy size={17} />}
-      </button>
-    </div>
-  );
-}
 
 function Comparison() {
   const [turns, setTurns] = useState(false);
@@ -114,9 +93,10 @@ export default function App() {
             <Terminal size={20} /> Pi-Memo
           </a>
           <nav className="hidden sm:flex gap-7">
-            <a href="#memory">Learn rules</a>
+            <a href="#memory">Harness</a>
             <a href="#transfer">Evidence</a>
-            <a href="#audit">Audit instructions</a>
+            <a href="#audit">Audits</a>
+            <a href="#install">Install ↓</a>
           </nav>
           <a href={project}>
             GitHub <ArrowUpRight size={15} />
@@ -131,49 +111,13 @@ export default function App() {
               Learn from fixes. <span>Catch stale rules.</span>
             </h1>
             <p>
-              Use the coding harness to turn repeated fixes into reusable rules. Audit the instructions
-              you already have with GitHub CLI or Claude Code.
+              Turn repeated fixes into reusable rules. Check existing instructions with GitHub CLI,
+              Claude Code, Codex or your pull request workflow.
             </p>
-            <div className="grid2 workflows">
-              <article className="card">
-                <small>
-                  <History size={18} /> Coding harness
-                </small>
-                <h2>Teach the next session</h2>
-                <p>
-                  Pi-Memo drafts a rule from repeated recoveries. You approve it. The agent checks the
-                  repository before reusing it on a different task.
-                </p>
-                <div className="example">
-                  <strong>Marked · Rule applied on turn 1</strong>
-                  <code>npm run build:esbuild</code>
-                </div>
-                <a className="cta" href="#memory">
-                  See how rules are learned <ArrowDown size={16} />
-                </a>
-              </article>
-              <article className="card">
-                <small>
-                  <FileSearch size={18} /> GitHub CLI · Claude Code plugin
-                </small>
-                <h2>Audit existing instructions</h2>
-                <p>
-                  Keep your current agent. Flag missing paths in AGENTS.md or CLAUDE.md and check saved
-                  Pi-Memo rules for changed files and scripts.
-                </p>
-                <div className="example">
-                  <strong>Pyflow · AGENTS.md line 28 · Suggested fix</strong>
-                  <code>
-                    <span className="missing">tests/ifds</span> → tests/analysis/ifds
-                  </code>
-                </div>
-                <a className="cta" href="#audit">
-                  Run an instruction audit <ArrowDown size={16} />
-                </a>
-              </article>
-            </div>
+            <Journey />
           </div>
         </div>
+        <Install />
         <section className="wrap" id="memory">
           <small>01 / Coding harness</small>
           <h2>How a fix becomes a reusable rule</h2>
@@ -278,7 +222,13 @@ export default function App() {
               </article>
             ))}
           </div>
-          <h3>GitHub CLI · Check paths in committed instructions</h3>
+          <p>
+            The standalone CLI, GitHub CLI, MCP client and Action entry point found the same missing
+            references on both checkouts. Pyflow had 1 of 11 and Cog had 4 of 37. The examples above show
+            one finding per project. Symbols and generated paths can also trigger a warning.
+          </p>
+          <a href={source + "adapters/agent/test-public.mjs"}>Inspect the integration tests ↗</a>
+          <h3 className="mt-8">GitHub CLI · Check paths in committed instructions</h3>
           <Command text="gh pi-memo --dir . --instructions AGENTS.md --paths --json" />
           <h3>GitHub CLI · Check existing Pi-Memo rules</h3>
           <Command text="gh pi-memo --dir . --rules rules.yaml --json" />
@@ -293,7 +243,7 @@ export default function App() {
             matcher. It sees the working folder, including untracked files.
           </p>
           <div className="flex gap-6 flex-wrap">
-            <a href={project + "#walkthrough"}>Install the tools ↗</a>
+            <a href="#install">Install the tools ↑</a>
             <a href={evidence + "rule-file-audit.json"}>Rule evidence ↗</a>
             <a href={source + "eval/real-repos/results.md"}>CLI traces ↗</a>
           </div>

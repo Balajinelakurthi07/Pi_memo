@@ -82,8 +82,7 @@
   text-underline-offset: 4px;
   text-decoration-color: #91ab98;
 }
-.release header a,
-.release .cta {
+.release header a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -105,7 +104,7 @@
 }
 .release .hero {
   text-align: center;
-  padding: clamp(32px, 5vw, 70px) 0 24px;
+  padding: clamp(24px, 3vw, 42px) 0 10px;
 }
 .release h1,
 .release h2,
@@ -140,47 +139,25 @@
   margin: 12px 0 20px;
   max-width: 68ch;
 }
-.release h1 span { color:#42704d; }
+.release h1 span {
+  color: #42704d;
+}
 .release .hero > p {
   max-width: 710px;
   margin: 0 auto;
-  font-size: clamp(16px,1.5vw,19px);
+  font-size: clamp(16px, 1.5vw, 19px);
 }
-.release .workflows {
-  margin-top: clamp(24px,3vw,40px);
-  text-align: left;
-  gap: 22px;
+.release #cost p {
+  max-width: 85ch;
 }
-.release .workflows article { display:flex; flex-direction:column; align-items:flex-start; }
-.release .workflows small { display:flex; align-items:center; gap:8px; letter-spacing:.06em; }
-.release .workflows h2 { font-size:clamp(24px,2.3vw,32px); margin:18px 0 0; letter-spacing:-.04em; }
-.release .example {
-  width:100%;
-  margin:auto 0 20px;
-  padding:14px 16px;
-  background:#f3f6f0;
-  border-radius:10px;
-  font-size:14px;
-}
-.release .example code { display:block; margin-top:4px; }
-.release .workflows .cta { font-size:14px; gap:12px; }
-.release #cost p { max-width:85ch; }
-@media(max-width:540px) {
-  .release .hero h1 { font-size:clamp(29px,8vw,38px); margin:12px 0; }
-  .release .hero h1 span { display:block; }
-  .release .workflows small { font-size:11px; }
-  .release .workflows p { font-size:15px; margin:10px 0 16px; }
-  .release .example code { font-size:12px; }
-}
-.release .cta {
-  background: #1d3828;
-  color: white;
-  border-radius: 28px;
-  padding: 12px 20px;
-}
-.release .cta:hover {
-  background: #32533a;
-  color: white;
+@media (max-width: 540px) {
+  .release .hero h1 {
+    font-size: clamp(29px, 8vw, 38px);
+    margin: 12px 0;
+  }
+  .release .hero h1 span {
+    display: block;
+  }
 }
 .release section {
   padding: 68px 0;
@@ -296,5 +273,275 @@
 @media (max-width: 540px) {
   .release .steps {
     grid-template-columns: 1fr;
+  }
+}
+.release .journey {
+  max-width: 960px;
+  margin: 26px auto 0;
+}
+.release .routes,
+.release .clients {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.release .routes {
+  width: fit-content;
+  margin: 0 auto 20px;
+  background: #fff9;
+  padding: 5px;
+  border: 1px solid #ccd7cb;
+  border-radius: 30px;
+}
+.release .routes button,
+.release .clients button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 24px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.release .clients button {
+  border: 1px solid #d2ddd0;
+}
+.release .routes button[aria-pressed="true"],
+.release .clients button[aria-pressed="true"] {
+  background: #1b402e;
+  color: white;
+}
+.release .stage {
+  text-align: left;
+  background: radial-gradient(ellipse at top right, #29553f, transparent 60%), #142e23;
+  color: #eff9f1;
+  padding: 0 32px;
+  border-radius: 22px;
+  box-shadow: 0 18px 38px -18px #20392863;
+}
+.release .stagebar,
+.release .stagefoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 0;
+  font-size: 14px;
+}
+.release .stagebar {
+  font-family: monospace;
+  border-bottom: 1px solid #ffffff26;
+}
+.release .stagebar i {
+  display: inline-block;
+  background: #baf8a1;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+}
+.release .stagebar button {
+  padding: 8px;
+  background: #ffffff1f;
+}
+.release .stagefoot {
+  border-top: 1px solid #ffffff26;
+}
+.release .stagefoot a {
+  color: #cbfcb2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+.release .stagefoot a:hover {
+  text-decoration: underline;
+}
+.release .route {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 21px 0;
+}
+.release .route button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #becfc4;
+}
+.release .route span {
+  font: 14px monospace;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border: 1px solid #788d81;
+  border-radius: 50%;
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+.release .route button:not(:first-child)::before,
+.release .route button:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  top: 23px;
+  right: calc(50% + 28px);
+  height: 2px;
+  width: calc(100% - 56px);
+  background: #ffffff3b;
+}
+.release .route button:not(:first-child)::after {
+  background: #baf8a1;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s ease;
+}
+.release .route button.done::after {
+  transform: scaleX(1);
+}
+.release .route .done span {
+  background: #c1f6ae;
+  color: #142e23;
+  border-color: #c1f6ae;
+}
+.release .route button[aria-current] {
+  color: white;
+  font-weight: 700;
+}
+.release .route button[aria-current] span {
+  box-shadow: 0 0 0 5px #c1f6ae24;
+}
+.release .frame {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 148px;
+  padding: 0 0 20px;
+}
+.release .frame h2 {
+  font-size: clamp(21px, 2vw, 26px);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.release .frame p {
+  font-size: 15px;
+  margin: 10px 0 0;
+  color: #d2e1d7;
+}
+.release .output {
+  display: grid;
+  gap: 9px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #0e231c;
+  border: 1px solid #547161;
+}
+.release .output code {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.release .output code:last-child {
+  color: #c1f6ae;
+}
+.release .command code {
+  white-space: pre-wrap;
+  min-width: 0;
+}
+.release .command button {
+  flex: none;
+  color: white;
+}
+.release .installpanel p {
+  max-width: none;
+}
+.release .clients {
+  margin-bottom: 22px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .release .frame,
+  .release .installpanel {
+    animation: frame-arrive 0.38s ease-out;
+  }
+  .release .output code:last-child {
+    animation: frame-arrive 0.4s 0.22s ease-out both;
+  }
+  .release .routes button:hover,
+  .release .clients button:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 760px) {
+  .release .frame {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .release .stage {
+    padding: 0 16px;
+  }
+  .release .routes button,
+  .release .clients button {
+    font-size: 13px;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .release .routes {
+    justify-content: center;
+  }
+  .release .route button {
+    padding: 5px 0;
+    font-size: 12px;
+  }
+  .release .stagefoot,
+  .release .stagebar {
+    font-size: 12px;
+  }
+  .release .output {
+    padding: 14px;
+  }
+  .release .output code {
+    font-size: 12px;
+  }
+  .release .route {
+    margin: 12px 0;
+  }
+}
+@media (max-width: 390px) {
+  .release .routes svg {
+    display: none;
+  }
+  .release .stagefoot {
+    flex-wrap: wrap;
+  }
+}
+
+@keyframes frame-arrive {
+  from {
+    opacity: 0.68;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.release .stage button:focus-visible {
+  outline: 2px solid #c1f6ae;
+}
+.release .stagefoot a {
+  min-height: 32px;
+}
+@media (max-width: 760px) {
+  .release .frame > div:first-child {
+    min-height: 138px;
+  }
+  .release .output {
+    min-height: 84px;
   }
 }

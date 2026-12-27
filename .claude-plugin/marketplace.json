@@ -1,0 +1,12 @@
+{
+  "name": "pi-memo-tools",
+  "metadata": { "description": "Local instruction checks for coding agents." },
+  "owner": { "name": "Balaji Nelakurthi" },
+  "plugins": [
+    {
+      "name": "pi-memo",
+      "source": "./",
+      "description": "Check committed Markdown paths and validate local Pi-Memo rules."
+    }
+  ]
+}

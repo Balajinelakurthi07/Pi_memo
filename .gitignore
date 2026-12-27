@@ -30,3 +30,6 @@ agents.md
 .pi-memo/utility/
 .pi-memo/candidates.md
 notes.txt
+
+# Standalone agent distribution
+/adapters/agent/cli.cjs*

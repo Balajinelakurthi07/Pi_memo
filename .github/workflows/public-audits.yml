@@ -1,0 +1,42 @@
+name: Public instruction audits
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - repo: ZJU-PL/pyflow
+            ref: 0128cfd98dccabf86b82d37e0ca956e1ed8852ba
+            checked: 11
+            missing: 1
+          - repo: replicate/cog
+            ref: ee8ae12ccf7dc01ae7b9106ff2b85af454e261a2
+            checked: 37
+            missing: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: .pi-action
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: paths
+        uses: ./.pi-action
+        with:
+          fail-on-missing: 'false'
+      - run: |
+          test "${{ steps.paths.outputs.checked }}" = "${{ matrix.checked }}"
+          test "${{ steps.paths.outputs.missing }}" = "${{ matrix.missing }}"

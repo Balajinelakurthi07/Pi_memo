@@ -2,27 +2,112 @@
 
 **Learn from fixes. Catch stale rules.**
 
-A coding agent can waste a session rediscovering how to rebuild a project. It can also waste one following yesterday’s instructions after a directory moves. Pi-Memo handles both problems. You can use the audit tools with your current agent, even if you never run the harness.
+A coding agent can waste a session rediscovering how to rebuild a project. It can also waste one following instructions for a directory that moved. Pi-Memo helps with both.
 
-### Learn rules from coding sessions
+- **Learn a rule.** The [coding harness](#run-the-memory-harness) drafts advice from repeated recoveries. You approve it. On later tasks the agent checks whether the rule still fits the checkout before using it.
+- **Audit existing instructions.** Keep your agent. Check paths in AGENTS.md or CLAUDE.md and dependencies of Pi-Memo rules. Review candidates before editing anything.
 
-The **coding harness** connects repeated failures to verified recoveries and drafts a rule for review. Once you approve it, Pi-Memo checks the repository before supplying that rule on a different task.
+## Try it in one command
 
-In Marked, the agent learned to run `npm run build:esbuild` before testing. On a later bug, the script still matched and the agent received the reminder on turn one.
-
-[Run the harness](#run-the-memory-harness) · [Compare both Marked runs](#memory-transfer-on-marked)
-
-### Audit instructions you already have
-
-The **GitHub CLI extension and Claude Code plugin** flag missing paths in `AGENTS.md` and `CLAUDE.md`. For existing Pi-Memo rules, they can also check required paths and recorded file or npm script fingerprints. You review the findings. Auditing a document leaves it unchanged and does not add it to agent memory.
-
-In Pyflow, the audit flagged `tests/ifds` and suggested `tests/analysis/ifds` as one possible replacement. Try it inside a repository after installing the extension.
+From the root of a Git repository with a committed AGENTS.md or CLAUDE.md, run this with Node.js 22.18+ and npm.
 
 ```sh
-gh pi-memo --dir . --instructions AGENTS.md --paths --json
+npx -y https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0 audit
 ```
 
-[Install the GitHub CLI extension](#install-the-github-cli-extension) · [Use Claude Code](#use-claude-code) · [Check a local folder in Chrome](#use-chrome) · [Inspect Pyflow and Cog](#static-instruction-audits)
+The [versioned package](https://github.com/Balajinelakurthi07/Pi_memo/tree/agent-v1.0.0) downloads from GitHub. It bundles the CLI and MCP server with no additional runtime installs. The check runs locally without a model key. It looks for AGENTS.md first, then CLAUDE.md, then local Pi-Memo rules. Use `--instructions CLAUDE.md --paths` to choose explicitly. Exit 1 flags findings, exit 2 indicates a tool error.
+
+[Integrations](#integrations) · [Public repository evidence](#verified-benchmarks) · [Architecture](#architecture) · [Full harness](#walkthrough)
+
+## Integrations
+
+Choose **one** entry point. The audit tools work independently of the full harness. Commands using `"$PWD"` assume a POSIX shell opened in the target repository.
+
+### Install the GitHub CLI extension
+
+```sh
+npx -y https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0 install-gh
+```
+
+On macOS and Linux this writes a standalone executable to the GitHub CLI extension directory. It refuses to overwrite an existing installation. Use `gh extension remove pi-memo` to uninstall it.
+
+```sh
+gh pi-memo --instructions AGENTS.md --paths --json
+gh pi-memo --rules rules.yaml --json
+gh pi-memo --shell-file agent.sh --json
+```
+
+Paths are checked against HEAD unless you pass `--base <commit>`. Pi-Memo YAML and rules.md audits check local dependencies and fingerprints. Shell mode parses a tracked script with host `/bin/sh -n` without executing it. Bash and BusyBox syntax may differ.
+
+### Use Claude Code
+
+```sh
+claude plugin install pi-memo --marketplace Balajinelakurthi07/Pi_memo
+```
+
+Restart Claude Code and run `/pi-memo:audit-rules AGENTS.md`. The [plugin](commands/audit-rules.md) asks Claude to run the CLI and summarize findings. This is our [GitHub-hosted marketplace](.claude-plugin/marketplace.json). Claude usage may incur model costs. If your version lacks `--marketplace`, add the source with `claude plugin marketplace add Balajinelakurthi07/Pi_memo` then run `claude plugin install pi-memo@pi-memo-tools`.
+
+### Connect Codex or another MCP client
+
+```sh
+codex mcp add pi-memo -- npx -y https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0 mcp --dir "$PWD"
+```
+
+Codex registers this server globally with a **fixed checkout**. Use a distinct server name for each project or remove it with `codex mcp remove pi-memo`. Restart the client and ask it to call `audit_instructions` for AGENTS.md and show the candidate paths.
+
+For Claude Code MCP, replace `codex mcp add` with `claude mcp add`. Other stdio clients can use this configuration, replacing the absolute path.
+
+```json
+{
+  "mcpServers": {
+    "pi-memo": {
+      "command": "npx",
+      "args": ["-y", "https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0", "mcp", "--dir", "/absolute/path/to/checkout"]
+    }
+  }
+}
+```
+
+The [read-only server](adapters/agent/server.mjs) exposes three tools.
+
+- `audit_instructions` checks the committed AGENTS.md or CLAUDE.md and returns missing paths and suggestions.
+- `validate_rules` checks .pi-memo/rules.md, rules.md, rules.yaml or rules.yml in the working tree.
+- `retrieve_rules` accepts a task and optional relative paths. It returns up to three approved rules from .pi-memo/rules.md after evidence and retirement checks.
+
+The client decides when to call tools. MCP does not record conversations, approve drafts or guarantee injection. Review repository advice before executing it. Tool results become visible to the client and potentially its model.
+
+### Check pull requests with GitHub Actions
+
+Save as `.github/workflows/instructions.yml`. The [composite action](action.yml) reads the checked-out commit and annotates missing references. It does not install or run the target repository's code.
+
+```yaml
+name: Check agent instructions
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: Balajinelakurthi07/Pi_memo@v1
+        with:
+          instructions: AGENTS.md
+          fail-on-missing: 'false'
+```
+
+Start in warning mode. Set `fail-on-missing` to `'true'` (default) to fail the step. The outputs are `checked` and `missing`. An absent instruction file is an error in either mode.
+
+### Standalone npm installation
+
+```sh
+npm install -g https://codeload.github.com/Balajinelakurthi07/Pi_memo/tar.gz/agent-v1.0.0
+```
+
+Then use `pi-memo-agent audit` or `pi-memo-agent mcp`. This distribution is separate from the full `pi-memo` harness. [Package source](adapters/agent) · [Reproduce the public checks](eval/rule-audit/README.md#agent-integrations)
 
 ## Verified benchmarks
 
@@ -41,6 +126,10 @@ Marked tests import a compiled bundle. An edit to TypeScript can leave those tes
 [Per-turn usage, injections and patches](eval/artifacts/marked-empty-code-block.json) · [Training history](eval/artifacts/marked-transfer.json) · [Separate repeat](eval/artifacts/marked-empty-code-block-repeat.json)
 
 **Precision gating.** Five other studies (ajv-formats, uuid, acorn, yaml and minimatch) recorded zero assisted injections. We assign no savings to those runs. Zero injections cannot tell us whether every relevant rule was found. [Study records and replay instructions](eval/real-repos/results.md)
+
+### Integration checks
+
+The standalone CLI, GitHub CLI extension, MCP client and Action entry point agreed on **11 references with 1 missing** in Pyflow and **37 references with 4 missing** in Cog. The MCP client also retrieved R-01 from the Marked parent with the recorded rule restored. [Integration test](adapters/agent/test-public.mjs) · [CI workflow](.github/workflows/public-audits.yml)
 
 ### Static instruction audits
 
@@ -79,6 +168,11 @@ flowchart TD
     A --> M
   end
   CLI --> C
+  Host["Codex or other MCP client"] --> MCP["Read-only stdio tools"]
+  MCP --> A
+  MCP --> C
+  MCP --> T
+  PR["GitHub Action"] --> M
 ```
 
 [Harness](src/core/harness.ts) · [Episodes](src/memory/episode-store.ts) · [Distillation](src/memory/pattern-distiller.ts) · [Retrieval](src/memory/retriever.ts) · [Path matcher](src/memory/path-check.ts)
@@ -121,31 +215,6 @@ pi-memo serve --dir "$REPO" --provider openai-compat --model "$MODEL"
 ```
 
 Open the private URL printed by Studio. Check the evidence and scope before approving a draft from `.pi-memo/candidates.md`. Inspect the approved rule with `cat "$REPO/.pi-memo/rules.md"`. Run a different task in full mode and look for `rule_check` and `rule_injection` events in the new session. Keep local traces private.
-
-### Install the GitHub CLI extension
-
-With GitHub CLI installed and authenticated, run from the project root after `npm link`. The extension directory name matters.
-
-```sh
-(cd adapters/gh-pi-memo && gh extension install .)
-gh pi-memo --dir "$REPO" --instructions AGENTS.md --paths --json
-```
-
-Inside a checkout, use `gh pi-memo --dir . --instructions AGENTS.md --paths --json`. The default tree is HEAD. Pass `--base <commit>` to pin a revision. In CI, exit 1 with a findings report flags missing paths. Check stderr separately for tool failures. No model is called.
-
-- `gh pi-memo --dir . --rules rules.yaml --json` checks a Pi-Memo rule file.
-- `gh pi-memo --dir . --shell-file agent.sh --json` parses a tracked script using host `/bin/sh -n`. It never executes the script. Bash or BusyBox syntax may differ.
-- Without GitHub CLI, replace `gh pi-memo` with `pi-memo audit`.
-
-### Use Claude Code
-
-From the target repository, launch `claude --plugin-dir /absolute/path/to/Pi_memo`, then enter the following slash command.
-
-```text
-/pi-memo:audit-rules AGENTS.md
-```
-
-The [command](commands/audit-rules.md) asks Claude to invoke the installed CLI and summarize findings. The path check itself is deterministic. Claude usage may incur model costs.
 
 ### Use Chrome
 
