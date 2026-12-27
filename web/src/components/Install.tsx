@@ -85,32 +85,35 @@ export function Install() {
   const [selected, set] = useState(4);
   const [name, description, cmd, next] = clients[selected];
   return (
-    <section id="install" className="paper">
-      <small>Chapter 05 / Setup</small>
-      <h3>Start with one command</h3>
-      <p>Node.js 22.18+ and Git. Pick a tool to get started.</p>
-      <div className="clients" role="group" aria-label="Choose your integration">
-        {clients.map(([label], i) => (
-          <button key={label} aria-pressed={selected === i} onClick={() => set(i)}>
-            {label}
-          </button>
-        ))}
+    <section id="try-it" className="wrap chapter tryit">
+      <small>Chapter 05 &nbsp; / &nbsp; Try it yourself</small>
+      <h2>Start with one command</h2>
+      <p>Node.js 22.18+ and Git. Pick a surface to copy the exact command.</p>
+      <div className="paper tryitPanel">
+        <div className="clients tryitTabs" role="group" aria-label="Choose your integration">
+          {clients.map(([label], i) => (
+            <button key={label} aria-pressed={selected === i} onClick={() => set(i)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div key={name} className="installpanel">
+          <p className="tryitDesc">{description}</p>
+          <Command text={cmd} />
+          <p className="tryitNext">{next}</p>
+          {name === "GitHub CLI" && <Command text="gh pi-memo --instructions AGENTS.md --paths --json" />}
+          {name === "Claude Code" && <Command text="/pi-memo:audit-rules AGENTS.md" />}
+        </div>
+        <a
+          className="tryitLink"
+          href={
+            "https://github.com/Balajinelakurthi07/Pi_memo#" +
+            (name === "Harness" ? "run-the-memory-harness" : "integrations")
+          }
+        >
+          Setup details and permissions ↗
+        </a>
       </div>
-      <div key={name} className="installpanel">
-        <p>{description}</p>
-        <Command text={cmd} />
-        <p>{next}</p>
-        {name === "GitHub CLI" && <Command text="gh pi-memo --instructions AGENTS.md --paths --json" />}
-        {name === "Claude Code" && <Command text="/pi-memo:audit-rules AGENTS.md" />}
-      </div>
-      <a
-        href={
-          "https://github.com/Balajinelakurthi07/Pi_memo#" +
-          (name === "Harness" ? "run-the-memory-harness" : "integrations")
-        }
-      >
-        Setup details and permissions ↗
-      </a>
     </section>
   );
 }

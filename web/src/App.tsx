@@ -37,13 +37,14 @@ export default function App() {
             <a href="#lock">Rule checks</a>
             <a href="#audit">Audits</a>
             <a href="#gates">Guards</a>
+            <a href="#try-it">Try it</a>
           </nav>
           <div className="links">
             <a href={repo}>
               GitHub <ArrowUpRight size={16} />
             </a>
-            <a className="primary" href="#install">
-              Install ↓
+            <a className="primary" href="#try-it">
+              Try it out
             </a>
           </div>
         </div>
@@ -67,7 +68,7 @@ export default function App() {
               <a href="#audit">
                 <b>2 repositories audited</b>Pyflow and Cog · 5 paths to review
               </a>
-              <a href="#install">
+              <a href="#try-it">
                 <b>
                   <ShieldCheck size={20} /> No model key
                 </b>
@@ -81,8 +82,8 @@ export default function App() {
         <Audit />
         <div id="gates" className="wrap bento">
           <Boundaries />
-          <Install />
         </div>
+        <Install />
       </main>
       <footer>
         <div className="wrap">

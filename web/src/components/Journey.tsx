@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Pause, Play, RotateCcw, History, FileSearch, Check } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { History, FileSearch, Check } from "lucide-react";
 const stories = [
   {
     title: "Learn a rule",
@@ -15,7 +15,7 @@ const stories = [
       "Both runs passed. The assisted run used 44.8% fewer tokens.",
     ],
     link: "#memory",
-    action: "Replay the two runs",
+    action: "See the token race",
   },
   {
     title: "Audit instructions",
@@ -31,7 +31,7 @@ const stories = [
       "Exit 1 flags the path for review. No automatic edits.",
     ],
     link: "#audit",
-    action: "Try the audit",
+    action: "Explore the audit",
   },
 ];
 function Beam({ reverse }: { reverse: boolean }) {
@@ -57,17 +57,40 @@ function Beam({ reverse }: { reverse: boolean }) {
   );
 }
 export function Journey() {
-  const [index, setIndex] = useState(0),
-    [step, setStep] = useState(0),
-    [play, setPlay] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const story = stories[index],
-    end = step === 3;
+  const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [index, setIndex] = useState(0);
+  const [step, setStep] = useState(reduced ? 3 : 0);
+  const holdUntilRef = useRef(0);
+
   useEffect(() => {
-    if (play && !end) {
-      const timer = setTimeout(() => setStep((i) => Math.min(i + 1, 3)), 3400);
-      return () => clearTimeout(timer);
-    }
-  }, [index, step, play, end]);
+    if (reduced) return;
+    const isFinal = step === 3;
+    const delay = isFinal ? 4600 : 2800;
+    const timer = setTimeout(() => {
+      if (Date.now() < holdUntilRef.current) return;
+      if (isFinal) {
+        setStep(0);
+        setIndex((i) => (i + 1) % stories.length);
+      } else {
+        setStep((s) => s + 1);
+      }
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [index, step, reduced]);
+
+  // Resume automatically after manual click inactivity
+  useEffect(() => {
+    if (reduced) return;
+    const id = setInterval(() => {
+      if (holdUntilRef.current && Date.now() >= holdUntilRef.current) {
+        holdUntilRef.current = 0;
+        setStep((s) => (s + 1) % 4);
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [reduced]);
+
+  const story = stories[index];
   return (
     <>
       <div className="choices" role="group" aria-label="Product walkthrough">
@@ -76,9 +99,9 @@ export function Journey() {
             key={s.title}
             aria-pressed={index === i}
             onClick={() => {
+              holdUntilRef.current = Date.now() + 6000;
               setIndex(i);
               setStep(0);
-              setPlay(!matchMedia("(prefers-reduced-motion: reduce)").matches);
             }}
           >
             {i ? <FileSearch /> : <History />}
@@ -91,17 +114,9 @@ export function Journey() {
           <code>
             <i /> {story.repo} · {index ? "gh pi-memo" : "Memory harness"}
           </code>
-          <button
-            aria-label={end ? "Replay walkthrough" : play ? "Pause walkthrough" : "Play walkthrough"}
-            onClick={() => {
-              if (end) setStep(0);
-              setPlay(end || !play);
-            }}
-          >
-            {end ? <RotateCcw /> : play ? <Pause /> : <Play />}
-          </button>
+          <span className="liveTag">Live walkthrough</span>
         </div>
-        <div className={"flow " + (play && !end ? "running" : "")} key={index}>
+        <div className={"flow " + (!reduced ? "running" : "")} key={index}>
           <div className={step === 0 ? "lit" : ""}>
             <small>{index ? "Instruction" : "Verified repairs"}</small>
             {story.left.map((a) => (
@@ -131,8 +146,8 @@ export function Journey() {
               key={s}
               aria-current={i === step ? "step" : undefined}
               onClick={() => {
+                holdUntilRef.current = Date.now() + 6000;
                 setStep(i);
-                setPlay(false);
               }}
             >
               0{i + 1} {s}

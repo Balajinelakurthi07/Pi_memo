@@ -1,15 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Lock,
-  Unlock,
-  Pause,
-  Play,
-  RotateCcw,
-  ShieldCheck,
-  FileCode2,
-  Check,
-  GitBranch,
-} from "lucide-react";
+import { Lock, Unlock, ShieldCheck, FileCode2, Check, GitBranch } from "lucide-react";
 import trace from "../data/replay.json";
 import { Command } from "./Install";
 export const repo = "https://github.com/Balajinelakurthi07/Pi_memo";
@@ -87,66 +77,70 @@ function TerminalRun({ assisted, turn }: { assisted: boolean; turn: number }) {
   );
 }
 export function TokenRace() {
-  const [turn, setTurn] = useState(11),
-    [playing, play] = useState(false),
-    [speed, setSpeed] = useState(1),
-    [active, setActive] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
+  const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [turn, setTurn] = useState(reduced ? 18 : 1);
+  const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(true);
+  const holdUntilRef = useRef(0);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.1 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reduced || !inView) return;
+    const delay = turn === 18 ? 3800 : 820;
+    const timer = setTimeout(() => {
+      if (Date.now() < holdUntilRef.current) return;
+      setTurn((n) => {
+        const next = n >= 18 ? 1 : n + 1;
+        setActive(next <= 5 ? 0 : next <= 11 ? 1 : 2);
+        return next;
+      });
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [turn, inView, reduced]);
+
+  useEffect(() => {
+    if (reduced || !inView) return;
+    const id = setInterval(() => {
+      if (holdUntilRef.current && Date.now() >= holdUntilRef.current) {
+        holdUntilRef.current = 0;
+        setTurn((n) => (n >= 18 ? 1 : n + 1));
+      }
+    }, 1000);
+    return () => clearInterval(id);
+  }, [inView, reduced]);
+
   function seek(n: number) {
-    play(false);
+    holdUntilRef.current = Date.now() + 6000;
     setTurn(n);
+    setActive(n <= 5 ? 0 : n <= 11 ? 1 : 2);
   }
   function select(i: number) {
     setActive(i);
     seek([11, 1, 18][i]);
   }
-  useEffect(() => {
-    const el = ref.current!;
-    const media = matchMedia(
-      "(min-width: 941px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)",
-    );
-    let previous = -1;
-    function onScroll() {
-      if (!media.matches) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.top > innerHeight * 0.48 || rect.bottom < innerHeight * 0.4) return;
-      const items = Array.from(el.children);
-      const idx = items.filter((n) => n.getBoundingClientRect().top < innerHeight * 0.5).length - 1;
-      if (idx >= 0 && idx !== previous) {
-        previous = idx;
-        select(idx);
-      }
-    }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  useEffect(() => {
-    if (!playing) return;
-    if (turn === 18) {
-      play(false);
-      return;
-    }
-    const timer = setTimeout(() => setTurn((n) => Math.min(n + 1, 18)), 970 / speed);
-    return () => clearTimeout(timer);
-  }, [turn, playing, speed]);
   return (
-    <section className="wrap chapter" id="memory">
+    <section ref={sectionRef} className="wrap chapter" id="memory">
       <small>Chapter 01 &nbsp; / &nbsp; The token race</small>
       <h2>One bug. Two paths to a passing fix.</h2>
       <p>
-        Marked added a newline to empty code blocks. Replay two sessions on the same source snapshot and
-        watch when each agent rebuilds.
+        Marked added a newline to empty code blocks. Two sessions run continuously on the same source
+        snapshot—watch when each agent rebuilds.
       </p>
       <div className="race" id="transfer">
-        <div ref={ref} className="lessons">
+        <div className="lessons">
           {lessons.map(([title, body, tag], i) => (
             <button
               key={title}
               onClick={() => {
                 select(i);
-                if (matchMedia("(max-width:940px)").matches)
-                  ref.current?.nextElementSibling?.scrollIntoView();
               }}
               aria-pressed={active === i}
             >
@@ -175,7 +169,7 @@ export function TokenRace() {
             <div className="controls">
               <input
                 type="range"
-                aria-label="Replay turn"
+                aria-label="Jump to turn"
                 min="1"
                 max="18"
                 value={turn}
@@ -194,23 +188,7 @@ export function TokenRace() {
                 ))}
               </div>
               <div className="between">
-                <div className="links">
-                  <button
-                    onClick={() => {
-                      if (turn === 18) setTurn(1);
-                      play(!playing);
-                    }}
-                  >
-                    {playing ? <Pause /> : turn === 18 ? <RotateCcw /> : <Play />}
-                    {playing ? "Pause" : turn === 18 ? "Replay" : "Play"}
-                  </button>
-                  <button
-                    aria-label="Change playback speed"
-                    onClick={() => setSpeed(speed === 1 ? 2 : speed === 2 ? 0.5 : 1)}
-                  >
-                    {speed}×
-                  </button>
-                </div>
+                <span className="liveNote">Auto-cycling trace</span>
                 <code>Turn {turn} / 18</code>
               </div>
             </div>
@@ -239,8 +217,20 @@ export function TokenRace() {
 }
 
 export function Fingerprint() {
+  const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [edit, setEdit] = useState(false);
+  const holdUntilRef = useRef(0);
   const sha = edit ? "b1f5d17a700b9f1db9d55bb124b3d40fe40db66fc63148fda2e9050de86df6a9" : trace.script;
+
+  useEffect(() => {
+    if (reduced) return;
+    const id = setInterval(() => {
+      if (Date.now() < holdUntilRef.current) return;
+      setEdit((e) => !e);
+    }, 4500);
+    return () => clearInterval(id);
+  }, [reduced]);
+
   return (
     <section className="wrap chapter split" id="lock">
       <div>
@@ -250,13 +240,20 @@ export function Fingerprint() {
           R-01 depends on a command in <code>package.json</code>. Pi-Memo checks the script fingerprint
           and the syntax tree of its configuration file before reusing the rule.
         </p>
-        <p>Try a simulated edit. Only the script changes. Your repository stays untouched.</p>
+        <p>Toggle the simulated edit below at any time. Your repository stays untouched.</p>
         <a href={repo + "/blob/main/src/memory/script-check.ts"}>Inspect the check ↗</a>
       </div>
       <div className={"paper lock " + (edit ? "stale" : "")}>
         <div className="between">
           <strong>Marked · R-01</strong>
-          <button role="switch" aria-checked={edit} onClick={() => setEdit(!edit)}>
+          <button
+            role="switch"
+            aria-checked={edit}
+            onClick={() => {
+              holdUntilRef.current = Date.now() + 9000;
+              setEdit((e) => !e);
+            }}
+          >
             Simulate package.json edit <span />
           </button>
         </div>
@@ -311,9 +308,23 @@ const reports = [
   },
 ];
 export function Audit() {
+  const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [tab, set] = useState(0),
     [choice, choose] = useState(-1),
     [pass, rerun] = useState(0);
+  const holdUntilRef = useRef(0);
+
+  useEffect(() => {
+    if (reduced) return;
+    const id = setInterval(() => {
+      if (Date.now() < holdUntilRef.current) return;
+      set((t) => (t + 1) % reports.length);
+      choose(-1);
+      rerun((n) => n + 1);
+    }, 6200);
+    return () => clearInterval(id);
+  }, [reduced]);
+
   const r = reports[tab],
     candidate = r.options[choice];
   return (
@@ -330,6 +341,7 @@ export function Audit() {
             key={i}
             aria-pressed={i === tab}
             onClick={() => {
+              holdUntilRef.current = Date.now() + 9000;
               set(i);
               choose(-1);
               rerun((n) => n + 1);
@@ -344,14 +356,7 @@ export function Audit() {
           <a href={"https://github.com/" + r.name + "/blob/" + r.sha + "/AGENTS.md#L" + r.line}>
             <FileCode2 /> AGENTS.md · {r.sha.slice(0, 7)} ↗
           </a>
-          <button
-            onClick={() => {
-              choose(-1);
-              rerun((n) => n + 1);
-            }}
-          >
-            <RotateCcw /> Replay scan
-          </button>
+          <span className="liveTag">Review · exit 1</span>
         </div>
         <div className="doc" key={pass}>
           <div className="scan" />
@@ -385,7 +390,10 @@ export function Audit() {
               <button
                 key={opt}
                 aria-pressed={i === choice}
-                onClick={() => choose(i === choice ? -1 : i)}
+                onClick={() => {
+                  holdUntilRef.current = Date.now() + 9000;
+                  choose(i === choice ? -1 : i);
+                }}
               >
                 {opt}
               </button>
@@ -468,26 +476,33 @@ export function Boundaries() {
           <a href={artifacts + "ajv-formats-transfer.json"}>Trace ↗</a>
         </div>
       </article>
-      <article className="paper guards">
-        <small>03 / Runtime guards</small>
-        <h3>What the harness checks</h3>
-        {[
-          ["pipefail", "Surface failed pipeline stages when running Bash."],
-          [".git check", "Block Git commands in snapshots without Git history."],
-          [
-            "protectTests",
-            "Optionally block direct edits and writes under test/ and tests/. Shell access still needs isolation.",
-          ],
-          ["429 backoff", "Retry rate-limited provider requests after a delay."],
-        ].map(([name, desc]) => (
-          <div key={name}>
-            <ShieldCheck />
-            <p>
-              <b>{name}</b> {desc}
-            </p>
+      <article className="paper wide guardsWide">
+        <div className="between">
+          <div>
+            <small>03 / Runtime guards</small>
+            <h3>What the harness checks</h3>
           </div>
-        ))}
-        <a href={repo + "#architecture"}>Explore the architecture ↗</a>
+          <a href={repo + "#architecture"}>Explore the architecture ↗</a>
+        </div>
+        <div className="guardsGrid">
+          {[
+            ["pipefail", "Surface failed pipeline stages when running Bash."],
+            [".git check", "Block Git commands in snapshots without Git history."],
+            [
+              "protectTests",
+              "Optionally block direct edits and writes under test/ and tests/. Shell access still needs isolation.",
+            ],
+            ["429 backoff", "Retry rate-limited provider requests after a delay."],
+          ].map(([name, desc]) => (
+            <div className="guardItem" key={name}>
+              <ShieldCheck />
+              <div>
+                <b>{name}</b>
+                <p>{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </article>
     </>
   );

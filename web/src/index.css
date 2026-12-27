@@ -1170,3 +1170,94 @@
     flex-shrink: 0;
   }
 }
+
+/* Continuous live badges, rebalanced guards strip, and full-width Try It Yourself section */
+.release .liveTag,
+.release .liveNote {
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.release .guardsWide > .between {
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.release .guardsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.release .guardItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.release .guardItem svg {
+  flex: none;
+  color: var(--green);
+  margin-top: 2px;
+}
+.release .guardItem b {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.release .guardItem p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.release .tryit {
+  scroll-margin-top: 20px;
+}
+.release .tryitPanel {
+  padding: 28px;
+  display: grid;
+  gap: 18px;
+}
+.release .tryitTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.release .tryitTabs button {
+  white-space: nowrap;
+}
+.release .tryitPanel .command {
+  width: 100%;
+}
+.release .tryitPanel .command code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.release .tryitDesc,
+.release .tryitNext {
+  margin: 0;
+}
+.release .tryitLink {
+  justify-self: start;
+}
+@media (max-width: 940px) {
+  .release .guardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .release .tryitPanel {
+    padding: 20px;
+  }
+}
+@media (max-width: 600px) {
+  .release .guardsGrid {
+    grid-template-columns: 1fr;
+  }
+  .release .guardsWide > .between {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
