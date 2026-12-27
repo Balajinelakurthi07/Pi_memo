@@ -104,9 +104,8 @@
   gap: clamp(24px, 5vw, 72px);
 }
 .release .hero {
-  align-items: center;
-  padding: clamp(48px, 8vw, 112px) 0;
-  grid-template-columns: 1.18fr 1fr;
+  text-align: center;
+  padding: clamp(32px, 5vw, 70px) 0 24px;
 }
 .release h1,
 .release h2,
@@ -141,8 +140,37 @@
   margin: 12px 0 20px;
   max-width: 68ch;
 }
-.release .hero > div > p {
-  font-size: 18px;
+.release h1 span { color:#42704d; }
+.release .hero > p {
+  max-width: 710px;
+  margin: 0 auto;
+  font-size: clamp(16px,1.5vw,19px);
+}
+.release .workflows {
+  margin-top: clamp(24px,3vw,40px);
+  text-align: left;
+  gap: 22px;
+}
+.release .workflows article { display:flex; flex-direction:column; align-items:flex-start; }
+.release .workflows small { display:flex; align-items:center; gap:8px; letter-spacing:.06em; }
+.release .workflows h2 { font-size:clamp(24px,2.3vw,32px); margin:18px 0 0; letter-spacing:-.04em; }
+.release .example {
+  width:100%;
+  margin:auto 0 20px;
+  padding:14px 16px;
+  background:#f3f6f0;
+  border-radius:10px;
+  font-size:14px;
+}
+.release .example code { display:block; margin-top:4px; }
+.release .workflows .cta { font-size:14px; gap:12px; }
+.release #cost p { max-width:85ch; }
+@media(max-width:540px) {
+  .release .hero h1 { font-size:clamp(29px,8vw,38px); margin:12px 0; }
+  .release .hero h1 span { display:block; }
+  .release .workflows small { font-size:11px; }
+  .release .workflows p { font-size:15px; margin:10px 0 16px; }
+  .release .example code { font-size:12px; }
 }
 .release .cta {
   background: #1d3828;

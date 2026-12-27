@@ -1,14 +1,32 @@
 # Pi-Memo
 
-**Which fixes should a coding agent remember, and when should it stop using them?**
+**Learn from fixes. Catch stale rules.**
 
-A team can fix a bug once and still waste time rediscovering the build step on every new issue. Pi-Memo learns instructions from repeated recoveries, checks that they still apply, and records what reached the model. The same project also checks written instructions for stale paths before a coding session starts.
+A coding agent can waste a session rediscovering how to rebuild a project. It can also waste one following yesterday’s instructions after a directory moves. Pi-Memo handles both problems. You can use the audit tools with your current agent, even if you never run the harness.
 
-[Inspect the evidence](#verified-benchmarks) · [Try the tools](#walkthrough) · [Read the replay protocol](eval/real-repos/results.md)
+### Learn rules from coding sessions
+
+The **coding harness** connects repeated failures to verified recoveries and drafts a rule for review. Once you approve it, Pi-Memo checks the repository before supplying that rule on a different task.
+
+In Marked, the agent learned to run `npm run build:esbuild` before testing. On a later bug, the script still matched and the agent received the reminder on turn one.
+
+[Run the harness](#run-the-memory-harness) · [Compare both Marked runs](#memory-transfer-on-marked)
+
+### Audit instructions you already have
+
+The **GitHub CLI extension and Claude Code plugin** flag missing paths in `AGENTS.md` and `CLAUDE.md`. For existing Pi-Memo rules, they can also check required paths and recorded file or npm script fingerprints. You review the findings. Auditing a document leaves it unchanged and does not add it to agent memory.
+
+In Pyflow, the audit flagged `tests/ifds` and suggested `tests/analysis/ifds` as one possible replacement. Try it inside a repository after installing the extension.
+
+```sh
+gh pi-memo --dir . --instructions AGENTS.md --paths --json
+```
+
+[Install the GitHub CLI extension](#install-the-github-cli-extension) · [Use Claude Code](#use-claude-code) · [Check a local folder in Chrome](#use-chrome) · [Inspect Pyflow and Cog](#static-instruction-audits)
 
 ## Verified benchmarks
 
-### Memory transfer on markedjs/marked
+### Memory transfer on Marked
 
 Marked tests import a compiled bundle. An edit to TypeScript can leave those tests running old code. Three passing training tasks yielded **R-01**, a reminder to run `npm run build:esbuild` before testing. On a separate empty-code-block bug, the recorded script fingerprint matched and the agent received R-01 on turn 1. Both sessions eventually ran the build.
 

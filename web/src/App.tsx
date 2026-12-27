@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Terminal } from "lucide-react";
+import { ArrowDown, FileSearch, History, ArrowUpRight, Check, Copy, Terminal } from "lucide-react";
 import { Studio } from "./components/Studio";
 
 const project = "https://github.com/Balajinelakurthi07/Pi_memo";
@@ -98,7 +98,7 @@ function Comparison() {
         </div>
       ))}
       <figcaption>
-        Task usage only. Training cost 510,223 tokens. <a href="#transfer">See the calculation ↓</a>
+        Task usage only. Training cost 510,223 tokens. <a href="#cost">See the calculation ↓</a>
       </figcaption>
     </figure>
   );
@@ -114,9 +114,9 @@ export default function App() {
             <Terminal size={20} /> Pi-Memo
           </a>
           <nav className="hidden sm:flex gap-7">
-            <a href="#memory">Harness</a>
+            <a href="#memory">Learn rules</a>
             <a href="#transfer">Evidence</a>
-            <a href="#audit">Audit</a>
+            <a href="#audit">Audit instructions</a>
           </nav>
           <a href={project}>
             GitHub <ArrowUpRight size={15} />
@@ -125,31 +125,58 @@ export default function App() {
       </header>
       <main id="top">
         <div className="hero-sage-gradient">
-          <div className="wrap grid2 hero">
-            <div>
-              <small>Repository memory for coding agents</small>
-              <h1>
-                Remember the fix.
-                <br />
-                Check it still works.
-              </h1>
-              <p>
-                Pi-Memo learns from repeated failures and checks the next checkout before giving advice.
-                Teams can also catch stale instructions before an agent follows them.
-              </p>
-              <div className="flex flex-wrap gap-5 items-center mt-7">
-                <a className="cta" href="#transfer">
-                  Inspect the trace ↓
+          <div className="wrap hero">
+            <small>Pi-Memo for coding agents</small>
+            <h1>
+              Learn from fixes. <span>Catch stale rules.</span>
+            </h1>
+            <p>
+              Use the coding harness to turn repeated fixes into reusable rules. Audit the instructions
+              you already have with GitHub CLI or Claude Code.
+            </p>
+            <div className="grid2 workflows">
+              <article className="card">
+                <small>
+                  <History size={18} /> Coding harness
+                </small>
+                <h2>Teach the next session</h2>
+                <p>
+                  Pi-Memo drafts a rule from repeated recoveries. You approve it. The agent checks the
+                  repository before reusing it on a different task.
+                </p>
+                <div className="example">
+                  <strong>Marked · Rule applied on turn 1</strong>
+                  <code>npm run build:esbuild</code>
+                </div>
+                <a className="cta" href="#memory">
+                  See how rules are learned <ArrowDown size={16} />
                 </a>
-                <a href="#audit">Audit a repo</a>
-              </div>
+              </article>
+              <article className="card">
+                <small>
+                  <FileSearch size={18} /> GitHub CLI · Claude Code plugin
+                </small>
+                <h2>Audit existing instructions</h2>
+                <p>
+                  Keep your current agent. Flag missing paths in AGENTS.md or CLAUDE.md and check saved
+                  Pi-Memo rules for changed files and scripts.
+                </p>
+                <div className="example">
+                  <strong>Pyflow · AGENTS.md line 28 · Suggested fix</strong>
+                  <code>
+                    <span className="missing">tests/ifds</span> → tests/analysis/ifds
+                  </code>
+                </div>
+                <a className="cta" href="#audit">
+                  Run an instruction audit <ArrowDown size={16} />
+                </a>
+              </article>
             </div>
-            <Comparison />
           </div>
         </div>
         <section className="wrap" id="memory">
-          <small>01 / Closed-loop memory harness</small>
-          <h2>What reaches the next prompt?</h2>
+          <small>01 / Coding harness</small>
+          <h2>How a fix becomes a reusable rule</h2>
           <div className="steps">
             {steps.map(([name, body], i) => (
               <article key={name}>
@@ -168,10 +195,14 @@ export default function App() {
               and 429 backoff. A Google adapter is also available.
             </p>
           </details>
-          <a href={project + "#architecture"}>Explore the architecture ↗</a>
+          <div className="flex flex-wrap gap-6">
+            <a href={project + "#run-the-memory-harness"}>Run the harness ↗</a>
+            <a href="#transfer">Compare the Marked runs ↓</a>
+            <a href={project + "#architecture"}>Explore the architecture ↗</a>
+          </div>
         </section>
         <section className="wrap" id="transfer">
-          <small>02 / Public repository transfer</small>
+          <small>01 / Harness evidence</small>
           <h2>One build step across different fixes</h2>
           <div className="grid2">
             <div>
@@ -196,20 +227,21 @@ export default function App() {
                 tokens.
               </p>
             </div>
-            <div>
-              <h3>What did the rule cost?</h3>
-              <p>
-                The difference was 41,130 tokens. At that same saving each time, recovering 510,223
-                training tokens would take 13 tasks. Distillation and retries are excluded. Total payback
-                remains unknown.
-              </p>
-              <p>
-                This comparison used compaction versus full mode. A repeat with both arms in full mode
-                lacked a passing baseline. One pair cannot establish typical savings or isolate the
-                rule’s effect.
-              </p>
-              <a href={evidence + "marked-empty-code-block.json"}>Read per-turn usage and patches ↗</a>
-            </div>
+            <Comparison />
+          </div>
+          <div id="cost" className="mt-8">
+            <h3>What did the rule cost?</h3>
+            <p>
+              The difference was 41,130 tokens. At that same saving each time, recovering 510,223
+              training tokens would take 13 tasks. Distillation and retries are excluded. Total payback
+              remains unknown.
+            </p>
+            <p>
+              This comparison used compaction versus full mode. A repeat with both arms in full mode
+              lacked a passing baseline. One pair cannot establish typical savings or isolate the rule’s
+              effect.
+            </p>
+            <a href={evidence + "marked-empty-code-block.json"}>Read per-turn usage and patches ↗</a>
           </div>
           <details>
             <summary>Precision gating across five other repositories</summary>
@@ -221,7 +253,7 @@ export default function App() {
           </details>
         </section>
         <section className="wrap" id="audit">
-          <small>03 / Static instruction and rule audit</small>
+          <small>02 / Instruction audit</small>
           <h2>Catch stale paths before the next run.</h2>
           <p>
             Check AGENTS.md against a Git commit. Exit code 1 flags missing paths for review. Suggestions
@@ -246,9 +278,15 @@ export default function App() {
               </article>
             ))}
           </div>
-          <h3>GitHub CLI</h3>
+          <h3>GitHub CLI · Check paths in committed instructions</h3>
           <Command text="gh pi-memo --dir . --instructions AGENTS.md --paths --json" />
-          <h3>Claude Code</h3>
+          <h3>GitHub CLI · Check existing Pi-Memo rules</h3>
+          <Command text="gh pi-memo --dir . --rules rules.yaml --json" />
+          <p>
+            Use Pi-Memo YAML or rules.md to check recorded paths and fingerprints against your working
+            tree. Auditing a file leaves it unchanged and does not add it to agent memory.
+          </p>
+          <h3>Claude Code plugin · Run the CLI from chat</h3>
           <Command text="/pi-memo:audit-rules AGENTS.md" />
           <p>
             Prefer a local folder? The unpacked Chrome extension checks Markdown using the same path
